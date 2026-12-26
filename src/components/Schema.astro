@@ -1,0 +1,63 @@
+---
+import { SITE, ADDRESS, CONTACT, PROPERTY, PROFILES, SOCIAL, isPending } from '@config/site';
+interface Props { extra?: Record<string, unknown> | Record<string, unknown>[]; breadcrumbs?: {name:string;href:string}[] }
+const { extra, breadcrumbs } = Astro.props;
+
+const sameAs = [SOCIAL.instagram, SOCIAL.facebook, SOCIAL.youtube, PROFILES.tripadvisor, PROFILES.wedmegood, PROFILES.justdial, PROFILES.googleBusiness]
+  .filter((u) => !isPending(u));
+
+const resort: Record<string, unknown> = {
+  '@type': ['Resort', 'LodgingBusiness'],
+  '@id': `${SITE.url}/#resort`,
+  name: SITE.name,
+  url: SITE.url,
+  description: `${SITE.name} is a ${PROPERTY.rooms}-room resort in Andapura, off Huskur Road, Electronic City Phase II, Bengaluru, offering day outings, stays, weddings, corporate offsites and Sunday brunch.`,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: ADDRESS.streetAddress,
+    addressLocality: ADDRESS.locality,
+    addressRegion: ADDRESS.region,
+    postalCode: ADDRESS.postalCode,
+    addressCountry: ADDRESS.country,
+  },
+  telephone: CONTACT.phonePrimary,
+  email: CONTACT.emailBookings,
+  numberOfRooms: PROPERTY.rooms,
+  checkinTime: PROPERTY.checkIn,
+  checkoutTime: PROPERTY.checkOut,
+  foundingDate: String(PROPERTY.establishedYear),
+  /* Rough public band, from the published day-outing rates (exclusive of GST).
+     Google shows it as an affordability hint next to the listing. */
+  priceRange: '₹1,499–₹1,799',
+  currenciesAccepted: 'INR',
+  hasMap: ADDRESS.mapsUrl,
+  amenityFeature: [
+    'Swimming pool','Rain dance','Banquet hall','Event lawn','Indoor games','Outdoor games',
+    'Free parking','Wi-Fi','Restaurant','Bar','Wheelchair accessible',
+  ].map((n) => ({ '@type': 'LocationFeatureSpecification', name: n, value: true })),
+  containedInPlace: { '@type': 'Place', name: 'Electronic City, Bengaluru' },
+};
+if (sameAs.length) resort.sameAs = sameAs;
+if (!isPending(ADDRESS.latitude) && !isPending(ADDRESS.longitude)) {
+  resort.geo = { '@type': 'GeoCoordinates', latitude: ADDRESS.latitude, longitude: ADDRESS.longitude };
+}
+
+const graph: Record<string, unknown>[] = [
+  resort,
+  { '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: SITE.url, name: SITE.name,
+    publisher: { '@id': `${SITE.url}/#resort` }, inLanguage: SITE.lang },
+];
+
+if (breadcrumbs?.length) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((b, i) => ({
+      '@type': 'ListItem', position: i + 1, name: b.name, item: new URL(b.href, SITE.url).href,
+    })),
+  });
+}
+if (extra) Array.isArray(extra) ? graph.push(...extra) : graph.push(extra);
+
+const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
+---
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />

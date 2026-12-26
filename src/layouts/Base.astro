@@ -1,0 +1,108 @@
+---
+import '@styles/global.css';
+import { SITE, ANALYTICS, isPending, type WaContext } from '@config/site';
+import BaseHead from '@components/BaseHead.astro';
+import Schema from '@components/Schema.astro';
+import Header from '@components/Header.astro';
+import Footer from '@components/Footer.astro';
+import WhatsAppFab from '@components/WhatsAppFab.astro';
+import StickyMobileBar from '@components/StickyMobileBar.astro';
+
+interface Props {
+  title: string; description: string; ogImage?: string; noindex?: boolean;
+  waContext?: WaContext;
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+  breadcrumbs?: { name: string; href: string }[];
+}
+const { title, description, ogImage, noindex, waContext = 'general', schema, breadcrumbs } = Astro.props;
+---
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <BaseHead title={title} description={description} ogImage={ogImage} noindex={noindex} />
+    <Schema extra={schema} breadcrumbs={breadcrumbs} />
+    {!isPending(ANALYTICS.ga4Id) && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${ANALYTICS.ga4Id}`} is:inline></script>
+        <script define:vars={{ id: ANALYTICS.ga4Id }} is:inline>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date()); gtag('config', id);
+          /* The site's components report events with dataLayer.push({event: ...}),
+             which plain gtag.js ignores (that syntax is for Tag Manager). This
+             shim forwards every such push to GA4 as a real event, so WhatsApp
+             clicks, phone taps, form starts and leads all appear in Analytics. */
+          (function () {
+            var orig = window.dataLayer.push.bind(window.dataLayer);
+            window.dataLayer.push = function (x) {
+              if (x && typeof x === 'object' && !Array.isArray(x) && typeof x.event === 'string') {
+                var p = {}; for (var k in x) if (k !== 'event') p[k] = x[k];
+                gtag('event', x.event, p);
+                return window.dataLayer.length;
+              }
+              return orig(x);
+            };
+          })();
+        </script>
+      </>
+    )}
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <WhatsAppFab context={waContext} />
+    <StickyMobileBar context={waContext} />
+    <slot name="after" />
+
+    <script>
+      window.dataLayer = window.dataLayer || [];
+
+      // Photographs not yet supplied render as hidden <span data-photo-slot>
+      // markers. Hide any container left holding only markers, and when a
+      // split band's photo column is gone, let the text run full width.
+      // Everything here stops matching by itself once the photo files exist.
+      document.querySelectorAll('span[data-photo-slot]').forEach((s) => {
+        let el = s.parentElement;
+        while (el && el !== document.body) {
+          const kids = Array.from(el.children);
+          if (!kids.every((k) => k.matches('span[data-photo-slot]') || (k as HTMLElement).hidden)) break;
+          (el as HTMLElement).hidden = true;
+          el = el.parentElement;
+        }
+        if (el && el.classList.contains('grid')) {
+          const vis = Array.from(el.children).filter((k) => !(k as HTMLElement).hidden);
+          if (vis.length === 1) (el as HTMLElement).style.gridTemplateColumns = '1fr';
+        } else if (el && s.parentElement === el && !(el as HTMLElement).hidden) {
+          /* The slot sits beside real content (a card image spot). Show it as
+             a quiet branded panel so the card does not gape while the
+             photograph is awaited — the photo replaces it automatically. */
+          s.hidden = false;
+        }
+      });
+
+      // Scroll reveal — never applied above the fold.
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e, i) => {
+          if (!e.isIntersecting) return;
+          setTimeout(() => e.target.classList.add('reveal-in'), i * 60);
+          io.unobserve(e.target);
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // Conversion tracking
+      document.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement)?.closest('a') as HTMLAnchorElement | null;
+        if (!a) return;
+        if (a.dataset.wa === 'true') {
+          window.dataLayer.push({ event: 'whatsapp_click', page_path: location.pathname,
+            context: a.dataset.context ?? 'general', placement: a.dataset.placement ?? 'inline' });
+        } else if (a.dataset.phone !== undefined) {
+          window.dataLayer.push({ event: 'phone_click', page_path: location.pathname, number: a.href });
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,85 @@
+---
+import { formatINR, mealPlan, isPending, PROPERTY } from '@config/site';
+import { rateFor, CHILD_POLICY } from '../data/roomRates';
+import MealPlanKey from './MealPlanKey.astro';
+interface Props { roomSlug: string; heading?: string }
+const { roomSlug, heading = 'Tariff' } = Astro.props;
+const rate = rateFor(roomSlug);
+const label = (codes: string[]) => codes.join(' / ');
+const full  = (codes: string[]) => codes.map((c) => mealPlan(c as any).name).join(' or ');
+const has = rate && rate.plans.some((p) => p.priceINR !== null);
+---
+{has && (
+  <div>
+    <h3 class="mb-1 text-[length:var(--text-h3)]">{heading}</h3>
+    <p class="mb-5 text-sm text-[color:var(--color-ink-muted)]">
+      Per room, per night. GST is extra as applicable. {rate!.note && !rate!.note.startsWith('⚠️') ? rate!.note : ''}
+    </p>
+
+    <div class="overflow-hidden border border-[color:var(--color-line)] bg-white">
+      <table class="w-full text-left text-[0.9375rem]">
+        <caption class="sr-only">Room tariff by meal plan</caption>
+        <thead class="bg-[color:var(--color-canvas-alt)] text-xs uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-semibold">Meal plan</th>
+            <th scope="col" class="px-4 py-3 font-semibold">What it includes</th>
+            <th scope="col" class="px-4 py-3 text-right font-semibold">Per night</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[color:var(--color-line)]">
+          {rate!.plans.filter((p) => p.priceINR !== null).map((p) => (
+            <tr>
+              <th scope="row" class="px-4 py-3 font-semibold whitespace-nowrap">
+                <abbr title={full(p.codes)} class="no-underline">{label(p.codes)}</abbr>
+              </th>
+              <td class="px-4 py-3 text-[color:var(--color-ink-muted)]">
+                {p.codes.map((c) => mealPlan(c as any).short).join(', or ')}
+              </td>
+              <td class="px-4 py-3 text-right tabular-nums font-medium whitespace-nowrap">
+                {formatINR(p.priceINR as number)} <span class="text-xs font-normal text-[color:var(--color-ink-muted)]">+ GST</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    {rate!.extraBedINR && (
+      <div class="mt-6 overflow-hidden border border-[color:var(--color-line)] bg-white">
+        <table class="w-full text-left text-[0.9375rem]">
+          <caption class="sr-only">Extra bed and child rates</caption>
+          <thead class="bg-[color:var(--color-canvas-alt)] text-xs uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">
+            <tr>
+              <th scope="col" class="px-4 py-3 font-semibold">Meal plan</th>
+              <th scope="col" class="px-4 py-3 text-right font-semibold">Extra adult</th>
+              <th scope="col" class="px-4 py-3 text-right font-semibold">Child, {CHILD_POLICY.chargeableFrom}–{CHILD_POLICY.chargeableTo} years</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[color:var(--color-line)]">
+            {rate!.extraBedINR.map((eb) => {
+              const child = rate!.childINR?.find((c) => c.codes.join() === eb.codes.join())
+                        ?? rate!.childINR?.find((c) => eb.codes.includes(c.codes[0]));
+              return (
+                <tr>
+                  <th scope="row" class="px-4 py-3 font-semibold whitespace-nowrap">
+                    <abbr title={full(eb.codes)} class="no-underline">{label(eb.codes)}</abbr>
+                  </th>
+                  <td class="px-4 py-3 text-right tabular-nums">{formatINR(eb.priceINR)} <span class="text-xs text-[color:var(--color-ink-muted)]">+ GST</span></td>
+                  <td class="px-4 py-3 text-right tabular-nums">{child ? <>{formatINR(child.priceINR)} <span class="text-xs text-[color:var(--color-ink-muted)]">+ GST</span></> : '—'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p class="border-t border-[color:var(--color-line)] px-4 py-3 text-sm text-[color:var(--color-ink-muted)]">{CHILD_POLICY.note}</p>
+      </div>
+    )}
+
+    <div class="mt-6"><MealPlanKey /></div>
+
+    <p class="mt-4 text-sm text-[color:var(--color-ink-muted)]">
+      Check-in {PROPERTY.checkInDisplay} · Check-out {PROPERTY.checkOutDisplay}, with one hour of grace.
+      Early check-in or late check-out {formatINR(PROPERTY.earlyCheckInFeeINR)} + GST, subject to availability.
+    </p>
+  </div>
+)}

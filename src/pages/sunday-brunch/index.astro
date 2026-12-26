@@ -1,0 +1,263 @@
+---
+import Base from '@layouts/Base.astro';
+import InstantEstimate from '@components/InstantEstimate.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import StatStrip from '@components/StatStrip.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import Figure from '@components/Figure.astro';
+import Accordion from '@components/Accordion.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, ADDRESS, BRUNCH, waLink, formatINR, isPending } from '@config/site';
+import { FAQS } from '../../data/faqs';
+import { DRIVE_TIMES } from '../../data/driveTimes';
+
+/* Confirmed by management. All figures exclusive of GST (5% extra). */
+const BRUNCH_ADULT_INR = BRUNCH.pricePerAdultINR;
+const BRUNCH_TIMINGS = BRUNCH.timings;
+
+const ecRow = DRIVE_TIMES.find((d) => d.from === 'Electronic City Phase 2');
+
+const glance = [
+  { k: 'When', v: 'Every Sunday.' },
+  {
+    k: 'Timings',
+    v: `${BRUNCH_TIMINGS}, with the pool, games and lawns open around the meal.`,
+  },
+  {
+    k: 'Price per adult',
+    v: `${formatINR(BRUNCH_ADULT_INR)} per adult, plus 5% GST.`,
+  },
+  {
+    k: 'Price per child',
+    v: `Children aged ${BRUNCH.childAgeRange} are ${formatINR(BRUNCH.pricePerChildINR)} + GST. Children under ${BRUNCH.childFreeUnder} eat free.`,
+  },
+  {
+    k: 'What is included',
+    v: '35+ buffet delicacies, 5+ live food counters, live music, a caricature artist, pottery activities, the swimming pool and rain dance, and the indoor, outdoor and adventure activities.',
+  },
+  {
+    k: 'Alcohol',
+    v: 'There is a bar on the property and alcohol is permitted. Service is to adults only and follows Karnataka licensing hours. Drinks are billed separately from the brunch.',
+  },
+  { k: 'Booking', v: `Required — ${BRUNCH.bookingLeadTime}. The kitchen cooks to a confirmed headcount and Sundays fill up, so a walk-in table cannot be promised.` },
+  {
+    k: 'Where',
+    v: ecRow && !isPending(ecRow.km)
+      ? `${ADDRESS.streetAddress}, ${ADDRESS.locality} — ${ecRow.km} km from Electronic City Phase II.`
+      : `${ADDRESS.streetAddress}, ${ADDRESS.locality}.`,
+  },
+];
+
+const spread = [
+  { t: 'Starters and a salad counter', d: 'Vegetarian and non-vegetarian starters set out together, with a salad and chaat-style counter to graze from while the family arrives.' },
+  { t: 'A full main course buffet', d: 'Indian mains in both vegetarian and non-vegetarian, with rice, breads and accompaniments. Served as a buffet so a table of twelve eats at the same time.' },
+  { t: 'Five-plus live counters', d: 'Live food counters cooked in front of you, alongside the buffet. The line-up rotates week to week.' },
+  { t: 'Desserts', d: 'A dessert counter to finish, which is usually where the children end up first.' },
+  { t: 'Live music, caricature and pottery', d: 'A live act plays through the service, a caricature artist sketches the table, and there are pottery activities for anyone who wants to take something home.' },
+  { t: 'Tea, coffee and soft drinks', d: 'Non-alcoholic drinks through the service. Alcohol comes from the bar and is billed separately.' },
+  { t: 'Vegetarian, non-vegetarian and Jain', d: 'Pure vegetarian and non-vegetarian are both served. Jain, no-onion-no-garlic and South Indian preferences can be arranged when you tell us in advance.' },
+  { t: 'Allergies', d: 'Tell us about serious allergies in writing before you come. Buffet service means shared serving areas, so the kitchen needs notice to do this properly.' },
+];
+
+const halfDay = [
+  { t: 'The pool', d: 'A large pool with a separate shallow section, changing rooms and showers alongside. Pool and rain dance access is included with brunch.' },
+  { t: 'Rain dance', d: 'Runs in scheduled sessions with music rather than continuously. The single most popular thing here with children and with groups.' },
+  { t: 'Lawns and outdoor games', d: 'Cricket, volleyball, badminton and throwball on the main lawn. Equipment is issued at the activity desk.' },
+  { t: 'Indoor games', d: 'Carrom, chess, table tennis, foosball, snooker and pool, which is where everyone goes when the sun is high.' },
+];
+
+const kids = [
+  { t: 'Kids play area', d: 'Swings, slides and climbing frames on the lawn. Parental supervision is required.' },
+  { t: 'Kids splash pool', d: 'A shallow water area for small children, separate from the main pool. Adults must supervise at all times.' },
+  { t: 'Room to run', d: 'The lawns are the reason families pick this over a hotel restaurant — children are not stuck at a table for two hours.' },
+  { t: 'Food for children', d: `Simpler options are part of the spread. Children under ${BRUNCH.childFreeUnder} eat free, and ages ${BRUNCH.childAgeRange} pay the child rate of ${formatINR(BRUNCH.pricePerChildINR)} + GST. Tell us their ages when you book.` },
+];
+
+const gallery = [
+  { alt: 'Sunday brunch buffet counters laid out with starters, mains and a live counter', ratio: '3/2' },
+  { alt: 'A family of three generations seated together at a long brunch table', ratio: '3/2' },
+  { alt: 'The freeform family pool with slides, seen from above', ratio: '3/2' },
+  { alt: 'Rain dance session in full flow on a Sunday afternoon', ratio: '3/2' },
+  { alt: 'The dessert counter with guests serving themselves', ratio: '3/2' },
+  { alt: 'Guests on the lawn after brunch, some playing badminton, some sitting in the shade', ratio: '3/2' },
+];
+
+const faqItems = FAQS
+  .filter((f) => f.category === 'Dining & Brunch')
+  .map((f) => ({ q: f.q, a: f.a.replace('[[CONFIRM]]', '').trim() }));
+
+const faqSchema = faqItems.length
+  ? [{
+      '@type': 'FAQPage',
+      mainEntity: faqItems.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    }]
+  : [];
+const eventSchema = [{
+  '@type': 'EventSeries',
+  name: `Sunday Brunch at ${SITE.name}`,
+  description: 'A Sunday buffet brunch at a resort in Electronic City Phase II, Bengaluru, with pool, rain dance, lawns and games alongside the meal.',
+  eventSchedule: { '@type': 'Schedule', byDay: 'https://schema.org/Sunday', repeatFrequency: 'P1W' },
+  location: { '@id': `${SITE.url}/#resort` },
+  organizer: { '@id': `${SITE.url}/#resort` },
+  url: `${SITE.url}/sunday-brunch/`,
+}];
+---
+<!--
+  MAINTENANCE NOTE — DO NOT REMOVE.
+  The old Sunday brunch page on goldcoinsresort.in ran Google AdSense ad units.
+  A resort selling its own brunch must never sell ad space against that intent:
+  it leaked visitors to competitors and destroyed trust on a commercial page.
+  AdSense (or any third-party ad network) must NEVER be re-added to this site.
+-->
+<Base
+  title="Sunday Brunch Near Electronic City | Gold Coins Club"
+  description="Sunday brunch at a resort in Electronic City Phase II, Bengaluru. A buffet spread plus the pool, rain dance, lawns and games — a half day out, not a meal."
+  waContext="brunch"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Sunday Brunch', href: '/sunday-brunch/' }]}
+  schema={[...eventSchema, ...faqSchema]}
+>
+  <Hero video="/videos/water-court-dining-corridor-gold-coins.mp4"
+    height="full"
+    h1="Sunday Brunch Near Electronic City, Bangalore"
+    sub="A buffet brunch with the pool, the rain dance, the lawns and the games on the other side of the door. Every Sunday, three kilometres from Electronic City Phase II."
+    poster="/images/heroes/sunday-brunch-live-counters-chef-gold-coins-resort.jpg" posterAlt="Chef at the Sunday brunch live counters with brass chafing dishes at Gold Coins Club & Resort"
+  >
+    <Fragment slot="cta">
+      <Btn href="/enquire/" variant="primary">Book a table</Btn>
+      <Btn href={waLink('brunch')} variant="light" external dataContext="brunch" dataPlacement="hero">WhatsApp us</Btn>
+    </Fragment>
+    <Fragment slot="stats">
+      <StatStrip light stats={[
+        { value: 'Every Sunday', label: 'Runs' },
+        { value: ecRow && !isPending(ecRow.minutes) ? `${ecRow.minutes} min` : undefined, label: 'From Electronic City' },
+        { value: isPending(BRUNCH_ADULT_INR) ? undefined : formatINR(BRUNCH_ADULT_INR as number), label: 'Per adult' },
+        { value: 'Free', label: 'Parking' },
+      ]} />
+    </Fragment>
+  </Hero>
+
+  <!-- At a glance -->
+  <section class="section-sm">
+    <div class="wrap">
+      <SectionHeader eyebrow="At a glance" title="Sunday brunch, in eight lines"
+        intro={`${BRUNCH.headline} All prices are exclusive of GST at 5%.`} />
+      <dl class="grid gap-x-10 border-t border-[color:var(--color-line)] sm:grid-cols-[minmax(11rem,16rem)_1fr]">
+        {glance.map((g) => (
+          <div class="contents">
+            <dt class="border-b border-[color:var(--color-line)] pt-5 pb-2 text-sm font-semibold uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)] sm:border-b-0 sm:py-5">{g.k}</dt>
+            <dd class="border-b border-[color:var(--color-line)] pb-5 sm:py-5">{g.v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <Btn href={waLink('brunch')} variant="whatsapp" external dataContext="brunch" dataPlacement="at_a_glance">Book this Sunday on WhatsApp</Btn>
+        <Btn href="/enquire/" variant="secondary">Send an enquiry</Btn>
+      </div>
+    </div>
+  </section>
+
+  <!-- The spread -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+      <div>
+        <SectionHeader eyebrow="The spread" title="What is on the buffet"
+          intro="The dishes change week to week with the season and the kitchen, so we describe the shape of the spread rather than pretending it is fixed. The menu for the Sunday you are booking is shared when you enquire." />
+        <dl class="space-y-5 border-t border-[color:var(--color-line)] pt-6">
+          {spread.map((s) => (
+            <div>
+              <dt class="font-medium">{s.t}</dt>
+              <dd class="mt-1 text-[0.95rem] text-[color:var(--color-ink-muted)]">{s.d}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <Figure alt="Live counter at the Sunday brunch with a chef serving guests" ratio="4/3" class="reveal" />
+    </div>
+  </section>
+
+  <!-- The differentiator -->
+  <section class="on-dark section" style="background: var(--color-forest); color: #fff">
+    <div class="wrap">
+      <div class="mb-10 max-w-3xl">
+        <p class="eyebrow mb-3" style="color: var(--color-gold-soft)">Why here</p>
+        <h2>A half-day out, not a two-hour meal</h2>
+        <p class="mt-4 text-white/75">
+          A hotel brunch gives you a table and a buffet. You eat, you pay, you drive home. Here the buffet is the start of the day: the pool, the rain dance, the lawns and the games are all on the same campus, and the children stop asking to leave.
+        </p>
+      </div>
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {halfDay.map((h) => (
+          <li class="border-t border-white/20 pt-5">
+            <h3 class="text-[1.0625rem]">{h.t}</h3>
+            <p class="mt-2 text-[0.95rem] text-white/70">{h.d}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-9 text-sm text-white/60">
+        Pool and rain dance access is included with brunch, so carry swimwear, a towel and a change of clothes — the changing rooms are next to the pool.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <Btn href={waLink('brunch')} variant="whatsapp" external dataContext="brunch" dataPlacement="why_here">WhatsApp us</Btn>
+        <Btn href="/day-outing/" variant="light">See the full day outing</Btn>
+      </div>
+    </div>
+  </section>
+
+  <!-- Families and kids -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:items-center">
+      <Figure alt="Children eating at the brunch table while parents talk, lawn visible through the window" ratio="4/3" class="reveal" />
+      <div>
+        <SectionHeader eyebrow="Families" title="Built for a table with children at it"
+          intro="Most of our Sunday tables are families from Electronic City and the neighbouring areas, often three generations at once." />
+        <ul class="grid gap-5 sm:grid-cols-2">
+          {kids.map((k) => (
+            <li>
+              <h3 class="text-[1.0625rem]">{k.t}</h3>
+              <p class="mt-1.5 text-[0.95rem] text-[color:var(--color-ink-muted)]">{k.d}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-7 text-sm text-[color:var(--color-ink-muted)]">
+          The resort is wheelchair accessible and the restaurant, hall and lawns are reachable without stairs. Tell us at the time of booking and we will allot a convenient table.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="A Sunday here" title="What the day looks like"
+        intro="The buffet, the tables, and everything that happens after people put their plates down." />
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {gallery.map((g) => (<li class="reveal"><Figure alt={g.alt} ratio={g.ratio} /></li>))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <SectionHeader eyebrow="Before you book" title="Brunch and dining questions"
+        intro="If yours is not here, message us on WhatsApp with the Sunday you have in mind." />
+      <div>
+        <Accordion items={faqItems} />
+        <p class="mt-6"><a href="/dine/" class="text-sm font-medium text-[color:var(--color-gold)] underline">Restaurant and bar →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm" id="estimate">
+    <div class="wrap max-w-3xl">
+      <InstantEstimate />
+    </div>
+  </section>
+
+  <CtaBand
+    context="brunch"
+    title="Which Sunday are you thinking of?"
+    text="Send us the date, the number of adults and children, and whether you want pool access. We will confirm the rate and hold the table."
+  />
+</Base>

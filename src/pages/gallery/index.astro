@@ -1,0 +1,229 @@
+---
+/**
+ * GALLERY — doubles as the photography brief.
+ * Every shot in `groups` below is one distinct frame. Only the shots whose
+ * photograph exists in /public/images/gallery/ are rendered; the rest wait
+ * invisibly and appear automatically once their file lands and
+ * `npm run media` regenerates the image index.
+ */
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import VideoFigure from '@components/VideoFigure.astro';
+import Figure from '@components/Figure.astro';
+import CtaBand from '@components/CtaBand.astro';
+import AutoRow from '@components/AutoRow.astro';
+import { CONTACT, waLink } from '@config/site';
+import RelatedLinks from '@components/RelatedLinks.astro';
+import { hasPhoto } from '@lib/photos';
+
+const groups = [
+  {
+    id: 'day-outing', name: 'Day Outing',
+    intro: 'The full arc of a day here, from the 9 AM arrival to hi-tea on the lawn.',
+    shots: [
+      { ratio: '3/2', alt: 'A guest crossing the resort on the zipline in the adventure zone' },
+      { ratio: '4/3', alt: 'Breakfast buffet counter mid-service, idli and vada being served to a queue of day guests holding plates' },
+      { ratio: '3/2', alt: 'Father and daughter under the rain dance sprinklers, mid-celebration' },
+      { ratio: '4/3', alt: 'Hi-tea laid out on the lawn in late afternoon, samosas and tea urns on the counter, guests drifting over from the pool' },
+    ],
+  },
+  {
+    id: 'rooms', name: 'Rooms',
+    intro: 'One clean, honest frame per room category. No wide-angle distortion.',
+    shots: [
+      { ratio: '3/2', alt: 'Deluxe room made up for arrival, shot square from the doorway showing the whole bed, the window and the floor' },
+      { ratio: '3/2', alt: 'Suite room with private plunge pool photographed from the water side' },
+      { ratio: '4/3', alt: 'Heritage cottage exterior standing alone among the trees, mid-morning, showing the path up to its door' },
+      { ratio: '4/3', alt: 'Bathroom in a deluxe room, clean counter, mirror, folded towels, taps and shower area all visible in one frame' },
+    ],
+  },
+  {
+    id: 'pool', name: 'Pool',
+    intro: 'The single most-asked-about facility. It needs to look big, clean and supervised.',
+    shots: [
+      { ratio: '16/9', alt: 'The swimming pool along its full length beside the clubhouse' },
+      { ratio: '4/3', alt: 'Children playing on floats in the swimming pool on a Sunday afternoon' },
+      { ratio: '3/2', alt: 'Poolside loungers and umbrellas in early morning light with the water completely still and nobody in frame' },
+      { ratio: '4/3', alt: 'A guest on the high ropes course in the adventure zone' },
+    ],
+  },
+  {
+    id: 'weddings', name: 'Weddings',
+    intro: 'Both venues, dressed and undressed, plus the moments families actually remember.',
+    shots: [
+      { ratio: '16/9', alt: 'Main lawn set for an evening reception with round tables and decor lighting overhead' },
+      { ratio: '3/2', alt: 'Banquet hall dressed for a wedding lunch at full seated capacity, shot straight down the centre aisle' },
+      { ratio: '4/3', alt: 'The koi pond walkway beside the Aqua Rooms at golden hour' },
+      { ratio: '4/3', alt: 'The Glass House walkway dressed for a wedding with golden bead strings and fresh flowers' },
+    ],
+  },
+  {
+    id: 'corporate', name: 'Corporate',
+    intro: 'Proof that a serious session and a genuinely fun afternoon happen on the same campus.',
+    shots: [
+      { ratio: '16/9', alt: 'Banquet hall in theatre seating for a town hall with the projector screen at the front' },
+      { ratio: '3/2', alt: 'Lawn games in progress during a team outing on the main lawn' },
+      { ratio: '4/3', alt: 'Buffet lunch service for a corporate group across several counters with a short moving queue' },
+      { ratio: '4/3', alt: 'Sky cycling on the high wire above the adventure zone' },
+    ],
+  },
+  {
+    id: 'dining', name: 'Dining',
+    intro: 'Food shot as it is served, not styled beyond recognition.',
+    shots: [
+      { ratio: '3/2', alt: 'Restaurant interior during Sunday brunch with every table occupied, shot from the entrance across the room' },
+      { ratio: '4/3', alt: 'Live counter at Sunday brunch with a chef making dosas to order and guests waiting with plates' },
+      { ratio: '4/3', alt: 'Bar counter in the evening with bottles and glassware lit from behind, nobody in frame' },
+      { ratio: '1/1', alt: 'A single plated main course from the restaurant menu photographed overhead on the table it is served at' },
+    ],
+  },
+  {
+    id: 'grounds', name: 'Grounds',
+    intro: 'The parts of the property people ask about only after they have booked.',
+    shots: [
+      { ratio: '16/9', alt: 'The main lawn empty and freshly mown in morning light, shot low along its full length to show the scale' },
+      { ratio: '4/3', alt: 'Table tennis in play in the games pavilion' },
+      { ratio: '3/2', alt: 'The rock climbing wall in the adventure zone with a guest near the top' },
+      { ratio: '3/2', alt: 'Parking area inside the campus with a tempo traveller and several cars, showing how much space is left' },
+    ],
+  },
+  {
+    id: 'aerial', name: 'Aerial',
+    intro: 'Drone frames that answer "how big is it?" and "how far is it really?" in one image.',
+    shots: [
+      { ratio: '16/9', alt: 'Drone shot directly overhead of the entire property showing the pool, both lawns, the banquet hall and the room blocks in one frame' },
+      { ratio: '16/9', alt: 'Low drone pass over the main lawn at golden hour with the banquet hall and treeline behind it' },
+      { ratio: '16/9', alt: 'Drone shot from height showing the resort in relation to Huskur Road and the Electronic City skyline in the distance' },
+      { ratio: '16/9', alt: 'The stage and lighting rig lit for an evening event on the lawn' },
+    ],
+  },
+];
+/* Only photographs that actually exist are laid out. The full wish list above
+   stays as the photography brief — a shot reappears here automatically once
+   its file lands in /public/images/gallery/. */
+const films = [
+  { src: '/videos/film-property-aerial-gold-coins.mp4', poster: '/images/film/film-property-aerial-gold-coins.jpg',
+    label: 'The resort from the air', caption: 'The whole campus from directly above — cottages under the tree canopy, the pools, the courts and the lawns.' },
+  { src: '/videos/film-reception-interior-gold-coins.mp4', poster: '/images/film/film-reception-interior-gold-coins.jpg',
+    label: 'Reception and lounge', caption: 'The reception hall, with the carved tree wall and the backlit stone counter.' },
+  { src: '/videos/film-water-court-koi-gold-coins.mp4', poster: '/images/film/film-water-court-koi-gold-coins.jpg',
+    label: 'The water court', caption: 'The pillared corridor along the koi channel, where the Aqua Rooms open onto the water.' },
+  { src: '/videos/film-climbing-wall-gold-coins.mp4', poster: '/images/film/film-climbing-wall-gold-coins.jpg',
+    label: 'Climbing wall', caption: 'One of the adventure activities included with the Adventure Retreat package.' },
+];
+
+const shown = groups
+  .map((g) => ({ ...g, shots: g.shots.filter((s) => hasPhoto('gallery', s.alt)) }))
+  .filter((g) => g.shots.length > 0);
+const total = shown.reduce((n, g) => n + g.shots.length, 0);
+---
+<Base
+  title="Photo Gallery | Gold Coins Club & Resort, Bangalore"
+  description="Pool, rooms, lawns, weddings, corporate offsites and dining at Gold Coins Club & Resort in Electronic City Phase II. New photography is being shot now."
+  waContext="general"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Gallery', href: '/gallery/' }]}
+>
+  <Hero video="/videos/resort-pool-lawn-aerial-gold-coins.mp4"
+    h1="See the place before you book it"
+    height="full"
+    sub={`${total} views of the resort — the pool, the rooms, the lawns dressed for a wedding, and the campus from the air.`}
+    poster="/images/heroes/main-lawn-golden-hour-drone-gold-coins-resort.jpg" posterAlt="Wide golden-hour view across the pool towards the main lawn and banquet hall"
+  >
+    <Fragment slot="cta">
+      <Btn href="/enquire/" variant="primary">Arrange a site visit</Btn>
+      <Btn href={waLink('general')} variant="light" external dataContext="general" dataPlacement="hero">Ask for photos on WhatsApp</Btn>
+    </Fragment>
+  </Hero>
+
+
+  <section class="section-sm" id="film">
+    <div class="wrap">
+      <SectionHeader
+        level={2}
+        title="On film"
+        intro="Four short films shot on the property — the reception hall, the water court, the climbing wall and the whole campus from the air. Nothing loads until you press play."
+      />
+      <div class="mt-8">
+        <AutoRow label="Short films of the resort">
+          {films.map((v) => (
+            <li class="card film-card">
+              <VideoFigure src={v.src} poster={v.poster} label={v.label} caption={v.caption} />
+            </li>
+          ))}
+        </AutoRow>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="wrap">
+      <nav aria-label="Filter the gallery" class="border-y border-[color:var(--color-line)] py-5">
+        <p class="eyebrow mb-3">Show me</p>
+        <ul class="flex flex-wrap gap-2" id="gallery-filters">
+          <li><button type="button" class="gallery-chip is-active" data-filter="all" aria-pressed="true">Everything</button></li>
+          {shown.map((g) => (
+            <li><button type="button" class="gallery-chip" data-filter={g.id} aria-pressed="false">{g.name}</button></li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  {shown.map((g, i) => (
+    <section class="section-sm gallery-group" data-cat={g.id} id={g.id}
+      style={i % 2 === 1 ? 'background: var(--color-canvas-alt)' : undefined}>
+      <div class="wrap">
+        <SectionHeader level={2} title={g.name} intro={g.intro} />
+        <AutoRow label={`${g.name} photographs`}>
+          {g.shots.map((s) => (
+            <li class="card overflow-hidden">
+              <Figure ratio="4/3" alt={s.alt} sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" />
+            </li>
+          ))}
+        </AutoRow>
+      </div>
+    </section>
+  ))}
+
+  <RelatedLinks links={[
+    { href: '/day-outing/', label: 'Day outing', blurb: 'What a full day here looks like' },
+    { href: '/stay/', label: 'Rooms and cottages', blurb: 'Where you sleep' },
+    { href: '/weddings/venues/', label: 'Venues and capacity', blurb: 'Four spaces, up to 2,000 guests' },
+    { href: '/sunday-brunch/', label: 'Sunday brunch', blurb: 'Every Sunday' },
+    { href: '/about/', label: 'About the resort', blurb: 'Operating since 1994' },
+  ]} />
+
+  <CtaBand title="Come and look at it in person." text="Photographs only tell you so much. Site visits take twenty minutes and cost nothing." />
+</Base>
+
+<style is:global>
+  .gallery-chip{
+    border:1px solid var(--color-line); background:#fff; padding:.55rem 1rem;
+    font-size:.875rem; cursor:pointer; transition:background .15s, border-color .15s;
+  }
+  .gallery-chip:hover{ border-color: var(--color-gold); }
+  .gallery-chip.is-active{ border-color: var(--color-gold); background: var(--color-gold-soft); }
+  .gallery-group[hidden]{ display:none; }
+  .film-card{ background:#fff; }
+  .film-card .vf .vf__cap{ padding:0 1rem 1rem; }
+</style>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('#gallery-filters .gallery-chip');
+  const groups = document.querySelectorAll<HTMLElement>('.gallery-group');
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const want = chip.dataset.filter!;
+      chips.forEach((c) => {
+        const on = c === chip;
+        c.classList.toggle('is-active', on);
+        c.setAttribute('aria-pressed', String(on));
+      });
+      groups.forEach((g) => {
+        g.hidden = want !== 'all' && g.dataset.cat !== want;
+      });
+    });
+  });
+</script>

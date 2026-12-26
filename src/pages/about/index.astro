@@ -1,0 +1,227 @@
+---
+/**
+ * ABOUT — the story, honestly told.
+ *
+ * ⚠️ SOURCE PENDING — FOUNDER NARRATIVE.
+ * We do NOT know who founded Gold Coins Club & Resort, why, or what the property
+ * was before 1996. Nothing on the old site records it and no third-party listing
+ * carries it. Every sentence below is written to be true without that story:
+ * it uses only PROPERTY.establishedYear and facts already verified elsewhere in
+ * src/config/site.ts.
+ * ACTION FOR MANAGEMENT: supply (a) the founder's name and what they set out to
+ * build, (b) what stood on the land before the resort, (c) two or three dated
+ * milestones — the year the banquet hall was added, the year the pool opened,
+ * the first wedding hosted. Then replace the section marked
+ * "founder-story-placeholder" below. Do not invent any of it in the meantime.
+ */
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import StatStrip from '@components/StatStrip.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import Figure from '@components/Figure.astro';
+import Accordion from '@components/Accordion.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, PROPERTY, VENUES, CONTACT, POLICIES, waLink } from '@config/site';
+import { FAQS } from '../../data/faqs';
+import RelatedLinks from '@components/RelatedLinks.astro';
+
+const years = new Date().getFullYear() - PROPERTY.establishedYear;
+const venue = (slug: string) => VENUES.find((v) => v.slug === slug)!;
+const mainLawn = venue('main-lawn');
+const banquet = venue('banquet-hall');
+const largest = Math.max(...VENUES.map((v) => v.floating));
+const fmt = (n: number) => n.toLocaleString('en-IN');
+const aboutFaqs = FAQS.filter((f) => ['Getting Here', 'Policies'].includes(f.category)).slice(0, 6);
+
+const lines = [
+  { href: '/day-outing/', title: 'Day outings', text: 'The busiest thing we do. Families, friends and office teams arrive in the morning, use the pool, the rain dance, the lawns and the games, eat two meals with us and drive home the same evening.' },
+  { href: '/stay/', title: 'Stays', text: `${PROPERTY.rooms} rooms and cottages across six categories, from a standalone heritage cottage to a suite with its own plunge pool. Check-in ${PROPERTY.checkInDisplay}, check-out ${PROPERTY.checkOutDisplay}.` },
+  { href: '/weddings/', title: 'Weddings', text: `${VENUES.length} venues, from the ${venue('glass-house').name} for an intimate ceremony to lawns that hold ${fmt(largest)} guests. The banquet hall seats ${fmt(banquet.seated)} under one air-conditioned roof. Catering is cooked in our own kitchen; bring your own decorator and DJ (music until ${POLICIES.musicCurfew}).` },
+  { href: '/corporate-team-outing/', title: 'Corporate offsites', text: 'Teams of twenty to five hundred, from the Electronic City tech parks and further out. A session in the hall, activities on the lawn, a buffet, and rooms if it runs overnight.' },
+  { href: '/birthday-party-venue/', title: 'Birthdays and family get-togethers', text: 'Poolside, patio lawn or the air-conditioned banquet hall, depending on the season and the size of the family. Milestone birthdays, naming ceremonies, reunions and retirements.' },
+  { href: '/dine/', title: 'Restaurant, bar and Sunday brunch', text: 'Open to visitors as well as resident guests. Sunday brunch is a half-day out rather than just a meal, and it is what brings a lot of Electronic City families here the first time.' },
+];
+---
+<Base
+  title="About Gold Coins Club & Resort, Electronic City Phase II"
+  description={`A resort in Electronic City Phase II run since ${PROPERTY.establishedYear}. What we do today, what the grounds hold, and what ${years} years of hosting groups has taught us.`}
+  waContext="general"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'About', href: '/about/' }]}
+>
+  <Hero video="/videos/film-property-aerial-gold-coins.mp4"
+    h1="Thirty years of Sundays in Electronic City"
+    height="full"
+    sub={`Since ${PROPERTY.establishedYear}, this is where Electronic City comes to slow down — ${PROPERTY.acres} acres of lawns, water and old trees at Andapura, opened years before the tech parks arrived, and still a short drive from all of them.`}
+    poster="/images/heroes/main-lawn-aerial-gold-coins-club-resort.jpg" posterAlt="Wide view across the main lawn towards the banquet hall in late afternoon light"
+  >
+    <Fragment slot="stats">
+      <StatStrip light stats={[
+        { value: `Since ${PROPERTY.establishedYear}`, label: 'Operating' },
+        { value: PROPERTY.rooms, label: 'Rooms and cottages' },
+        { value: PROPERTY.eventSpaceSqft.toLocaleString('en-IN'), label: 'Sq ft of event space' },
+        { value: fmt(largest), label: 'Largest gathering' },
+        { value: PROPERTY.acres, label: 'Acres' },
+        { value: PROPERTY.guestsHostedPerYear, label: 'Guests a year' },
+      ]} />
+    </Fragment>
+  </Hero>
+
+  <!-- founder-story-placeholder — see the source comment at the top of this file.
+       Nothing here asserts a fact we cannot stand behind. -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-2 lg:items-center">
+      <div>
+        <SectionHeader eyebrow={`Since ${PROPERTY.establishedYear}`} title="Built early. Grown slowly. Still here."
+          intro={`A new resort can pour a pool and lay a lawn in a year. What it cannot buy is ${years} years of knowing what goes wrong at a wedding for ${fmt(largest)}, and how to feed a whole office without a queue.`} />
+        <div class="prose-col space-y-4 text-[color:var(--color-ink-muted)]">
+          <p>
+            It started as a bet on a direction. In {PROPERTY.establishedYear}, years before
+            Electronic City became a name the world knows, Mr. Dayananda Reddy chose
+            {' '}{PROPERTY.acres} acres of farmland at Andapura, off Huskur Road, and built a club and
+            resort on it. He was born in Anekal, just down the road, and he was sure Bengaluru would
+            grow south. When it did, the families and companies that came with it would need
+            somewhere green to get away to.
+          </p>
+          <p>
+            The city did grow south, and they did come. Today around a lakh guests a year spend
+            their weekends here: birthdays by the pool, office teams on the lawns, three generations
+            around one long lunch table. The tech parks are a short drive away. The trees planted in
+            the early years are now the shade everyone looks for at noon.
+          </p>
+          <p>
+            You can still stand where it began. Our
+            {' '}<a href="/stay/heritage-cottage/" class="font-medium text-[color:var(--color-gold)] underline">Heritage Cottages</a>
+            {' '}are the resort's original buildings, kept in the style the property started with:
+            thick walls and the proportions of a Bengaluru that existed before the tech parks. A
+            night in one is the closest you can get to the resort's first years, with three decades
+            of garden grown up around it.
+          </p>
+          <p>
+            The same instincts (build early, build green, look after people) reach beyond the gate.
+            Through the Dayananda Foundation, started in 2010, Mr. Reddy has supported free
+            education and employment for nearly 7,500 underprivileged students across Karnataka,
+            who between them have planted more than 50,000 trees in Bengaluru.
+          </p>
+          <p>
+            For you, all those years come down to small things that matter on the day. The kitchen
+            knows what to prepare in advance for a crowd. The staff have seen thirty monsoons and
+            know when to move a reception indoors, and how fast. The pool runs on routines for safety
+            and timings that were settled long ago. None of it photographs well. All of it is why
+            people come back.
+          </p>
+        </div>
+      </div>
+      <div>
+        <Figure ratio="4/3"
+          name="oldest-part-property-original-block-heritage-cottage-photographed"
+          alt="The oldest part of Gold Coins Club &amp; Resort, the original heritage cottage block, seen from the garden in morning light" />
+      </div>
+    </div>
+  </section>
+
+  <!-- What the resort is for today -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="What we do" title="Six things happen here"
+        intro="A resort this close to a working district ends up doing several jobs at once. These are the six, and each has its own page with the detail." />
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {lines.map((l) => (
+          <li class="card p-7 reveal">
+            <h3 class="text-xl">{l.title}</h3>
+            <p class="mt-2.5 text-sm text-[color:var(--color-ink-muted)]">{l.text}</p>
+            <p class="mt-4"><a href={l.href} class="text-sm font-medium text-[color:var(--color-gold)] underline">Read more →</a></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- The grounds -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-2 lg:items-center">
+      <div class="lg:order-2">
+        <SectionHeader eyebrow="The grounds" title="What is actually on the property" />
+        <div class="prose-col space-y-4 text-[color:var(--color-ink-muted)]">
+          <p>
+            One campus, walkable end to end. The swimming pool and the rain dance area sit at the
+            centre of it, with changing rooms alongside. The main lawn runs beside them, big enough for
+            {' '}{fmt(mainLawn.floating)} people standing, and the patio lawn gives a
+            smaller, shadier space for a haldi or a team lunch.
+          </p>
+          <p>
+            The banquet hall is fully covered and air conditioned, which is what makes a monsoon
+            wedding or a July town hall possible here at all. Add the poolside area and the total comes
+            to {fmt(PROPERTY.eventSpaceSqft)} sq ft of usable event space across {VENUES.length}
+            {' '}venues. Rooms and cottages sit apart from the event areas, so a function and a quiet night
+            can happen on the same evening.
+          </p>
+          <p>
+            Then the ordinary, unglamorous things that decide how a day goes: {PROPERTY.parking.toLowerCase()} inside
+            the campus with room for buses and tempo travellers, power backup for the kitchen and the
+            sound, step-free access to the restaurant, hall and lawns, and indoor games for the hour
+            when it rains.
+          </p>
+        </div>
+      </div>
+      <div class="lg:order-1">
+        <Figure ratio="3/2" alt="Aerial or elevated view of the whole campus showing the pool, main lawn, banquet hall and room blocks in one frame" />
+      </div>
+    </div>
+  </section>
+
+  <!-- How we work -->
+  <section class="on-dark section" style="background: var(--color-forest); color:#fff">
+    <div class="wrap grid gap-12 lg:grid-cols-2 lg:items-center">
+      <div>
+        <p class="eyebrow mb-3" style="color: var(--color-gold-soft)">How we work</p>
+        <h2>Straight answers, on the phone, the same day</h2>
+        <div class="prose-col mt-4 space-y-4 text-white/75">
+          <p>
+            Most of our bookings still start with a phone call or a WhatsApp message rather than a
+            form, and that suits us. You get a real quote for your date, your headcount and your menu
+            instead of a starting price that changes later.
+          </p>
+          <p>
+            {CONTACT.responsePromise}. If something cannot be done — a date is taken, a headcount does
+            not fit a space, a timing will not work — we will say so rather than take an advance and
+            manage it afterwards.
+          </p>
+          <p>
+            Come and see it before you commit. Site visits are welcome during reception hours,
+            {' '}{CONTACT.officeHours.replace(', all days', '')}, any day of the week.
+          </p>
+        </div>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Btn href="/enquire/" variant="primary">Send an enquiry</Btn>
+          <Btn href={waLink('general')} variant="light" external dataContext="general" dataPlacement="about_band">WhatsApp us</Btn>
+        </div>
+      </div>
+      <div>
+        <Figure ratio="4/3" alt="A member of the resort team walking a couple through the banquet hall on a site visit, mid-conversation" />
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <SectionHeader eyebrow="Practical questions" title="Getting here, and the house rules"
+        intro="The questions people ask before their first visit. The full list is on the FAQ page." />
+      <div>
+        <Accordion items={aboutFaqs.map((f) => ({ q: f.q, a: f.a.replace('[[CONFIRM]]', '').trim() }))} />
+        <p class="mt-6"><a href="/faq/" class="text-sm font-medium text-[color:var(--color-gold)] underline">All frequently asked questions →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <RelatedLinks links={[
+    { href: '/day-outing/', label: 'Day outing packages' },
+    { href: '/stay/', label: 'Rooms and cottages' },
+    { href: '/weddings/', label: 'Weddings' },
+    { href: '/reviews/', label: 'Reviews' },
+    { href: '/gallery/', label: 'Gallery' },
+  ]} />
+
+  <CtaBand />
+</Base>

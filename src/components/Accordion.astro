@@ -1,0 +1,19 @@
+---
+/** FAQ accordion. Answers stay in the DOM when collapsed so crawlers and AI
+ *  assistants can read them. Uses native <details> — zero JavaScript. */
+interface Props { items: { q: string; a: string }[]; }
+const { items } = Astro.props;
+---
+{items.length > 0 && (
+  <div class="divide-y divide-[color:var(--color-line)] border-y border-[color:var(--color-line)]">
+    {items.map((item) => (
+      <details class="group">
+        <summary class="flex cursor-pointer items-start justify-between gap-4 py-5 font-medium list-none [&::-webkit-details-marker]:hidden">
+          <span class="text-[1.0625rem] leading-snug">{item.q}</span>
+          <span aria-hidden="true" class="mt-1 shrink-0 text-[color:var(--color-gold)] transition-transform duration-200 group-open:rotate-45 text-xl leading-none">+</span>
+        </summary>
+        <div class="pb-6 pr-8 text-[color:var(--color-ink-muted)] prose-col">{item.a}</div>
+      </details>
+    ))}
+  </div>
+)}

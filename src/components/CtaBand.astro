@@ -1,0 +1,17 @@
+---
+import { waLink, type WaContext, CONTACT } from '@config/site';
+import Btn from './Btn.astro';
+interface Props { title?: string; text?: string; context?: WaContext }
+const { title = 'Planning something? Tell us the date.', text = 'Send us the date and headcount and we will come back with what fits.', context = 'general' } = Astro.props;
+---
+<section class="on-dark section-sm" style="background: var(--color-forest); color: #fff;">
+  <div class="wrap text-center">
+    <h2 class="mx-auto max-w-2xl">{title}</h2>
+    <p class="mx-auto mt-4 max-w-xl text-white/75">{text}</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <Btn href="/enquire/" variant="primary">Send an enquiry</Btn>
+      <Btn href={waLink(context)} variant="whatsapp" external dataContext={context} dataPlacement="cta_band">WhatsApp us</Btn>
+    </div>
+    <p class="mt-5 text-sm text-white/60">{CONTACT.responsePromise}</p>
+  </div>
+</section>

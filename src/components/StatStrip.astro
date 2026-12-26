@@ -1,0 +1,17 @@
+---
+import { isPending } from '@config/site';
+interface Props { stats: { value: string|number|undefined; label: string }[]; light?: boolean }
+const { stats, light = false } = Astro.props;
+/** Never render a zero or an empty value. That is exactly what broke the old site. */
+const shown = stats.filter((s) => !isPending(s.value));
+---
+{shown.length > 0 && (
+  <ul class={`flex flex-wrap gap-x-8 gap-y-4 md:gap-x-14 ${light ? 'text-white' : ''}`}>
+    {shown.map((s) => (
+      <li>
+        <span class="block font-[family-name:var(--font-display)] text-2xl md:text-3xl leading-none">{s.value}</span>
+        <span class={`mt-1.5 block text-xs uppercase tracking-[0.12em] ${light ? 'text-white/70' : 'text-[color:var(--color-ink-muted)]'}`}>{s.label}</span>
+      </li>
+    ))}
+  </ul>
+)}

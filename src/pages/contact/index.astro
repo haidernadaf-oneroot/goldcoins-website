@@ -1,0 +1,197 @@
+---
+/**
+ * CONTACT — one page, one form.
+ * The old site ran two competing enquiry forms on this page and split every
+ * submission between them. There is exactly ONE <EnquiryForm /> here. Keep it
+ * that way.
+ * ⚠️ SOURCE PENDING: ADDRESS.latitude / ADDRESS.longitude are still PENDING in
+ * src/config/site.ts. The map below searches by address text, which lands close
+ * but not on the gate. Replace with the exact GPS pin once management confirms it.
+ */
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import EnquiryForm from '@components/EnquiryForm.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, CONTACT, ADDRESS, PROPERTY, waLink, isPending } from '@config/site';
+import { DRIVE_TIMES } from '../../data/driveTimes';
+
+const wanted = ['Electronic City Phase 1', 'Bommasandra', 'Chandapura', 'Attibele', 'HSR Layout', 'Silk Board'];
+const routes = wanted
+  .map((w) => DRIVE_TIMES.find((d) => d.from === w))
+  .filter((d): d is (typeof DRIVE_TIMES)[number] => !!d && !isPending(d.km) && !isPending(d.minutes));
+
+const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(ADDRESS.full)}&output=embed`;
+---
+<Base
+  title="Contact Us | Gold Coins Club & Resort, Electronic City"
+  description="Phone numbers, WhatsApp, email, the full address and a map for Gold Coins Club & Resort in Electronic City Phase II, plus drive times from six areas."
+  waContext="general"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Contact', href: '/contact/' }]}
+>
+  <Hero video="/videos/film-reception-interior-gold-coins.mp4"
+    h1="Contact Gold Coins Club & Resort"
+    height="full"
+    sub={`Andapura, off Huskur Road, Electronic City Phase II. ${CONTACT.responsePromise}.`}
+    poster="/images/heroes/entrance-gate-gold-coins-club-resort-contact.jpg" posterAlt="Entrance gate and driveway of Gold Coins Club & Resort seen from Huskur Road"
+  >
+    <Fragment slot="cta">
+      <Btn href={`tel:${CONTACT.phonePrimary}`} variant="primary">Call {CONTACT.phonePrimaryDisplay}</Btn>
+      <Btn href={waLink('general')} variant="whatsapp" external dataContext="general" dataPlacement="hero">WhatsApp us</Btn>
+    </Fragment>
+  </Hero>
+
+  <!-- NAP — name, address, phone. Must match the footer and every listing exactly. -->
+  <section class="section-sm">
+    <div class="wrap grid gap-10 md:grid-cols-3">
+      <div>
+        <h2 class="text-xl">Address</h2>
+        <address class="not-italic mt-3 leading-relaxed text-[color:var(--color-ink-muted)]">
+          <span class="block font-medium text-[color:var(--color-ink)]">{SITE.name}</span>
+          {ADDRESS.streetAddress}<br />
+          {ADDRESS.locality}<br />
+          {ADDRESS.subLocality}<br />
+          {ADDRESS.city}, {ADDRESS.region} {ADDRESS.postalCode}<br />
+          {ADDRESS.countryName}
+        </address>
+        <p class="mt-4 flex flex-wrap gap-4 text-sm">
+          <a href={ADDRESS.directionsUrl} target="_blank" rel="noopener noreferrer" class="underline hover:text-[color:var(--color-gold)]">Get directions</a>
+          <a href={ADDRESS.mapsUrl} target="_blank" rel="noopener noreferrer" class="underline hover:text-[color:var(--color-gold)]">View on Google Maps</a>
+        </p>
+      </div>
+
+      <div>
+        <h2 class="text-xl">Phone and WhatsApp</h2>
+        <ul class="mt-3 space-y-4 text-[color:var(--color-ink-muted)]">
+          <li>
+            <a href={`tel:${CONTACT.phonePrimary}`} data-phone class="text-lg font-medium text-[color:var(--color-ink)] underline decoration-[color:var(--color-line)] hover:text-[color:var(--color-gold)]">{CONTACT.phonePrimaryDisplay}</a>
+            <span class="block text-sm">Reception and bookings. Tap to call.</span>
+          </li>
+          <li>
+            <a href={`tel:${CONTACT.phoneSecondary}`} data-phone class="text-lg font-medium text-[color:var(--color-ink)] underline decoration-[color:var(--color-line)] hover:text-[color:var(--color-gold)]">{CONTACT.phoneSecondaryDisplay}</a>
+            <span class="block text-sm">Second line, if the first one is engaged.</span>
+          </li>
+          <li>
+            <a href={waLink('general')} target="_blank" rel="noopener noreferrer" data-wa="true" data-context="general" data-placement="contact_nap" class="text-lg font-medium text-[color:var(--color-ink)] underline decoration-[color:var(--color-line)] hover:text-[color:var(--color-gold)]">WhatsApp {CONTACT.whatsappDisplay}</a>
+            <span class="block text-sm">Opens a chat with your enquiry already typed out.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="text-xl">Email</h2>
+        <ul class="mt-3 space-y-4 text-[color:var(--color-ink-muted)]">
+          <li>
+            <a href={`mailto:${CONTACT.emailBookings}`} class="font-medium text-[color:var(--color-ink)] underline decoration-[color:var(--color-line)] hover:text-[color:var(--color-gold)]">{CONTACT.emailBookings}</a>
+            <span class="block text-sm">New enquiries, quotes and site visits.</span>
+          </li>
+        </ul>
+        <h3 class="mt-6 text-base font-medium">Reception hours</h3>
+        <p class="mt-1 text-sm text-[color:var(--color-ink-muted)]">{CONTACT.officeHours}. {CONTACT.responsePromise}.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Map -->
+  <section class="section-sm" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="Find the gate" title="Where we are"
+        intro="We sit in Andapura, just off Huskur Road, behind Electronic City Phase II. Send the map pin to your driver on WhatsApp if it helps." />
+      <div class="overflow-hidden border border-[color:var(--color-line)] bg-white">
+        <iframe
+          src={mapSrc}
+          title={`Map showing ${SITE.name}, ${ADDRESS.locality}, ${ADDRESS.city}`}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          width="100%"
+          height="420"
+          style="border:0; display:block;"
+          allowfullscreen></iframe>
+      </div>
+      <p class="mt-3 text-sm text-[color:var(--color-ink-muted)]">
+        Trouble finding us? Call <a href={`tel:${CONTACT.phonePrimary}`} data-phone class="underline">{CONTACT.phonePrimaryDisplay}</a> and we will talk your driver in.
+      </p>
+    </div>
+  </section>
+
+  <!-- Directions from -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:items-start">
+      <div>
+        <SectionHeader title="Directions from six places you might be starting"
+          intro="Most guests are with us inside half an hour. Times are for a normal run; add the peak column if you are travelling on a weekday evening." />
+        <p class="text-sm text-[color:var(--color-ink-muted)]">
+          The simplest route for almost everyone is the Hosur Road elevated expressway to Electronic City,
+          then Huskur Road towards Andapura.
+        </p>
+        <p class="mt-3 text-sm text-[color:var(--color-ink-muted)]">
+          Coming by metro? The nearest station is {PROPERTY.nearestMetro}. BMTC buses on Hosur Road and
+          Huskur Road also bring you within a short auto ride of the gate.
+        </p>
+      </div>
+      <div class="min-w-0">
+        <div class="min-w-0 max-w-full overflow-x-auto border border-[color:var(--color-line)] bg-white">
+          <table class="w-full min-w-[440px] text-left text-[0.9375rem]">
+            <caption class="sr-only">Distance and drive time from six areas to Gold Coins Club &amp; Resort</caption>
+            <thead class="bg-[color:var(--color-canvas-alt)] text-xs uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">
+              <tr>
+                <th scope="col" class="px-4 py-3 font-semibold">Coming from</th>
+                <th scope="col" class="px-4 py-3 font-semibold">Distance</th>
+                <th scope="col" class="px-4 py-3 font-semibold">Typical</th>
+                <th scope="col" class="px-4 py-3 font-semibold">Peak traffic</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[color:var(--color-line)]">
+              {routes.map((r) => (
+                <tr>
+                  <th scope="row" class="px-4 py-3 font-medium">
+                    {r.href ? <a href={r.href} class="underline decoration-[color:var(--color-line)] hover:text-[color:var(--color-gold)]">{r.from}</a> : r.from}
+                  </th>
+                  <td class="px-4 py-3 tabular-nums">{r.km} km</td>
+                  <td class="px-4 py-3 tabular-nums">{r.minutes} min</td>
+                  <td class="px-4 py-3 tabular-nums text-[color:var(--color-ink-muted)]">{isPending(r.peakMinutes) ? '—' : `${r.peakMinutes} min`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-xs text-[color:var(--color-ink-muted)]">Estimates for a typical run. Bangalore traffic varies.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hours -->
+  <section class="on-dark section-sm" style="background: var(--color-forest); color:#fff">
+    <div class="wrap grid gap-8 sm:grid-cols-3">
+      <div>
+        <p class="eyebrow mb-2" style="color: var(--color-gold-soft)">Reception</p>
+        <h2 class="text-2xl">{CONTACT.officeHours}</h2>
+        <p class="mt-2 text-white/70">Someone picks up the phone every day of the week, including Sundays and public holidays.</p>
+      </div>
+      <div>
+        <p class="eyebrow mb-2" style="color: var(--color-gold-soft)">Check-in</p>
+        <h2 class="text-2xl">{PROPERTY.checkInDisplay}</h2>
+        <p class="mt-2 text-white/70">Minimum check-in age {PROPERTY.minCheckInAge}. Every adult needs an original government photo ID.</p>
+      </div>
+      <div>
+        <p class="eyebrow mb-2" style="color: var(--color-gold-soft)">Check-out</p>
+        <h2 class="text-2xl">{PROPERTY.checkOutDisplay}</h2>
+        <p class="mt-2 text-white/70">Late check-out is released on the day based on occupancy. Ask at reception.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- The ONE form on this page -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader title="Or write to us here"
+        intro="One form. It reaches the same team as the phone and WhatsApp, and it is the easiest way to send a date, a headcount and a question in one go." />
+      <div class="max-w-3xl">
+        <EnquiryForm />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

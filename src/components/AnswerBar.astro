@@ -1,0 +1,211 @@
+---
+/**
+ * Instant answer bar.
+ *
+ * A guest types a question in their own words and gets the answer immediately,
+ * without leaving the page. It searches every FAQ, room, package, price and
+ * policy on the site — 94 answers.
+ *
+ * Deliberately runs entirely in the browser: no server, no API key, no monthly
+ * cost, and it works even if a third-party service is down. The answer index is
+ * fetched only when the guest actually interacts with it, so it costs nothing
+ * on page load.
+ *
+ * If it cannot answer well, it hands the guest's exact question to WhatsApp
+ * with the text already filled in — which is the point. An unanswered question
+ * becomes a conversation instead of a lost booking.
+ *
+ * SEO: this is an enhancement only. Every answer also exists as real text in
+ * the page HTML and in FAQPage structured data, so search engines and AI
+ * assistants read all of it without running any JavaScript.
+ */
+import { CONTACT } from '@config/site';
+interface Props { compact?: boolean; heading?: string; placeholder?: string }
+const {
+  compact = false,
+  heading = 'Ask us anything',
+  placeholder = 'Try “how much is a day outing?” or “are pets allowed?”',
+} = Astro.props;
+---
+<section class={`answerbar ${compact ? 'is-compact' : ''}`} data-answerbar>
+  {!compact && (
+    <div class="answerbar__intro">
+      <p class="eyebrow">Instant answers</p>
+      <h2>{heading}</h2>
+      <p class="answerbar__sub">
+        Type your question the way you would say it. If we have not answered it here,
+        it goes straight to our team on WhatsApp.
+      </p>
+    </div>
+  )}
+
+  <div class="answerbar__box">
+    <label class="sr-only" for="ab-input">Ask a question about Gold Coins Club &amp; Resort</label>
+    <div class="answerbar__field">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+      </svg>
+      <input id="ab-input" type="search" autocomplete="off" placeholder={placeholder}
+             aria-describedby="ab-status" aria-controls="ab-results" aria-expanded="false" />
+      <button type="button" id="ab-clear" hidden aria-label="Clear">&times;</button>
+    </div>
+    <p id="ab-status" class="sr-only" role="status" aria-live="polite"></p>
+    <div id="ab-results" class="answerbar__results" hidden></div>
+  </div>
+
+  {!compact && (
+    <ul class="answerbar__chips">
+      {['How much is a day outing?','What time is check-in?','Are pets allowed?','Sunday brunch price','Wedding capacity','What does CP mean?'].map((c) => (
+        <li><button type="button" class="answerbar__chip" data-q={c}>{c}</button></li>
+      ))}
+    </ul>
+  )}
+</section>
+
+<script define:vars={{ WA: CONTACT.whatsapp }}>
+  (() => {
+    const root = document.querySelector('[data-answerbar]');
+    if (!root) return;
+    const input = root.querySelector('#ab-input');
+    const out = root.querySelector('#ab-results');
+    const status = root.querySelector('#ab-status');
+    const clear = root.querySelector('#ab-clear');
+    let data = null, loading = null;
+
+    const STOP = new Set(['a','an','the','is','are','do','does','can','i','we','you','to','of','in','on','at','for','and','or','it','my','our','me','what','how','when','where','which','there','have','has','with','be','if','that','this','any','get','so','not','no']);
+    const SYN = {
+      kid:'child', kids:'child', children:'child', childs:'child', baby:'child',
+      cost:'price', costs:'price', rate:'price', rates:'price', charge:'price', charges:'price',
+      much:'price', fee:'price', fees:'price', tariff:'price', rs:'price', rupees:'price',
+      timing:'time', timings:'time', hours:'time', hour:'time', open:'time', close:'time',
+      booking:'book', reserve:'book', reservation:'book', enquire:'book', enquiry:'book',
+      veg:'vegetarian', nonveg:'non-vegetarian', food:'meal', meals:'meal', eat:'meal',
+      dog:'pet', dogs:'pet', pets:'pet', cat:'pet',
+      swim:'pool', swimming:'pool', poolside:'pool',
+      stay:'room', rooms:'room', night:'room', accommodation:'room', suite:'room',
+      wedding:'wedding', marriage:'wedding', reception:'wedding', shaadi:'wedding',
+      corporate:'corporate', office:'corporate', team:'corporate', offsite:'corporate', company:'corporate',
+      dayout:'day', outing:'day', picnic:'day', trip:'day',
+      brunch:'brunch', buffet:'meal',
+      alcohol:'bar', drinks:'bar', liquor:'bar', beer:'bar',
+      cancel:'cancellation', refund:'cancellation',
+      distance:'far', km:'far', reach:'far', route:'far', drive:'far', directions:'far',
+      wifi:'wi-fi', ac:'air', parking:'parking',
+    };
+    const norm = (s) => s.toLowerCase().replace(/[^a-z0-9\s-]/g,' ').split(/\s+/)
+      .filter(Boolean).map(w => SYN[w] || w).filter(w => !STOP.has(w) && w.length > 1);
+
+    async function load() {
+      if (data) return data;
+      if (!loading) loading = fetch('/faq-index.json').then(r => r.json()).then(j => {
+        data = j.entries.map(e => ({ ...e, t: norm(e.q + ' ' + e.a + ' ' + e.cat) }));
+        return data;
+      }).catch(() => { data = []; return data; });
+      return loading;
+    }
+
+    function score(terms, e) {
+      let s = 0;
+      const qt = norm(e.q);
+      for (const t of terms) {
+        if (qt.includes(t)) s += 6;
+        else if (e.t.includes(t)) s += 2;
+        else if (e.t.some(w => w.startsWith(t) || t.startsWith(w))) s += 1;
+      }
+      return s;
+    }
+
+    const esc = (s) => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+    function waLink(q) {
+      const text = `Hi Gold Coins, I have a question from your website: ${q}`;
+      return `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+    }
+
+    async function run() {
+      const q = input.value.trim();
+      clear.hidden = !q;
+      if (q.length < 3) { out.hidden = true; out.innerHTML=''; input.setAttribute('aria-expanded','false'); return; }
+      const set = await load();
+      const terms = norm(q);
+      const hits = set.map(e => ({ e, s: score(terms, e) }))
+                      .filter(x => x.s >= Math.max(3, terms.length))
+                      .sort((a,b) => b.s - a.s).slice(0, 4);
+
+      out.hidden = false;
+      input.setAttribute('aria-expanded','true');
+      status.textContent = hits.length ? `${hits.length} answers found` : 'No direct answer found';
+
+      if (!hits.length) {
+        out.innerHTML = `<div class="ab-none">
+          <p><strong>We have not answered that one on the site yet.</strong></p>
+          <p>Send it to us directly and you will get a reply within two hours, any time of day.</p>
+          <a class="btn btn-whatsapp" data-wa="true" data-placement="answerbar_miss" target="_blank" rel="noopener noreferrer" href="${waLink(q)}">Ask on WhatsApp</a>
+        </div>`;
+      } else {
+        out.innerHTML = hits.map(({e}, i) => `
+          <article class="ab-hit"${i===0?' data-top':''}>
+            <h3 class="ab-hit__q">${esc(e.q)}</h3>
+            <p class="ab-hit__a">${esc(e.a)}</p>
+            <p class="ab-hit__meta"><span>${esc(e.cat)}</span><a href="${e.url}">Read the full page &rarr;</a></p>
+          </article>`).join('') + `
+          <div class="ab-more">
+            <span>Not quite it?</span>
+            <a class="ab-more__wa" data-wa="true" data-placement="answerbar_more" target="_blank" rel="noopener noreferrer" href="${waLink(q)}">Ask us on WhatsApp</a>
+          </div>`;
+      }
+      window.dataLayer?.push({ event: 'answerbar_search', query: q, results: hits.length, page_path: location.pathname });
+    }
+
+    let t;
+    input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 140); });
+    input.addEventListener('focus', load, { once: true });
+    clear.addEventListener('click', () => { input.value=''; input.focus(); run(); });
+    root.querySelectorAll('.answerbar__chip').forEach(b =>
+      b.addEventListener('click', () => { input.value = b.dataset.q; input.focus(); run(); }));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !out.hidden) { out.hidden = true; input.setAttribute('aria-expanded','false'); } });
+  })();
+</script>
+
+<style is:global>
+  .answerbar__intro{ max-width:44rem; margin-bottom:1.75rem; }
+  .answerbar__sub{ margin-top:.6rem; color:var(--color-ink-muted); }
+  .answerbar__box{ max-width:44rem; }
+  .answerbar__field{
+    display:flex; align-items:center; gap:.75rem; background:#fff;
+    border:1px solid var(--color-line); border-radius:2px; padding:.2rem .9rem;
+    transition:border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .answerbar__field:focus-within{ border-color:var(--color-gold); box-shadow:0 0 0 3px rgba(205,174,0,.18); }
+  .answerbar__field svg{ color:var(--color-ink-muted); flex:0 0 auto; }
+  .answerbar__field input{
+    flex:1; border:0; outline:0; background:transparent; font:inherit;
+    font-size:1rem; padding:.85rem 0; color:var(--color-ink); min-width:0;
+  }
+  .answerbar__field input::-webkit-search-cancel-button{ display:none; }
+  #ab-clear{ border:0; background:transparent; font-size:1.5rem; line-height:1;
+    color:var(--color-ink-muted); cursor:pointer; padding:0 .25rem; }
+  .answerbar__results{ margin-top:.85rem; border:1px solid var(--color-line); background:#fff; }
+  .ab-hit{ padding:1.1rem 1.15rem; border-bottom:1px solid var(--color-line); }
+  .ab-hit[data-top]{ background:#FBF8F1; }
+  .ab-hit__q{ font-family:var(--font-body); font-weight:700; font-size:.95rem;
+    color:var(--color-forest); margin:0 0 .35rem; letter-spacing:0; line-height:1.4; }
+  .ab-hit__a{ margin:0; font-size:.9375rem; color:var(--color-ink-muted); }
+  .ab-hit__meta{ margin:.6rem 0 0; display:flex; gap:1rem; align-items:center;
+    font-size:.7rem; text-transform:uppercase; letter-spacing:.1em; color:var(--color-ink-muted); }
+  .ab-hit__meta a{ color:var(--color-burgundy); text-decoration:underline; }
+  .ab-more{ display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; justify-content:space-between;
+    padding:.85rem 1.15rem; background:var(--color-canvas-alt); font-size:.875rem; }
+  .ab-more__wa{ color:var(--color-burgundy); font-weight:600; text-decoration:underline; }
+  .ab-none{ padding:1.4rem 1.15rem; }
+  .ab-none p{ margin:0 0 .5rem; font-size:.9375rem; color:var(--color-ink-muted); }
+  .ab-none .btn{ margin-top:.6rem; }
+  .answerbar__chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 0; padding:0; list-style:none; max-width:44rem; }
+  .answerbar__chip{ border:1px solid var(--color-line); background:#fff; border-radius:999px;
+    padding:.45rem .9rem; font:inherit; font-size:.8125rem; color:var(--color-ink-muted); cursor:pointer;
+    transition:all 160ms ease; }
+  .answerbar__chip:hover{ border-color:var(--color-gold); color:var(--color-ink); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+    clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+  .on-dark .answerbar__sub{ color:rgba(255,255,255,.75); }
+</style>

@@ -1,0 +1,33 @@
+---
+import { DRIVE_TIMES } from '../data/driveTimes';
+import { isPending } from '@config/site';
+interface Props { limit?: number }
+const { limit } = Astro.props;
+const rows = (limit ? DRIVE_TIMES.slice(0, limit) : DRIVE_TIMES).filter(r => !isPending(r.km));
+---
+<div class="min-w-0 max-w-full overflow-x-auto border border-[color:var(--color-line)] bg-white">
+  <table class="w-full min-w-[440px] text-left text-[0.9375rem]">
+    <caption class="sr-only">Distance and drive time to Gold Coins Club &amp; Resort</caption>
+    <thead class="bg-[color:var(--color-canvas-alt)] text-xs uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">
+      <tr>
+        <th scope="col" class="px-4 py-3 font-semibold">Coming from</th>
+        <th scope="col" class="px-4 py-3 font-semibold">Distance</th>
+        <th scope="col" class="px-4 py-3 font-semibold">Typical</th>
+        <th scope="col" class="px-4 py-3 font-semibold">Peak traffic</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-[color:var(--color-line)]">
+      {rows.map((r) => (
+        <tr>
+          <th scope="row" class="px-4 py-3 font-medium">
+            {r.href ? <a href={r.href} class="hover:text-[color:var(--color-gold)] underline decoration-[color:var(--color-line)]">{r.from}</a> : r.from}
+          </th>
+          <td class="px-4 py-3 tabular-nums">{r.km} km</td>
+          <td class="px-4 py-3 tabular-nums">{r.minutes} min</td>
+          <td class="px-4 py-3 tabular-nums text-[color:var(--color-ink-muted)]">{r.peakMinutes} min</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<p class="mt-3 text-xs text-[color:var(--color-ink-muted)]">Times are estimates for a typical run. Bangalore traffic varies.</p>

@@ -1,0 +1,297 @@
+---
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import StatStrip from '@components/StatStrip.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import Figure from '@components/Figure.astro';
+import Accordion from '@components/Accordion.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, ADDRESS, PROPERTY, VENUES, waLink, isPending } from '@config/site';
+import { FAQS } from '../../data/faqs';
+import RelatedLinks from '@components/RelatedLinks.astro';
+
+const wanted = [
+  'Is the swimming pool included in the day outing package?',
+  'What time does a day outing start and what time do we have to leave?',
+  'Do children under five pay for a day outing?',
+  'Are there changing rooms and showers near the pool?',
+  'What happens if it rains on the day of our outing?',
+  'Do you have vegetarian and Jain food options?',
+  'Is the property wheelchair accessible?',
+  'Can we just walk in for a day outing, or do we have to book ahead?',
+];
+const familyFaqs = wanted
+  .map((q) => FAQS.find((f) => f.q === q))
+  .filter((f): f is (typeof FAQS)[number] => Boolean(f));
+
+const glance = [
+  { k: 'What it is', v: 'A full-day outing for the whole family, not a two-hour meal' },
+  { k: 'Day slot', v: isPending(PROPERTY.dayOutTimings) ? 'Confirmed with your booking' : PROPERTY.dayOutTimings },
+  { k: 'Included', v: 'Swimming pool, rain dance sessions, lawns, indoor and outdoor games, and meals' },
+  { k: 'Group sizes', v: 'From one family of eight to a hundred-strong reunion' },
+  { k: 'Children', v: 'Lower rates for children, and very young children are usually not charged' },
+  { k: 'Getting here', v: `${ADDRESS.locality}, ${ADDRESS.city} — no two-hour drive on a Sunday morning` },
+  { k: 'Parking', v: `${PROPERTY.parking}, inside the campus` },
+  { k: 'Staying over', v: `${PROPERTY.rooms} rooms if the out-of-town side of the family wants to stay` },
+];
+
+const ages = [
+  {
+    h: 'Grandparents',
+    p: 'They came to sit with people, not to be entertained. Shaded seating on the lawn, a proper South Indian meal at a table rather than a plate balanced on a knee, and step-free routes to the restaurant, hall and lawns — the property is wheelchair accessible. They will spend the day watching the grandchildren in the water, which is the whole point.',
+  },
+  {
+    h: 'Parents and the middle generation',
+    p: 'The first full conversation they have had with their cousins in a year. Nobody is cooking, nobody is washing up, and nobody has to keep an eye on the children every second because the children are visibly on the lawn. Carrom and cards in the afternoon; the bar is there if the evening calls for it.',
+  },
+  {
+    h: 'Teenagers',
+    p: 'Table tennis, badminton, cricket and volleyball, and a pool that is big enough to be worth getting into. The rain dance session is the moment the phones go down. Give them the outdoor games area and they will organise themselves — they do not want a planned activity.',
+  },
+  {
+    h: 'Small children',
+    p: 'The shallow section of the pool, with adult supervision required at all times, and the kids splash area. Rain dance runs in scheduled sessions, so time the nap around it, not the other way round. Grass to fall over on rather than tile. Carry a change of clothes, a towel and something dry for the drive back.',
+  },
+];
+
+const gallery = [
+  'Three generations of a family seated together at a long table under the trees on the lawn',
+  'Grandparents watching from shaded seating while grandchildren play on the grass',
+  'A child swimming laps in the pool, goggles on',
+  'Teenagers playing table tennis and badminton in the indoor games area',
+  'Family buffet lunch being served, South Indian spread with staff at the counters',
+  'Large extended family group photograph on the lawn at the end of the day',
+];
+
+const faqSchema = familyFaqs.length ? [{
+  '@type': 'FAQPage',
+  mainEntity: familyFaqs.map((f) => ({
+    '@type': 'Question', name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a.replace('[[CONFIRM]]', '').trim() },
+  })),
+}] : [];
+
+const serviceSchema = {
+  '@type': 'Service',
+  name: 'Family get-togethers and reunions',
+  serviceType: 'Family get-together venue',
+  provider: { '@id': `${SITE.url}/#resort` },
+  areaServed: ['Electronic City, Bengaluru', 'Bengaluru'],
+  url: `${SITE.url}/family-get-together/`,
+  description: `Full-day family get-togethers and reunions at ${SITE.name} in Electronic City Phase II, Bengaluru, with a swimming pool, rain dance, lawns, games and buffet meals.`,
+};
+---
+<Base
+  title="Family Get Together Resort in Bangalore | Gold Coins"
+  description="Spend a whole day together instead of an hour at a restaurant. Family get-together resort in Electronic City, Bangalore, with pool, lawns and buffet meals."
+  waContext="family"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Family Get Together', href: '/family-get-together/' }]}
+  schema={[serviceSchema, ...faqSchema]}
+>
+  <Hero video="/videos/cottages-canopy-aerial-gold-coins.mp4"
+    height="full"
+    h1="Family Get Together Resort in Bangalore"
+    sub="Everyone in one place for a whole day — grandparents in the shade, children in the water, and nobody doing the dishes. Twenty minutes from Electronic City, so the day starts at the resort rather than in traffic."
+    poster="/images/heroes/family-group-lawn-gold-coins-resort.jpg" posterAlt="Three generations of a family seated together at a long table under the trees on the lawn"
+  >
+    <Fragment slot="cta">
+      <Btn href="/enquire/" variant="primary">Plan the day</Btn>
+      <Btn href={waLink('family')} variant="light" external dataContext="family" dataPlacement="hero">WhatsApp us</Btn>
+    </Fragment>
+    <Fragment slot="stats">
+      <StatStrip light stats={[
+        { value: 'All day', label: 'Not a two-hour lunch' },
+        { value: PROPERTY.rooms, label: 'Rooms if you stay' },
+        { value: 'Pool + rain dance', label: 'Included' },
+        { value: '20 min', label: 'From Electronic City' },
+      ]} />
+    </Fragment>
+  </Hero>
+
+  <!-- AT A GLANCE -->
+  <section class="section-sm">
+    <div class="wrap">
+      <SectionHeader eyebrow="At a glance" title="What you are actually booking"
+        intro="A day outing for the family: a space to sit, meals cooked to your headcount, and the run of the pool, the lawns and the games in between." />
+      <dl class="grid gap-x-10 gap-y-6 md:grid-cols-2">
+        {glance.map((g) => (
+          <div class="border-t border-[color:var(--color-line)] pt-4">
+            <dt class="text-xs uppercase tracking-[0.12em] text-[color:var(--color-ink-muted)]">{g.k}</dt>
+            <dd class="mt-1.5 text-[1.0625rem]">{g.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- WHY A WHOLE DAY -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+      <div>
+        <SectionHeader eyebrow="Why a whole day" title="A restaurant lunch gives you ninety minutes"
+          intro="And you spend forty of them waiting for the table and settling the bill." />
+        <div class="prose-col space-y-4 text-[color:var(--color-ink-muted)]">
+          <p>
+            A family get-together at a restaurant is one long table where only the four people either side of you are
+            reachable. The children get restless by the second course. The uncle who drove in from Mysore has had one
+            conversation. Somebody quietly pays and everyone stands up.
+          </p>
+          <p>
+            A day here is the opposite shape. People move. The children disappear into the pool for an hour and come
+            back hungry. The older generation stays put in the shade and everybody rotates through them, which is how
+            grandparents actually like to be visited. Lunch is a buffet, so nobody is waiting on an order and the
+            table is not the whole event.
+          </p>
+          <p>
+            It also solves the thing nobody says out loud: nobody is hosting. No house to clean beforehand, no cooking
+            for thirty, no washing up at nine at night. The family that would normally host gets to sit down for once.
+          </p>
+        </div>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <Btn href="/day-outing/" variant="secondary">See what a day outing includes</Btn>
+          <Btn href={waLink('family')} variant="whatsapp" external dataContext="family" dataPlacement="why">Ask about your date</Btn>
+        </div>
+      </div>
+      <Figure ratio="4/3" alt="Extended family relaxing across the lawn in small groups, some seated, children running past" />
+    </div>
+  </section>
+
+  <!-- AGES -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="Who does what" title="Four generations, four different days"
+        intro="The reason this works is that nobody has to do the same thing at the same time. Here is what each part of the family realistically ends up doing." />
+      <div class="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
+        <ul class="space-y-7">
+          {ages.map((a) => (
+            <li class="reveal">
+              <h3 class="text-[1.125rem]">{a.h}</h3>
+              <p class="mt-1.5 text-[color:var(--color-ink-muted)]">{a.p}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="space-y-6">
+          <Figure ratio="3/2" alt="Grandparents in shaded seating on the lawn watching grandchildren play on the grass" />
+          <Figure ratio="3/2" alt="Children in the shallow section of the swimming pool with a parent standing alongside" />
+          <Figure ratio="3/2" alt="A young guest at the chess board in the games room" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOD -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-2 lg:items-start">
+      <div>
+        <SectionHeader eyebrow="Food" title="Cooked to your headcount, in our kitchen"
+          intro="Family food is where these days go wrong, so we plan the menu with you rather than handing you a fixed buffet and hoping." />
+        <ul class="space-y-2 text-[color:var(--color-ink-muted)]">
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Vegetarian and non-vegetarian, served at the same meal</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Jain, no-onion-no-garlic and South Indian preferences arranged when told in advance</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Food for small children and for anyone on a restricted diet, planned into the menu</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Serious allergies handled — tell us in writing, since a buffet means shared serving areas</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Breakfast through hi-tea within one day slot, depending on the package</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>A birthday or anniversary cake is a normal exception — tell us and we will keep it cold</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Bar on the property, with drinks billed separately from the package</li>
+        </ul>
+        <p class="mt-6 text-sm text-[color:var(--color-ink-muted)]">
+          Share the split of preferences a few days ahead so the kitchen can plan properly. Per-head rates depend on
+          the package, the menu and the day, and come to you in writing.
+        </p>
+        <div class="mt-7">
+          <Btn href="/day-outing/packages-and-prices/" variant="secondary">Compare day outing packages</Btn>
+        </div>
+      </div>
+      <div class="space-y-6">
+        <Figure ratio="3/2" alt="Family buffet lunch being served, South Indian spread with staff at the counters" />
+        <Figure ratio="3/2" alt="Grandparents and grandchildren eating together at a laid table in the restaurant" />
+      </div>
+    </div>
+  </section>
+
+  <!-- SPACES -->
+  <section class="on-dark section" style="background: var(--color-forest); color:#fff">
+    <div class="wrap">
+      <div class="mb-10 max-w-3xl">
+        <p class="eyebrow mb-3" style="color: var(--color-gold-soft)">Where you sit</p>
+        <h2>A space of your own, whatever the size of the family</h2>
+        <p class="mt-4 text-white/75">
+          Small gatherings take a corner of the property. A full reunion takes a lawn. Seated is a laid-out meal with
+          tables; floating is a standing gathering.
+        </p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[520px] text-left text-sm">
+          <caption class="sr-only">Spaces available for family get-togethers</caption>
+          <thead class="text-xs uppercase tracking-[0.1em] text-white/60">
+            <tr>
+              <th scope="col" class="py-3 pr-4 font-semibold">Space</th>
+              <th scope="col" class="py-3 pr-4 font-semibold">Seated</th>
+              <th scope="col" class="py-3 pr-4 font-semibold">Floating</th>
+              <th scope="col" class="py-3 font-semibold">Good for</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/15">
+            {VENUES.map((v) => (
+              <tr>
+                <th scope="row" class="py-4 pr-4 font-medium">{v.name}</th>
+                <td class="py-4 pr-4 tabular-nums">{!isPending(v.seated) ? v.seated.toLocaleString('en-IN') : 'On enquiry'}</td>
+                <td class="py-4 pr-4 tabular-nums">{!isPending(v.floating) ? v.floating.toLocaleString('en-IN') : 'On enquiry'}</td>
+                <td class="py-4 text-white/70">{v.suitableFor.slice(0, 2).join(', ')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-6 max-w-3xl text-sm text-white/70">
+        The Patio Lawn is the usual choice for a family gathering, and the air-conditioned Banquet Hall is the answer
+        for a hot afternoon or a monsoon date. If the out-of-town side of the family wants to stay the night, there
+        are {PROPERTY.rooms} rooms on the same campus.
+      </p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <Btn href="/weddings/venues/" variant="primary">See each space</Btn>
+        <Btn href="/stay/" variant="light">Rooms and cottages</Btn>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="What it looks like" title="A family day here"
+        intro="Photographs from real family days are being shot. Each frame below is the brief for the picture that belongs in it." />
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {gallery.map((g) => (
+          <li class="reveal"><Figure ratio="4/3" alt={g} /></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <SectionHeader eyebrow="Before you book" title="What families ask us"
+        intro="If yours is not here, send us a WhatsApp with the date and the number of adults and children." />
+      <div>
+        <Accordion items={familyFaqs.map((f) => ({ q: f.q, a: f.a.replace('[[CONFIRM]]', '').trim() }))} />
+        <p class="mt-6"><a href="/faq/" class="text-sm font-medium text-[color:var(--color-gold)] underline">All frequently asked questions →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <RelatedLinks links={[
+    { href: '/day-outing/', label: 'Day outing packages' },
+    { href: '/birthday-party-venue/', label: 'Birthday parties' },
+    { href: '/sunday-brunch/', label: 'Sunday brunch' },
+    { href: '/stay/', label: 'Rooms and cottages' },
+    { href: '/faq/', label: 'Frequently asked questions' },
+  ]} />
+
+  <CtaBand
+    context="family"
+    title="Pick a Sunday and we will hold the space."
+    text="Send the date and how many adults and children are coming. We will come back with the space, the menu and a per-head rate."
+  />
+</Base>

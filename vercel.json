@@ -1,0 +1,554 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "trailingSlash": true,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/_astro/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/dashboard",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/whatsapp",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "goldcoinsresort.in"
+        }
+      ],
+      "destination": "https://www.goldcoinsresort.in/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/sitemap-index.xml",
+      "statusCode": 301
+    },
+    {
+      "source": "/day-out-3",
+      "destination": "/day-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/day-out-3/",
+      "destination": "/day-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/day-outing-resort-in-bangalore",
+      "destination": "/day-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/day-outing-resort-in-bangalore/",
+      "destination": "/day-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/day-out",
+      "destination": "/day-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/day-out/",
+      "destination": "/day-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/local-activities",
+      "destination": "/day-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/local-activities/",
+      "destination": "/day-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/luxury-resort-in-bangalore",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/luxury-resort-in-bangalore/",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/why-gold-coins-club-resort-best-resort-in-bangalore",
+      "destination": "/about/",
+      "statusCode": 301
+    },
+    {
+      "source": "/why-gold-coins-club-resort-best-resort-in-bangalore/",
+      "destination": "/about/",
+      "statusCode": 301
+    },
+    {
+      "source": "/about-the-hotel",
+      "destination": "/about/",
+      "statusCode": 301
+    },
+    {
+      "source": "/about-the-hotel/",
+      "destination": "/about/",
+      "statusCode": 301
+    },
+    {
+      "source": "/sample-home-page",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/sample-home-page/",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/resort-in-electronic-city-bangalore",
+      "destination": "/near/electronic-city/",
+      "statusCode": 301
+    },
+    {
+      "source": "/resort-in-electronic-city-bangalore/",
+      "destination": "/near/electronic-city/",
+      "statusCode": 301
+    },
+    {
+      "source": "/best-luxury-wedding-resort-bangalore",
+      "destination": "/weddings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/best-luxury-wedding-resort-bangalore/",
+      "destination": "/weddings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/corporate-team-outing-resort-in-bangalore",
+      "destination": "/corporate-team-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/corporate-team-outing-resort-in-bangalore/",
+      "destination": "/corporate-team-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/events-meetings",
+      "destination": "/corporate-team-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/events-meetings/",
+      "destination": "/corporate-team-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/sports-venues",
+      "destination": "/corporate-team-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/sports-venues/",
+      "destination": "/corporate-team-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/birthday-party-venue-in-bangalore",
+      "destination": "/birthday-party-venue/",
+      "statusCode": 301
+    },
+    {
+      "source": "/birthday-party-venue-in-bangalore/",
+      "destination": "/birthday-party-venue/",
+      "statusCode": 301
+    },
+    {
+      "source": "/family-get-togethers",
+      "destination": "/family-get-together/",
+      "statusCode": 301
+    },
+    {
+      "source": "/family-get-togethers/",
+      "destination": "/family-get-together/",
+      "statusCode": 301
+    },
+    {
+      "source": "/activity-detail",
+      "destination": "/pre-wedding-photoshoot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/activity-detail/",
+      "destination": "/pre-wedding-photoshoot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/photoshoots",
+      "destination": "/pre-wedding-photoshoot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/photoshoots/",
+      "destination": "/pre-wedding-photoshoot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/pre-wedding-photoshoots",
+      "destination": "/pre-wedding-photoshoot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/pre-wedding-photoshoots/",
+      "destination": "/pre-wedding-photoshoot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/best-sunday-brunch-in-bangalore",
+      "destination": "/sunday-brunch/",
+      "statusCode": 301
+    },
+    {
+      "source": "/best-sunday-brunch-in-bangalore/",
+      "destination": "/sunday-brunch/",
+      "statusCode": 301
+    },
+    {
+      "source": "/eat",
+      "destination": "/dine/",
+      "statusCode": 301
+    },
+    {
+      "source": "/eat/",
+      "destination": "/dine/",
+      "statusCode": 301
+    },
+    {
+      "source": "/the-restaurant",
+      "destination": "/dine/",
+      "statusCode": 301
+    },
+    {
+      "source": "/the-restaurant/",
+      "destination": "/dine/",
+      "statusCode": 301
+    },
+    {
+      "source": "/menu-page",
+      "destination": "/dine/",
+      "statusCode": 301
+    },
+    {
+      "source": "/menu-page/",
+      "destination": "/dine/",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/sky-room",
+      "destination": "/stay/sky-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/sky-room/",
+      "destination": "/stay/sky-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/room/sky-room",
+      "destination": "/stay/sky-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/room/sky-room/",
+      "destination": "/stay/sky-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/aqua-room",
+      "destination": "/stay/aqua-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/aqua-room/",
+      "destination": "/stay/aqua-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/room/aqua-rooms",
+      "destination": "/stay/aqua-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/room/aqua-rooms/",
+      "destination": "/stay/aqua-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/suite-room",
+      "destination": "/stay/suite-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/suite-room/",
+      "destination": "/stay/suite-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/room/suite-rooms",
+      "destination": "/stay/suite-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/room/suite-rooms/",
+      "destination": "/stay/suite-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/suite-room-with-pool-view",
+      "destination": "/stay/suite-room-with-private-pool/",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/suite-room-with-pool-view/",
+      "destination": "/stay/suite-room-with-private-pool/",
+      "statusCode": 301
+    },
+    {
+      "source": "/room/suite-rooms-with-pool",
+      "destination": "/stay/suite-room-with-private-pool/",
+      "statusCode": 301
+    },
+    {
+      "source": "/room/suite-rooms-with-pool/",
+      "destination": "/stay/suite-room-with-private-pool/",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/heritage-cottage",
+      "destination": "/stay/heritage-cottage/",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/heritage-cottage/",
+      "destination": "/stay/heritage-cottage/",
+      "statusCode": 301
+    },
+    {
+      "source": "/room/heritage-cottage",
+      "destination": "/stay/heritage-cottage/",
+      "statusCode": 301
+    },
+    {
+      "source": "/room/heritage-cottage/",
+      "destination": "/stay/heritage-cottage/",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/camping-room",
+      "destination": "/stay/camping-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/camping-room/",
+      "destination": "/stay/camping-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/room/camping-room",
+      "destination": "/stay/camping-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/room/camping-room/",
+      "destination": "/stay/camping-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blogs",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blogs/",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/news",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/news/",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/why-gold-coins-club-resort-is-among-the-best-resorts-in-bangalore",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/why-gold-coins-club-resort-is-among-the-best-resorts-in-bangalore/",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/how-to-choose-the-best-wedding-venue-in-bangalore",
+      "destination": "/weddings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/how-to-choose-the-best-wedding-venue-in-bangalore/",
+      "destination": "/weddings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/why-resorts-are-are-the-choice-for-corporate-meetings-events",
+      "destination": "/corporate-team-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/why-resorts-are-are-the-choice-for-corporate-meetings-events/",
+      "destination": "/corporate-team-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/10-reasons-why-gold-coins-club-resort-is-the-best-birthday-venue-in-bangalore",
+      "destination": "/birthday-party-venue/",
+      "statusCode": 301
+    },
+    {
+      "source": "/10-reasons-why-gold-coins-club-resort-is-the-best-birthday-venue-in-bangalore/",
+      "destination": "/birthday-party-venue/",
+      "statusCode": 301
+    },
+    {
+      "source": "/perfect-day-outing-destination-in-bangalore",
+      "destination": "/day-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/perfect-day-outing-destination-in-bangalore/",
+      "destination": "/day-outing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/restaurant-in-bangalore",
+      "destination": "/dine/",
+      "statusCode": 301
+    },
+    {
+      "source": "/restaurant-in-bangalore/",
+      "destination": "/dine/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog-pre-wedding-photoshoot-resort-bangalore",
+      "destination": "/pre-wedding-photoshoot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog-pre-wedding-photoshoot-resort-bangalore/",
+      "destination": "/pre-wedding-photoshoot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/:path+",
+      "destination": "/stay/",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/:path+/",
+      "destination": "/stay/",
+      "statusCode": 301
+    },
+    {
+      "source": "/room/:path+",
+      "destination": "/stay/",
+      "statusCode": 301
+    },
+    {
+      "source": "/room/:path+/",
+      "destination": "/stay/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dashboard",
+      "destination": "https://script.google.com/macros/s/AKfycbzoOCRzpALzFe0ESQJtNLueizh5kWAfiRWJJScSPMJ12Lg0h6BaRAZOdfok6F7aO99-/exec?page=dash",
+      "statusCode": 302
+    },
+    {
+      "source": "/dashboard/",
+      "destination": "https://script.google.com/macros/s/AKfycbzoOCRzpALzFe0ESQJtNLueizh5kWAfiRWJJScSPMJ12Lg0h6BaRAZOdfok6F7aO99-/exec?page=dash",
+      "statusCode": 302
+    },
+    {
+      "source": "/whatsapp",
+      "destination": "https://script.google.com/macros/s/AKfycbzoOCRzpALzFe0ESQJtNLueizh5kWAfiRWJJScSPMJ12Lg0h6BaRAZOdfok6F7aO99-/exec?page=send",
+      "statusCode": 302
+    },
+    {
+      "source": "/whatsapp/",
+      "destination": "https://script.google.com/macros/s/AKfycbzoOCRzpALzFe0ESQJtNLueizh5kWAfiRWJJScSPMJ12Lg0h6BaRAZOdfok6F7aO99-/exec?page=send",
+      "statusCode": 302
+    }
+  ]
+}

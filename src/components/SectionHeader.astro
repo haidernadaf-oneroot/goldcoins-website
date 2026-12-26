@@ -1,0 +1,10 @@
+---
+interface Props { eyebrow?: string; title: string; intro?: string; align?: 'left'|'center'; level?: 2|3; }
+const { eyebrow, title, intro, align='left', level=2 } = Astro.props;
+const Tag = `h${level}`;
+---
+<div class={`mb-10 md:mb-14 ${align==='center' ? 'text-center mx-auto max-w-3xl' : 'max-w-3xl'}`}>
+  {eyebrow && <p class="eyebrow mb-3">{eyebrow}</p>}
+  <Tag>{title}</Tag>
+  {intro && <p class="mt-4 text-[color:var(--color-ink-muted)] text-lg prose-col">{intro}</p>}
+</div>

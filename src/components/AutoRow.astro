@@ -1,0 +1,139 @@
+---
+/**
+ * AutoRow — one row of cards that shifts left by one card every few seconds,
+ * forever. 3 across on desktop (the middle one highlighted), 2 on tablet,
+ * 1 on phone.
+ *
+ * Pass <li> items in the default slot. The loop works by sliding the row one
+ * card to the left, then moving the card that just left the screen to the end
+ * of the row (and resetting the slide without animation), so there are no
+ * duplicate copies: links, buttons and videos inside each card keep working,
+ * and nothing is downloaded twice.
+ *
+ * It pauses on hover, on keyboard focus, while any video inside is playing,
+ * and while the tab is in the background. With prefers-reduced-motion it
+ * stays still. It only moves when there are more cards than fit on screen.
+ */
+interface Props {
+  /** Milliseconds between shifts. */
+  interval?: number;
+  /** Highlight the middle card on desktop. */
+  highlight?: boolean;
+  label?: string;
+}
+const { interval = 3000, highlight = true, label } = Astro.props;
+---
+<div class="ar" data-autorow data-interval={interval} data-highlight={highlight ? 'true' : 'false'}
+  role={label ? 'region' : undefined} aria-label={label}>
+  <ul class="ar-track">
+    <slot />
+  </ul>
+</div>
+
+<script>
+  const MOVE_MS = 700;
+
+  document.querySelectorAll<HTMLElement>('[data-autorow]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('.ar-track')!;
+    const delay = Number(root.dataset.interval) || 3000;
+    const highlight = root.dataset.highlight === 'true';
+    let busy = false;
+    let hovered = false;
+    let focused = false;
+
+    const cards = () => [...track.children] as HTMLElement[];
+    const perView = () => Number(getComputedStyle(track).getPropertyValue('--per-view')) || 1;
+    const videoPlaying = () => [...track.querySelectorAll('video')].some((v) => !v.paused && !v.ended);
+
+    // Desktop shows 3, and looping needs at least one card waiting off-screen.
+    // Exactly 3 cards: add hidden copies so the row can still go round
+    // (A B C → B C A → C A B, never the same card twice on screen).
+    // Fewer than 3: too few to loop on desktop; they sit centred instead and
+    // only move on smaller screens where they do not all fit.
+    const initial = cards();
+    const few = initial.length < 3;
+    if (few) root.classList.add('ar--few');
+    if (initial.length === 3) {
+      initial.forEach((el) => {
+        const copy = el.cloneNode(true) as HTMLElement;
+        copy.setAttribute('aria-hidden', 'true');
+        copy.inert = true;
+        track.appendChild(copy);
+      });
+    }
+
+    // Middle card of what is on screen (desktop only, where there is one).
+    // `offset` 1 = the card that will be in the middle after the next shift.
+    const markCentre = (offset: number) => {
+      if (!highlight || few) return;
+      const pv = perView();
+      const c = pv >= 3 ? offset + Math.floor(pv / 2) : -1;
+      cards().forEach((el, k) => el.classList.toggle('is-centre', k === c));
+    };
+    markCentre(0);
+
+    const shift = () => {
+      const list = cards();
+      if (busy || list.length <= perView()) return;
+      busy = true;
+      const step = list[1].offsetLeft - list[0].offsetLeft;
+      markCentre(1);
+      track.style.transition = `transform ${MOVE_MS}ms cubic-bezier(.65,0,.35,1)`;
+      track.style.transform = `translateX(${-step}px)`;
+    };
+
+    track.addEventListener('transitionend', (e) => {
+      // Cards animate their own highlight; only the row's slide counts.
+      if (e.target !== track || e.propertyName !== 'transform') return;
+      track.style.transition = 'none';
+      track.appendChild(track.firstElementChild!);   // the card that left goes to the end
+      track.style.transform = 'translateX(0)';
+      void track.offsetWidth;                         // commit before the next slide
+      busy = false;
+    });
+
+    window.addEventListener('resize', () => markCentre(0));
+    root.addEventListener('mouseenter', () => { hovered = true; });
+    root.addEventListener('mouseleave', () => { hovered = false; });
+    root.addEventListener('focusin', () => { focused = true; });
+    root.addEventListener('focusout', () => { focused = false; });
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setInterval(() => {
+      if (hovered || focused || document.hidden || videoPlaying()) return;
+      if (!root.offsetParent) return;                 // hidden (e.g. a gallery filter)
+      shift();
+    }, delay);
+  });
+</script>
+
+<style>
+  /* vertical room for the enlarged middle card and its shadow */
+  .ar{ overflow:hidden; padding-block:1.25rem 2rem; margin-block:-1.25rem -2rem; }
+  .ar-track{
+    --per-view:1; --gap:1.5rem;
+    display:flex; gap:var(--gap);
+    will-change:transform;
+  }
+  .ar-track > :global(*){
+    flex:0 0 calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view));
+    min-width:0;
+    border:2px solid color-mix(in srgb, var(--color-gold) 30%, var(--color-line));
+    transition:transform 700ms cubic-bezier(.65,0,.35,1), opacity 700ms ease,
+               border-color 400ms ease, box-shadow 400ms ease;
+  }
+  @media (min-width:640px){ .ar-track{ --per-view:2; } }
+  @media (min-width:1024px){
+    .ar-track{ --per-view:3; }
+    .ar[data-highlight='true'] .ar-track > :global(*){ opacity:.72; transform:scale(.96); }
+    .ar[data-highlight='true'] .ar-track > :global(.is-centre){
+      opacity:1; transform:scale(1.03);
+      border-color:var(--color-gold);
+      box-shadow:0 18px 40px -16px rgba(13,56,2,.35);
+      position:relative; z-index:1;
+    }
+    /* one or two cards: centred, all at full strength */
+    .ar--few .ar-track{ justify-content:center; }
+    .ar.ar--few .ar-track > :global(*){ opacity:1; transform:none; }
+  }
+</style>

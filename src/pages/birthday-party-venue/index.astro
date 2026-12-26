@@ -1,0 +1,316 @@
+---
+/**
+ * BIRTHDAY PARTY VENUE — rebuilt 2026.
+ * The old page carried the h1 "Perfect Fine Dine Experiences", a restaurant
+ * heading pasted onto a birthday page. The h1 below must stay on topic.
+ */
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import StatStrip from '@components/StatStrip.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import Figure from '@components/Figure.astro';
+import Accordion from '@components/Accordion.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, ADDRESS, PROPERTY, VENUES, VENUE_POLICIES, CATERING, waLink, formatINR, isPending } from '@config/site';
+import { FAQS } from '../../data/faqs';
+
+const wanted = [
+  'Is the swimming pool included in the day outing package?',
+  'Can we bring outside food or snacks for a day outing?',
+  'Is the rain dance included, and does it run all day?',
+  'Do children under five pay for a day outing?',
+  'What happens if it rains on the day of our outing?',
+  'Can we bring our own decorator?',
+  'Is there parking, and can buses or tempo travellers park here?',
+  'Can you handle food allergies or a custom menu for a large group?',
+];
+const birthdayFaqs = wanted
+  .map((q) => FAQS.find((f) => f.q === q))
+  .filter((f): f is (typeof FAQS)[number] => Boolean(f));
+
+const spaces = VENUES.filter((v) => ['poolside', 'main-lawn', 'patio-lawn', 'banquet-hall'].includes(v.slug));
+const poolside = VENUES.find((v) => v.slug === 'poolside');
+const hall = VENUES.find((v) => v.slug === 'banquet-hall');
+
+const spaceCopy: Record<string, string> = {
+  poolside: 'The obvious one for a summer birthday. Water, music and a standing crowd, with changing rooms and washrooms right alongside. Best as a lounge or standing format rather than a full seated dinner.',
+  'patio-lawn': 'The smaller lawn. Right for a first birthday, a milestone lunch or a party of extended family where you want everyone within earshot rather than spread across a field.',
+  'main-lawn': 'For the birthdays that turn into a full family event — a sixtieth, a joint celebration, a party where the whole apartment block is invited. Open grass with room for a stage and a games area.',
+  'banquet-hall': 'Covered and air conditioned, so an afternoon party in April or a monsoon date is not a gamble. Also the fallback if the weather turns while you are set up outside.',
+};
+
+const glance = [
+  { k: 'Where you can hold it', v: `${spaces.length} spaces — poolside, two lawns and an air-conditioned banquet hall` },
+  { k: 'Party sizes', v: hall && poolside ? `From a small family gathering to ${hall.floating.toLocaleString('en-IN')} floating in the hall` : 'From a small family gathering to several hundred guests' },
+  { k: 'Included in a day outing', v: 'Swimming pool, rain dance sessions, lawns and the indoor and outdoor games' },
+  { k: 'Decoration', v: 'Outside decorators permitted, with setup times agreed in advance' },
+  { k: 'Cake', v: 'Bringing in a birthday cake is normally fine — tell us so we can plan the cutting' },
+  { k: 'Food', v: 'Cooked in our own kitchen to your confirmed headcount, veg and non-veg' },
+  { k: 'Where', v: `${ADDRESS.locality}, ${ADDRESS.city} — about twenty minutes from the Electronic City tech parks` },
+  { k: 'Parking', v: `${PROPERTY.parking}, inside the campus` },
+];
+
+const includes = [
+  { h: 'The swimming pool', p: 'A large pool with a separate shallow section, and changing rooms and showers alongside. Carry swimwear, a towel and a change of clothes — the single thing guests most often forget.' },
+  { h: 'Rain dance', p: 'The part children remember. It runs in scheduled sessions with music rather than continuously, so ask for the session timings on your date and build the cake cutting around them.' },
+  { h: 'Indoor and outdoor games', p: 'Carrom, chess, table tennis, badminton, cricket and volleyball. Enough to keep a mixed-age group busy for a whole afternoon without anyone organising them.' },
+  { h: 'Lawns to actually run around on', p: 'The thing a restaurant party cannot give you. Children go outside, adults stay at the table, and everybody is happier for it.' },
+  { h: 'Paid adventure activities', p: 'A rotating list of extras alongside the included games. Ask for the current inventory and rates when you enquire — it changes from time to time.' },
+];
+
+const gallery = [
+  'Birthday party set up poolside with balloon decoration and a cake table by the water',
+  'Children in the rain dance area during a birthday celebration, water spraying',
+  'Cake cutting on the patio lawn with family gathered round',
+  'Banquet hall decorated for a first birthday with a themed backdrop and balloon arch',
+  'Kids playing outdoor games on the lawn during a birthday afternoon',
+  'Buffet counters set up for a birthday lunch with staff serving',
+];
+
+const faqSchema = birthdayFaqs.length ? [{
+  '@type': 'FAQPage',
+  mainEntity: birthdayFaqs.map((f) => ({
+    '@type': 'Question', name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a.replace('[[CONFIRM]]', '').trim() },
+  })),
+}] : [];
+
+const serviceSchema = {
+  '@type': 'Service',
+  name: 'Birthday party venue',
+  serviceType: 'Birthday party venue',
+  provider: { '@id': `${SITE.url}/#resort` },
+  areaServed: ['Electronic City, Bengaluru', 'Bengaluru'],
+  url: `${SITE.url}/birthday-party-venue/`,
+  description: `Birthday parties at ${SITE.name} in Electronic City Phase II, Bengaluru, held poolside, on the lawns or in the air-conditioned banquet hall, with pool, rain dance and games.`,
+};
+---
+<Base
+  title="Birthday Party Venue & Resort in Bangalore | Gold Coins"
+  description="Birthday party venue in Electronic City, Bangalore. Poolside, lawn or air-conditioned banquet hall, with pool, rain dance, games and outside decorators."
+  waContext="birthday"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Birthday Party Venue', href: '/birthday-party-venue/' }]}
+  schema={[serviceSchema, ...faqSchema]}
+>
+  <Hero video="/videos/resort-pool-lawn-aerial-gold-coins.mp4"
+    height="full"
+    h1="Birthday Party Venue in Bangalore"
+    sub="A resort birthday instead of a restaurant table: pool, rain dance, lawns and games, held poolside, on the grass or in the air-conditioned hall — ten minutes from Electronic City."
+    poster="/images/heroes/swimming-pool-clubhouse-aerial-gold-coins-resort.jpg" posterAlt="The swimming pool and clubhouse from above, a birthday party venue at Gold Coins Club & Resort"
+  >
+    <Fragment slot="cta">
+      <Btn href="/enquire/" variant="primary">Plan a birthday</Btn>
+      <Btn href={waLink('birthday')} variant="light" external dataContext="birthday" dataPlacement="hero">WhatsApp us</Btn>
+    </Fragment>
+    <Fragment slot="stats">
+      <StatStrip light stats={[
+        { value: spaces.length, label: 'Spaces to choose from' },
+        { value: hall ? hall.floating.toLocaleString('en-IN') : undefined, label: 'Largest indoor party' },
+        { value: 'Pool + rain dance', label: 'Included in a day outing' },
+        { value: '20 min', label: 'From Electronic City' },
+      ]} />
+    </Fragment>
+  </Hero>
+
+  <!-- AT A GLANCE -->
+  <section class="section-sm">
+    <div class="wrap">
+      <SectionHeader eyebrow="At a glance" title="What a birthday here involves"
+        intro="Short version: you book the space and the food, we throw in the pool, the rain dance and the games, and the children stop asking to go home." />
+      <dl class="grid gap-x-10 gap-y-6 md:grid-cols-2">
+        {glance.map((g) => (
+          <div class="border-t border-[color:var(--color-line)] pt-4">
+            <dt class="text-xs uppercase tracking-[0.12em] text-[color:var(--color-ink-muted)]">{g.k}</dt>
+            <dd class="mt-1.5 text-[1.0625rem]">{g.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- WHERE YOU CAN HOLD IT -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="Where you can hold it" title="Poolside, on a lawn, or inside"
+        intro="Pick by the weather, the age group and how many people are coming. Seated means a laid-out meal with tables; floating means a standing party." />
+      <ul class="grid gap-6 sm:grid-cols-2">
+        {spaces.map((v) => (
+          <li class="card flex flex-col reveal">
+            <Figure ratio="3/2" alt={`${v.name} set up for a birthday party at Gold Coins Club & Resort`} />
+            <div class="flex flex-1 flex-col p-6">
+              <h3>{v.name}</h3>
+              <p class="mt-2 flex-1 text-sm text-[color:var(--color-ink-muted)]">{spaceCopy[v.slug]}</p>
+              <p class="mt-4 text-xs uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">
+                {!isPending(v.seated) && <>{v.seated.toLocaleString('en-IN')} seated</>}
+                {!isPending(v.seated) && !isPending(v.floating) && <> · </>}
+                {!isPending(v.floating) && <>{v.floating.toLocaleString('en-IN')} floating</>}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-8 max-w-3xl text-sm text-[color:var(--color-ink-muted)]">
+        Detailed layouts and floor plans for each space are on the
+        <a href="/weddings/venues/" class="font-medium text-[color:var(--color-gold)] underline">venues page</a>.
+        The capacities are the same whatever the occasion.
+      </p>
+    </div>
+  </section>
+
+  <!-- WHAT IT INCLUDES -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-start">
+      <div>
+        <SectionHeader eyebrow="What it actually includes" title="The reason it beats a party hall"
+          intro="A birthday booked as a day outing comes with the run of the property, not just a room with a cake table in it." />
+        <ul class="space-y-6">
+          {includes.map((i) => (
+            <li class="reveal">
+              <h3 class="text-[1.125rem]">{i.h}</h3>
+              <p class="mt-1.5 text-sm text-[color:var(--color-ink-muted)]">{i.p}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-7">
+          The full activity list, what is included and what costs extra, is on the
+          <a href="/day-outing/" class="font-medium text-[color:var(--color-gold)] underline">day outing page</a>.
+        </p>
+      </div>
+      <div class="space-y-6">
+        <Figure ratio="3/2" alt="Children in the rain dance area during a birthday celebration, water spraying and music playing" />
+        <Figure ratio="3/2" alt="Family swimming in the pool on a birthday afternoon, shallow section in the foreground" />
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOD AND CAKE -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-2 lg:items-start">
+      <div>
+        <SectionHeader eyebrow="Food and cake" title="What we cook, and what you can bring"
+          intro="We would rather tell you the honest version than publish a rule we then have to bend on the day." />
+        <ul class="space-y-2 text-[color:var(--color-ink-muted)]">
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Meals are cooked in our own kitchen to the headcount you confirm, so outside food is normally not needed</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>A birthday cake is a normal exception. Tell us when you book so it is kept cold and brought out at the right moment</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Baby food and medically required food are fine to carry in</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Anything beyond that — a family sweet, a specific snack — please check with the team first, as it depends on the package you book</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Vegetarian and non-vegetarian menus, with Jain, no-onion-no-garlic and South Indian preferences arranged in advance</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Tell us about serious allergies in writing before the day — a buffet means shared serving areas</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Bar on site for an adults' party. Drinks are billed separately from the package</li>
+        </ul>
+        {(!isPending(CATERING.vegPerPlate) || !isPending(CATERING.nonVegPerPlate)) && (
+          <div class="mt-8 card p-6">
+            <p class="eyebrow">Event catering, indicative</p>
+            <ul class="mt-3 space-y-1 text-[1.0625rem]">
+              {!isPending(CATERING.vegPerPlate) && <li>Vegetarian — from {formatINR(CATERING.vegPerPlate)} per plate{CATERING.gstIncluded ? '' : ' + GST'}</li>}
+              {!isPending(CATERING.nonVegPerPlate) && <li>Non-vegetarian — from {formatINR(CATERING.nonVegPerPlate)} per plate{CATERING.gstIncluded ? '' : ' + GST'}</li>}
+            </ul>
+            <p class="mt-3 text-sm text-[color:var(--color-ink-muted)]">
+              These are event catering rates. A birthday booked as a day outing bundles the meals into a per-head rate
+              instead, which usually works out better for a full day. Ask for both and compare.
+            </p>
+          </div>
+        )}
+      </div>
+      <div class="space-y-6">
+        <Figure ratio="3/2" alt="Cake table with a birthday cake, candles lit, family gathered round to sing" />
+        <Figure ratio="3/2" alt="Buffet counters set up for a birthday lunch with staff serving children" />
+      </div>
+    </div>
+  </section>
+
+  <!-- DECORATION -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-center">
+      <div>
+        <SectionHeader eyebrow="Decoration" title="Bring your own decorator"
+          intro="Outside decorators are permitted, which matters if you have already found a themed setup you like or your family has a regular vendor." />
+        <ul class="space-y-2 text-[color:var(--color-ink-muted)]">
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Share the design plan and vendor details in advance so setup and dismantling times can be scheduled</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Anything involving rigging, fire or heavy structures gets checked before the day</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>All material must be cleared after the event</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>A refundable deposit or vendor charge may apply — confirm this when you book</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>A DJ or live music is permitted, with outdoor music stopping at the local sound curfew</li>
+        </ul>
+        <ul class="mt-8 grid gap-3 sm:grid-cols-2">
+          {VENUE_POLICIES.map((p) => (
+            <li class="flex items-center gap-2 text-sm">
+              <span aria-hidden="true" class="text-[color:var(--color-gold)]">{p.allowed ? '✓' : '✕'}</span>
+              <span>{p.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Figure ratio="4/3" alt="Decorator installing a balloon arch and themed backdrop in the banquet hall before a children's party" />
+    </div>
+  </section>
+
+  <!-- KIDS VS ADULTS -->
+  <section class="on-dark section" style="background: var(--color-forest); color:#fff">
+    <div class="wrap">
+      <div class="mb-10 max-w-3xl">
+        <p class="eyebrow mb-3" style="color: var(--color-gold-soft)">Two very different parties</p>
+        <h2>A children's birthday and a thirtieth are not the same booking</h2>
+        <p class="mt-4 text-white/75">Tell us which one you are planning and the whole shape of the day changes.</p>
+      </div>
+      <div class="grid gap-6 md:grid-cols-2">
+        <div class="rounded-md border border-white/20 bg-white/5 p-7">
+          <h3>Children's birthdays</h3>
+          <ul class="mt-4 space-y-2 text-sm text-white/80">
+            <li class="flex gap-2"><span aria-hidden="true" style="color: var(--color-gold-soft)">✓</span>Daytime, built around the rain dance session and the shallow end of the pool</li>
+            <li class="flex gap-2"><span aria-hidden="true" style="color: var(--color-gold-soft)">✓</span>Adult supervision required in the water at all times — the kids' area is shallow, not unsupervised</li>
+            <li class="flex gap-2"><span aria-hidden="true" style="color: var(--color-gold-soft)">✓</span>Lawn games and indoor games for the stretch between lunch and cake</li>
+            <li class="flex gap-2"><span aria-hidden="true" style="color: var(--color-gold-soft)">✓</span>Children below 5 are complimentary on a day outing; from 5 up a child rate applies, confirmed when you book</li>
+            <li class="flex gap-2"><span aria-hidden="true" style="color: var(--color-gold-soft)">✓</span>Parents get to sit down, which is the actual selling point</li>
+          </ul>
+        </div>
+        <div class="rounded-md border border-white/20 bg-white/5 p-7">
+          <h3>Adult birthdays and milestones</h3>
+          <ul class="mt-4 space-y-2 text-sm text-white/80">
+            <li class="flex gap-2"><span aria-hidden="true" style="color: var(--color-gold-soft)">✓</span>Evening format, poolside or in the hall, with a DJ and a bar</li>
+            <li class="flex gap-2"><span aria-hidden="true" style="color: var(--color-gold-soft)">✓</span>Alcohol is served to adults only, and our staff may stop service around the pool</li>
+            <li class="flex gap-2"><span aria-hidden="true" style="color: var(--color-gold-soft)">✓</span>A sit-down dinner in the air-conditioned hall for a milestone birthday with older relatives</li>
+            <li class="flex gap-2"><span aria-hidden="true" style="color: var(--color-gold-soft)">✓</span>Rooms on site, so guests who have been drinking are not driving back to the city</li>
+            <li class="flex gap-2"><span aria-hidden="true" style="color: var(--color-gold-soft)">✓</span>The property is wheelchair accessible, with step-free routes to the hall, restaurant and lawns</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <Btn href="/stay/" variant="light">Rooms for guests</Btn>
+        <Btn href={waLink('birthday')} variant="primary" external dataContext="birthday" dataPlacement="kids_adults">Tell us which one</Btn>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="What it looks like" title="Birthdays at the resort"
+        intro="Photographs from real parties here are being shot. Each frame below is the brief for the picture that belongs in it." />
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {gallery.map((g) => (
+          <li class="reveal"><Figure ratio="4/3" alt={g} /></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <SectionHeader eyebrow="Before you book" title="Birthday questions we get"
+        intro="If yours is not here, message us on WhatsApp with the date and the age and we will answer properly." />
+      <div>
+        <Accordion items={birthdayFaqs.map((f) => ({ q: f.q, a: f.a.replace('[[CONFIRM]]', '').trim() }))} />
+        <p class="mt-6"><a href="/faq/" class="text-sm font-medium text-[color:var(--color-gold)] underline">All frequently asked questions →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    context="birthday"
+    title="Tell us the date and whose birthday it is."
+    text="Send the date, the number of adults and children, and the ages. We will come back with the space, the menu and a per-head rate."
+  />
+</Base>

@@ -1,0 +1,508 @@
+---
+/**
+ * CORPORATE TEAM OUTING — rebuilt from scratch, 2026.
+ * The version of this page on the old site shipped live Latin lorem ipsum in the
+ * body copy and printed the meeting capacity as "0". Both are fixed here.
+ * Every number below comes from src/config/site.ts. Do not hardcode, do not
+ * reintroduce filler copy, and never render a capacity or price that is PENDING.
+ */
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import StatStrip from '@components/StatStrip.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import Figure from '@components/Figure.astro';
+import Accordion from '@components/Accordion.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, PROPERTY, VENUES, CATERING, CORPORATE, CONTACT, waLink, formatINR, isPending } from '@config/site';
+import { FAQS } from '../../data/faqs';
+
+const corporateFaqs = FAQS.filter((f) => f.category === 'Corporate');
+
+const glance = [
+  { k: 'Group sizes we cater for', v: '20 to 500 people, on one campus' },
+  { k: 'From the Electronic City tech parks', v: 'About a 20 minute drive from Phase I and Phase II' },
+  { k: 'Largest single space', v: `Main Lawn — ${VENUES[0].seated.toLocaleString('en-IN')} seated, ${VENUES[0].floating.toLocaleString('en-IN')} floating` },
+  { k: 'Total event space', v: `${PROPERTY.eventSpaceSqft.toLocaleString('en-IN')} sq ft across four spaces` },
+  { k: 'Rooms for an overnight offsite', v: `${PROPERTY.rooms} rooms on the same campus` },
+  { k: 'Day slot', v: isPending(PROPERTY.dayOutTimings) ? 'Confirmed with your booking' : PROPERTY.dayOutTimings },
+  { k: 'Advance notice', v: 'Book as early as you can for a large group. Final headcount is normally locked a few days before the event, and the exact cut-off is confirmed with your booking.' },
+  { k: 'Invoicing', v: 'GST invoice in your company name, against a purchase order or an advance' },
+];
+
+const tiers = [
+  {
+    band: '20 – 50 people',
+    label: 'One team, one room, one schedule',
+    what: 'A single department or a project team. Everything runs as one group, so you do not lose time to batching.',
+    changes: [
+      'One space for the whole day — the Patio Lawn or a part of the Banquet Hall',
+      'One buffet sitting, one menu, no staggered meal slots',
+      'Games and activities run for the whole group at once',
+      'A single point of contact from our side through the day',
+    ],
+  },
+  {
+    band: '50 – 150 people',
+    label: 'Two spaces running in parallel',
+    what: 'The size most Electronic City offsites land at. Sessions indoors, activities outdoors, and the two swap over.',
+    changes: [
+      'Banquet Hall for the business session, lawn for the team activity',
+      'Buffet laid out on multiple counters so the queue clears faster',
+      'Activities rotated in two batches, so the pool is never crowded',
+      'PA system and microphones for announcements across the group',
+    ],
+  },
+  {
+    band: '150 – 500 people',
+    label: 'The full campus',
+    what: 'A town hall, an annual day or a whole-BU offsite. Planned as a timetable rather than an itinerary.',
+    changes: [
+      'Main Lawn plus Banquet Hall used together, with a printed floor plan',
+      'Arrival, meals and activities staggered in batches by team',
+      'Multiple activity stations running at the same time',
+      'Bus and tempo traveller movement planned in advance with our team',
+      `${PROPERTY.rooms} rooms available if you extend it into an overnight offsite`,
+    ],
+  },
+];
+
+const avList = [
+  { k: 'Screen for presentations', v: 'A screen is set up in the Banquet Hall. Tell us your laptop and connector setup in advance so it is tested before the group arrives.' },
+  { k: 'Microphones and sound system', v: 'Handheld and stand microphones, with a PA system for the hall and the lawns.' },
+  { k: 'Air conditioning', v: 'The Banquet Hall is fully covered and air conditioned.' },
+  { k: 'Power backup', v: 'Generator backup on site. Tell us the total load for heavy DJ, lighting or AV setups.' },
+  { k: 'Wi-Fi', v: 'Available on the property. If your session depends on a live stream or a large upload, flag it in advance.' },
+  { k: 'Stage and podium', v: 'A stage and podium are available on site. Backdrops and branding are normally handled along with your decor vendor.' },
+  { k: 'Breakout areas', v: 'The lawns and the poolside work as informal breakout spaces between sessions.' },
+  { k: 'Parking', v: PROPERTY.parking + ' inside the campus, including space for buses and tempo travellers.' },
+];
+
+const teamBuilding = [
+  {
+    h: 'Outdoor games on the lawn',
+    p: 'Cricket, volleyball, throwball and the open-lawn formats that work for a large mixed group. Included in the day outing, and the easiest way to get 200 people moving at once.',
+  },
+  {
+    h: 'Water and rain dance',
+    p: 'The swimming pool and the rain dance run in scheduled sessions. For a corporate group this is usually the post-lunch block, and it is the part people actually talk about afterwards.',
+  },
+  {
+    h: 'Indoor games',
+    p: 'Carrom, chess, table tennis and badminton. Useful for the people who would rather not be out in the sun, and for a rainy afternoon.',
+  },
+  {
+    h: 'Facilitated team-building modules',
+    p: 'Structured sessions run by an external facilitator, built around your headcount and how physical you want it to be. These are quoted separately from the day rate.',
+  },
+  {
+    h: 'Adventure activities',
+    p: 'A rotating inventory of paid activities alongside the included games. Ask for the current list and rates when you enquire, as it changes from time to time.',
+  },
+];
+
+// This is the resort's own working itinerary, shared with corporate groups on enquiry.
+const agenda = [
+  { t: '8:00 – 9:30 AM', a: 'Arrival and breakfast. Guests settle in and network over breakfast as the buses come in.' },
+  { t: '9:45 – 11:15 AM', a: 'Facilitated team-building and engagement session — collaboration, communication, leadership and problem-solving, scheduled straight after breakfast while energy is high.' },
+  { t: '11:15 AM – 1:00 PM', a: 'Recreation block. Swimming pool, indoor games, outdoor sports, adventure activities and informal team time, at each person’s own pace.' },
+  { t: '1:00 – 2:30 PM', a: 'Buffet lunch. Larger groups eat in batches so the counters keep moving.' },
+  { t: '2:30 – 3:30 PM', a: 'Free exploration — people drift back to the games, the lawns or the shade.' },
+  { t: '3:30 PM', a: 'Rain dance session. The point in the day where the hierarchy disappears.' },
+  { t: '4:30 – 5:30 PM', a: 'Hi-tea and refreshments. A dedicated networking break with tea, coffee and snacks.' },
+  { t: '5:30 – 6:00 PM', a: 'Wrap-up. Casual networking, the group photograph on the lawn, and buses loaded out before the Hosur Road evening peak thickens.' },
+];
+
+const gallery = [
+  'The air-conditioned banquet hall in theatre seating for up to 200',
+  'Team building on the hanging rope bridge in the adventure zone',
+  'Buffet lunch counters set up for a corporate group, with staff serving and a queue moving',
+  'Employees in the swimming pool during the afternoon rain dance session at a company offsite',
+  'Company buses and tempo travellers parked inside the resort campus on arrival',
+  'Group photograph of a full team on the main lawn at the end of an offsite day',
+];
+
+const faqSchema = corporateFaqs.length ? [{
+  '@type': 'FAQPage',
+  mainEntity: corporateFaqs.map((f) => ({
+    '@type': 'Question', name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a.replace('[[CONFIRM]]', '').trim() },
+  })),
+}] : [];
+
+const serviceSchema = {
+  '@type': 'Service',
+  name: 'Corporate team outings and offsites',
+  serviceType: 'Corporate team outing venue',
+  provider: { '@id': `${SITE.url}/#resort` },
+  areaServed: ['Electronic City, Bengaluru', 'Bommasandra, Bengaluru', 'Bengaluru'],
+  url: `${SITE.url}/corporate-team-outing/`,
+  description: `Corporate day outings, offsites, town halls and training days for 20 to 500 people at ${SITE.name}, with ${PROPERTY.eventSpaceSqft.toLocaleString('en-IN')} sq ft of event space in Electronic City Phase II, Bengaluru.`,
+};
+---
+<Base
+  title="Corporate Team Outing Resort, Electronic City Bangalore"
+  description="Corporate team outings and offsites for 20 to 500 people, 22,000 sq ft of event space, 59 rooms and a twenty minute drive from Electronic City."
+  waContext="corporate"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Corporate Team Outing', href: '/corporate-team-outing/' }]}
+  schema={[serviceSchema, ...faqSchema]}
+>
+  <!--
+    DO NOT REINTRODUCE PLACEHOLDER CONTENT.
+    The previous version of this page went live with Latin lorem ipsum in the body
+    copy and displayed the meeting capacity as "0". Every capacity, price and
+    dimension on this page must come from src/config/site.ts and must be wrapped in
+    an isPending() guard. If a number is not confirmed, write "on enquiry" instead.
+  -->
+  <Hero
+    height="full"
+    h1="Corporate Team Outings near Electronic City"
+    sub="A resort twenty minutes from the Electronic City tech parks, built to take 20 to 500 people for a day. Meeting hall, lawns, pool and a buffet, on one campus, on one invoice."
+    poster="/images/heroes/resort-campus-aerial-corporate-outing-gold-coins.jpg" posterAlt="Aerial view of the resort campus showing the sports grounds, pool and lawns used for corporate outings"
+    video="/videos/resort-campus-aerial-corporate-gold-coins.mp4">
+    <Fragment slot="cta">
+      <Btn href="/enquire/" variant="primary">Get a proposal</Btn>
+      <Btn href={waLink('corporate')} variant="light" external dataContext="corporate" dataPlacement="hero">WhatsApp us</Btn>
+    </Fragment>
+    <Fragment slot="stats">
+      <StatStrip light stats={[
+        { value: '20–500', label: 'People per booking' },
+        { value: PROPERTY.eventSpaceSqft.toLocaleString('en-IN'), label: 'Sq ft event space' },
+        { value: PROPERTY.rooms, label: 'Rooms for offsites' },
+        { value: '20 min', label: 'From Electronic City' },
+      ]} />
+    </Fragment>
+  </Hero>
+
+  <!-- AT A GLANCE -->
+  <section class="section-sm">
+    <div class="wrap">
+      <SectionHeader eyebrow="At a glance" title="The numbers you need for the approval note"
+        intro="If you are building a budget and a slide for your manager, start here. Anything we have not confirmed is marked as an enquiry item rather than guessed at." />
+      <dl class="grid gap-x-10 gap-y-6 md:grid-cols-2">
+        {glance.map((g) => (
+          <div class="border-t border-[color:var(--color-line)] pt-4">
+            <dt class="text-xs uppercase tracking-[0.12em] text-[color:var(--color-ink-muted)]">{g.k}</dt>
+            <dd class="mt-1.5 text-[1.0625rem]">{g.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- PACKAGES BY GROUP SIZE -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="Packages by group size" title="What changes as the headcount grows"
+        intro="We price per head, and the per-head rate depends on your date, your menu and how much of the property you hold. Rather than publish a number we cannot honour, here is exactly what changes at each tier so you know what you are asking us to quote." />
+      <ul class="grid gap-6 lg:grid-cols-3">
+        {tiers.map((t) => (
+          <li class="card flex flex-col p-7 reveal">
+            <p class="eyebrow">{t.band}</p>
+            <h3 class="mt-2">{t.label}</h3>
+            <p class="mt-3 text-sm text-[color:var(--color-ink-muted)]">{t.what}</p>
+            <p class="mt-5 font-[family-name:var(--font-display)] text-2xl">
+              <span class="text-base text-[color:var(--color-ink-muted)]">Per head — on enquiry</span>
+            </p>
+            <ul class="mt-5 flex-1 space-y-1.5 text-sm text-[color:var(--color-ink-muted)]">
+              {t.changes.map((c) => (
+                <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>{c}</li>
+              ))}
+            </ul>
+            <div class="mt-6">
+              <Btn href={waLink('corporate')} variant="secondary" size="sm" external dataContext="corporate" dataPlacement="tier_card">Ask for this tier</Btn>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-8 max-w-3xl text-sm text-[color:var(--color-ink-muted)]">
+        Per-head rates are not published because they move with the season, the menu and the day of the week.
+        Send us the date and the headcount and you will get a written proposal you can attach to a purchase order.
+        A veg and non-veg split, a bar arrangement and any facilitated modules are quoted as separate lines so
+        finance can see what is optional.
+      </p>
+    </div>
+  </section>
+
+  <!-- MEETING AND CONFERENCE SPACES -->
+  <section class="on-dark section" style="background: var(--color-forest); color:#fff">
+    <div class="wrap">
+      <div class="mb-10 max-w-3xl">
+        <p class="eyebrow mb-3" style="color: var(--color-gold-soft)">Meeting and conference spaces</p>
+        <h2>Four spaces, and what each one actually holds</h2>
+        <p class="mt-4 text-white/75">
+          {PROPERTY.eventSpaceSqft.toLocaleString('en-IN')} sq ft in total. Seated and floating capacities below are the
+          numbers we work to. Theatre, U-shape and cluster layouts depend on the AV footprint and the stage you need,
+          so we confirm those against your floor plan rather than publish a single figure.
+        </p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[720px] text-left text-sm">
+          <thead class="text-xs uppercase tracking-[0.1em] text-white/60">
+            <tr>
+              <th scope="col" class="py-3 pr-4 font-semibold">Space</th>
+              <th scope="col" class="py-3 pr-4 font-semibold">Seated</th>
+              <th scope="col" class="py-3 pr-4 font-semibold">Floating</th>
+              <th scope="col" class="py-3 pr-4 font-semibold">Theatre</th>
+              <th scope="col" class="py-3 pr-4 font-semibold">U-shape</th>
+              <th scope="col" class="py-3 pr-4 font-semibold">Cluster</th>
+              <th scope="col" class="py-3 font-semibold">Works well for</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/15">
+            {VENUES.map((v) => (
+              <tr>
+                <th scope="row" class="py-4 pr-4 font-medium">{v.name}</th>
+                <td class="py-4 pr-4 tabular-nums">{!isPending(v.seated) ? v.seated.toLocaleString('en-IN') : 'On enquiry'}</td>
+                <td class="py-4 pr-4 tabular-nums">{!isPending(v.floating) ? v.floating.toLocaleString('en-IN') : 'On enquiry'}</td>
+                <td class="py-4 pr-4 text-white/60">On request</td>
+                <td class="py-4 pr-4 text-white/60">On request</td>
+                <td class="py-4 pr-4 text-white/60">On request</td>
+                <td class="py-4 text-white/70">{v.suitableFor.slice(0, 2).join(', ')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-6 max-w-3xl rounded-md border border-white/20 bg-white/5 p-5 text-sm text-white/80">
+        <strong class="font-semibold text-white">A detailed capacity sheet is sent on enquiry.</strong>
+        It gives you the layout-by-layout seating for each space, the stage and screen positions,
+        and a floor plan you can drop straight into your internal deck. Ask for it by WhatsApp or on the enquiry form
+        and it comes back the same working day.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <Btn href="/enquire/" variant="primary">Request the capacity sheet</Btn>
+        <Btn href="/weddings/venues/" variant="light">See each space in detail</Btn>
+      </div>
+    </div>
+  </section>
+
+  <!-- AV AND FACILITIES -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:items-start">
+      <div>
+        <SectionHeader eyebrow="AV and facilities" title="What we can set up in the hall"
+          intro="Tell us your seating style and your AV list when you enquire. Some equipment is charged separately, and we will show it as a separate line so there are no surprises at settlement." />
+        <dl class="divide-y divide-[color:var(--color-line)] border-y border-[color:var(--color-line)]">
+          {avList.map((a) => (
+            <div class="grid gap-1 py-4 sm:grid-cols-[minmax(0,15rem)_1fr] sm:gap-6">
+              <dt class="font-medium">{a.k}</dt>
+              <dd class="text-sm text-[color:var(--color-ink-muted)]">{a.v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div class="space-y-6">
+        <Figure ratio="4/3" alt="Banquet hall set theatre-style with a projector screen, stage and podium ready for a corporate town hall" />
+        <Figure ratio="4/3" alt="Close-up of the AV desk with microphones and a sound mixer during a company session" />
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM BUILDING -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="Team building" title="What the group actually does between sessions"
+        intro="We are honest about the split. Most of what you see below is part of the day outing and included in the per-head rate. Facilitated programmes and a few adventure activities are run by specialists and quoted separately." />
+      <div class="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-start">
+        <ul class="space-y-6">
+          {teamBuilding.map((t) => (
+            <li class="reveal">
+              <h3 class="text-[1.125rem]">{t.h}</h3>
+              <p class="mt-1.5 text-sm text-[color:var(--color-ink-muted)]">{t.p}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="space-y-6">
+          <Figure ratio="3/2" alt="Colleagues playing a tug of war on the lawn during a facilitated team-building session" />
+          <Figure ratio="3/2" alt="Employees playing basketball on the court during an offsite" />
+        </div>
+      </div>
+      <p class="mt-10 max-w-3xl">
+        The full inventory of games and activities, and which of them cost extra, is listed on the
+        <a href="/day-outing/" class="font-medium text-[color:var(--color-gold)] underline">day outing page</a>.
+        A corporate booking runs on the same inventory, with the schedule built around your sessions instead of a
+        family's day.
+      </p>
+    </div>
+  </section>
+
+  <!-- FOOD -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-2 lg:items-start">
+      <div>
+        <SectionHeader eyebrow="Food for corporate groups" title="Buffet, planned to a confirmed headcount"
+          intro="Everything is cooked in our own kitchen to the headcount you confirm. For large groups we lay out multiple counters and, past about 150 people, serve in batches so nobody spends their break in a queue." />
+        <ul class="space-y-2 text-[color:var(--color-ink-muted)]">
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Vegetarian and non-vegetarian buffets, with the split agreed in advance</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Jain, no-onion-no-garlic and South Indian preferences arranged when told ahead</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Serious allergies handled, but tell us in writing — a buffet means shared serving areas</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Welcome tea and coffee, a mid-morning break and hi-tea built into the day</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Bar on site. Alcohol is billed separately, per consumption or as a package</li>
+        </ul>
+        <div class="mt-8 card p-6">
+          <p class="eyebrow">Corporate catering, per head</p>
+          <ul class="mt-3 space-y-1 text-[1.0625rem]">
+            <li>Breakfast only — {formatINR(CORPORATE.catering.breakfastOnly)}</li>
+            <li>Working lunch, vegetarian — {formatINR(CORPORATE.catering.workingLunchVeg)}</li>
+            <li>Working lunch, non-vegetarian — {formatINR(CORPORATE.catering.workingLunchNonVeg)}</li>
+            <li>Tea break with snacks — {formatINR(CORPORATE.catering.teaBreakWithSnacks)}</li>
+            <li>Full day with dinner, vegetarian — {formatINR(CORPORATE.catering.fullDayWithDinnerVeg)}</li>
+            <li>Full day with dinner, non-vegetarian — {formatINR(CORPORATE.catering.fullDayWithDinnerNonVeg)}</li>
+          </ul>
+          <p class="mt-3 text-sm text-[color:var(--color-ink-muted)]">
+            All rates are per person, exclusive of GST (5% extra), for a minimum of {CORPORATE.catering.minimumPax} people.
+            A day outing package bundles meals into the per-head rate instead, which usually works out lower for a
+            full-day group — these menus are for meetings and events that need catering on its own.
+          </p>
+        </div>
+      </div>
+      <div class="space-y-6">
+        <Figure ratio="3/2" alt="Buffet counters laid out for a corporate lunch with live counters and staff serving" />
+        <Figure ratio="3/2" alt="Colleagues eating lunch together at long tables under a shamiana on the lawn" />
+      </div>
+    </div>
+  </section>
+
+  <!-- SAMPLE AGENDA -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="A sample offsite agenda" title="A full day, hour by hour"
+        intro="This is the shape most one-day offsites take here. Copy it into the calendar invite, move the blocks around to suit your sessions, and send it back to us — we will build the kitchen and activity schedule around your version." />
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[520px] text-left text-sm">
+          <caption class="sr-only">Sample one-day corporate offsite agenda at Gold Coins Club and Resort</caption>
+          <thead class="text-xs uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">
+            <tr>
+              <th scope="col" class="py-3 pr-6 font-semibold">Time</th>
+              <th scope="col" class="py-3 font-semibold">What happens</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[color:var(--color-line)]">
+            {agenda.map((row) => (
+              <tr>
+                <th scope="row" class="whitespace-nowrap py-4 pr-6 font-medium tabular-nums">{row.t}</th>
+                <td class="py-4 text-[color:var(--color-ink-muted)]">{row.a}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-8 max-w-3xl text-sm text-[color:var(--color-ink-muted)]">
+        Timings are indicative and are confirmed for your date when you book. If you would rather split it over two
+        days, the same agenda runs as sessions and team games on day one, dinner with a DJ, and a slow morning before
+        check-out at {PROPERTY.checkOutDisplay} — see <a href="/stay/" class="font-medium text-[color:var(--color-gold)] underline">rooms and cottages</a>.
+      </p>
+      <div class="mt-10 card p-6">
+        <p class="eyebrow">Groups we have hosted recently</p>
+        <ul class="mt-3 grid gap-x-8 gap-y-1 text-sm text-[color:var(--color-ink-muted)] sm:grid-cols-2">
+          {CORPORATE.recentGroups.map((g) => <li>{g}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGISTICS -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-start">
+      <div>
+        <SectionHeader eyebrow="Logistics" title="The practical part nobody asks until week three"
+          intro="The answers below are the ones that hold up a corporate booking. Where the exact figure depends on your booking, we say so instead of printing a number." />
+        <dl class="divide-y divide-[color:var(--color-line)] border-y border-[color:var(--color-line)]">
+          <div class="py-4">
+            <dt class="font-medium">Parking and bus access</dt>
+            <dd class="mt-1 text-sm text-[color:var(--color-ink-muted)]">
+              {PROPERTY.parking}, inside the campus rather than on the road. Buses, tempo travellers and multiple cars
+              can be accommodated. Tell us how many large vehicles are coming so we can keep the movement clear.
+            </dd>
+          </div>
+          <div class="py-4">
+            <dt class="font-medium">Getting here</dt>
+            <dd class="mt-1 text-sm text-[color:var(--color-ink-muted)]">
+              Andapura, off Huskur Road, Electronic City Phase II — about twenty minutes from the Phase I and Phase II
+              tech parks and straightforward off Hosur Road and the elevated expressway. Send us a WhatsApp for the
+              exact map pin to forward to your transport vendor.
+            </dd>
+          </div>
+          <div class="py-4">
+            <dt class="font-medium">Transport for the group</dt>
+            <dd class="mt-1 text-sm text-[color:var(--color-ink-muted)]">
+              We do not run our own fleet, but we can put you in touch with local bus and tempo traveller operators.
+              Rates and availability come from the operator directly.
+            </dd>
+          </div>
+          <div class="py-4">
+            <dt class="font-medium">GST invoicing and purchase orders</dt>
+            <dd class="mt-1 text-sm text-[color:var(--color-ink-muted)]">
+              We raise a proper GST invoice in your company name. Share the registered name, address and GSTIN before
+              the invoice is generated, as changes afterwards are difficult. We can work against a purchase order.
+            </dd>
+          </div>
+          <div class="py-4">
+            <dt class="font-medium">Confirmation and advance</dt>
+            <dd class="mt-1 text-sm text-[color:var(--color-ink-muted)]">
+              Once the date, headcount and inclusions are agreed we share a proposal. The booking is confirmed against
+              a purchase order or an advance payment. The advance amount and the payment schedule depend on the
+              package and the season, so they are set out in your proposal rather than published here.
+            </dd>
+          </div>
+          <div class="py-4">
+            <dt class="font-medium">Final headcount</dt>
+            <dd class="mt-1 text-sm text-[color:var(--color-ink-muted)]">
+              Locked a few days before the event so the kitchen can cook to it. The exact cut-off is confirmed with
+              your booking. Small variations on the day are manageable; a hundred extra people are not.
+            </dd>
+          </div>
+          <div class="py-4">
+            <dt class="font-medium">Accessibility</dt>
+            <dd class="mt-1 text-sm text-[color:var(--color-ink-muted)]">
+              The property is wheelchair accessible and the restaurant, banquet hall and lawns can be reached without
+              stairs. Flag any colleague who needs step-free routing and we will plan the seating accordingly.
+            </dd>
+          </div>
+          <div class="py-4">
+            <dt class="font-medium">Who to talk to</dt>
+            <dd class="mt-1 text-sm text-[color:var(--color-ink-muted)]">
+              {CONTACT.phonePrimaryDisplay} or {CONTACT.emailBookings}. {CONTACT.responsePromise}.
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <div class="space-y-6">
+        <Figure ratio="4/3" alt="Registration desk at the resort entrance with company signage on arrival morning" />
+        <Figure ratio="4/3" alt="Signboard and floor plan showing the offsite schedule at the banquet hall entrance" />
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="What it looks like" title="A corporate day here, in pictures"
+        intro="Photographs from real company days are being collected. Each frame below is the shot we are briefing." />
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {gallery.map((g) => (
+          <li class="reveal"><Figure ratio="4/3" alt={g} /></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <SectionHeader eyebrow="Corporate questions" title="What HR and admin teams ask us"
+        intro="If your procurement team needs something that is not here, message us and we will put it in writing." />
+      <div>
+        <Accordion items={corporateFaqs.map((f) => ({ q: f.q, a: f.a.replace('[[CONFIRM]]', '').trim() }))} />
+        <p class="mt-6"><a href="/faq/" class="text-sm font-medium text-[color:var(--color-gold)] underline">All frequently asked questions →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    context="corporate"
+    title="Send us the date and the headcount."
+    text="You will get a written proposal with the per-head rate, the spaces held and the inclusions, ready to attach to a purchase order."
+  />
+</Base>

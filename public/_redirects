@@ -1,0 +1,83 @@
+# Cloudflare Pages redirect map — migration from the old WordPress site.
+# Every old URL resolves in ONE hop. Never delete a line from this file.
+
+# --- Day outing -------------------------------------------------------------
+/day-out-3                                              /day-outing/                     301
+/day-outing-resort-in-bangalore                         /day-outing/                     301
+/day-out                                                /day-outing/                     301
+/local-activities                                       /day-outing/                     301
+
+# --- Core pages -------------------------------------------------------------
+/luxury-resort-in-bangalore                             /                                301
+/why-gold-coins-club-resort-best-resort-in-bangalore    /about/                          301
+/about-the-hotel                                        /about/                          301
+/sample-home-page                                       /                                301
+
+# --- Hyperlocal -------------------------------------------------------------
+/resort-in-electronic-city-bangalore                    /near/electronic-city/           301
+
+# --- Celebrate --------------------------------------------------------------
+/best-luxury-wedding-resort-bangalore                   /weddings/                       301
+/corporate-team-outing-resort-in-bangalore              /corporate-team-outing/          301
+/events-meetings                                        /corporate-team-outing/          301
+/sports-venues                                          /corporate-team-outing/          301
+/birthday-party-venue-in-bangalore                      /birthday-party-venue/           301
+/family-get-togethers                                   /family-get-together/            301
+/activity-detail                                        /pre-wedding-photoshoot/         301
+/photoshoots                                            /pre-wedding-photoshoot/         301
+/pre-wedding-photoshoots                                /pre-wedding-photoshoot/         301
+
+# --- Dining -----------------------------------------------------------------
+/best-sunday-brunch-in-bangalore                        /sunday-brunch/                  301
+/eat                                                    /dine/                           301
+/the-restaurant                                         /dine/                           301
+/menu-page                                              /dine/                           301
+
+# --- Rooms: both old post types collapse onto /stay/ -------------------------
+/product/sky-room                                       /stay/sky-room/                  301
+/room/sky-room                                          /stay/sky-room/                  301
+/product/aqua-room                                      /stay/aqua-room/                 301
+/room/aqua-rooms                                        /stay/aqua-room/                 301
+/product/suite-room                                     /stay/suite-room/                301
+/room/suite-rooms                                       /stay/suite-room/                301
+/product/suite-room-with-pool-view                      /stay/suite-room-with-private-pool/  301
+/room/suite-rooms-with-pool                             /stay/suite-room-with-private-pool/  301
+/product/heritage-cottage                               /stay/heritage-cottage/          301
+/room/heritage-cottage                                  /stay/heritage-cottage/          301
+/product/camping-room                                   /stay/camping-room/              301
+/room/camping-room                                      /stay/camping-room/              301
+/stay                                                   /stay/                           301
+
+# --- Blog -------------------------------------------------------------------
+/blogs                                                  /blog/                           301
+/news                                                   /blog/                           301
+/why-gold-coins-club-resort-is-among-the-best-resorts-in-bangalore  /blog/                301
+/how-to-choose-the-best-wedding-venue-in-bangalore       /weddings/                       301
+/why-resorts-are-are-the-choice-for-corporate-meetings-events       /corporate-team-outing/  301
+/10-reasons-why-gold-coins-club-resort-is-the-best-birthday-venue-in-bangalore  /birthday-party-venue/  301
+/perfect-day-outing-destination-in-bangalore             /day-outing/                     301
+
+# --- 410 GONE: abandoned WooCommerce and theme fragments ---------------------
+# 410 (not 301) so Google drops them fast instead of following a redirect.
+/shop                                                   /404.html                        410
+/cart                                                   /404.html                        410
+/cart-2                                                 /404.html                        410
+/checkout                                               /404.html                        410
+/checkout-2                                             /404.html                        410
+/my-account                                             /404.html                        410
+/custom-block/*                                         /404.html                        410
+/custom-site-header/*                                   /404.html                        410
+/author/*                                               /404.html                        410
+/tag/*                                                  /404.html                        410
+/category/*                                             /404.html                        410
+/product/*                                              /stay/                           301
+/room/*                                                 /stay/                           301
+
+# --- Gaps found in the 21 Aug SEO audit against the live WordPress sitemap ----
+/restaurant-in-bangalore                                /dine/                           301
+/blog-pre-wedding-photoshoot-resort-bangalore           /pre-wedding-photoshoot/         301
+
+# --- Staff short links (also configured in netlify.toml; kept here so they
+# --- work on any host that honours a _redirects file, e.g. Cloudflare Pages)
+/dashboard  https://script.google.com/macros/s/AKfycbzoOCRzpALzFe0ESQJtNLueizh5kWAfiRWJJScSPMJ12Lg0h6BaRAZOdfok6F7aO99-/exec?page=dash  302
+/whatsapp   https://script.google.com/macros/s/AKfycbzoOCRzpALzFe0ESQJtNLueizh5kWAfiRWJJScSPMJ12Lg0h6BaRAZOdfok6F7aO99-/exec?page=send  302

@@ -1,0 +1,348 @@
+---
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import StatStrip from '@components/StatStrip.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import Figure from '@components/Figure.astro';
+import Accordion from '@components/Accordion.astro';
+import DriveTimeTable from '@components/DriveTimeTable.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, ADDRESS, CONTACT, PROPERTY, VENUES, VENUE_POLICIES, CATERING, waLink, formatINR, isPending } from '@config/site';
+import { FAQS } from '../../data/faqs';
+
+const weddingFaqs = FAQS.filter((f) => f.category === 'Weddings');
+const biggest = VENUES.reduce((a, b) => (b.floating > a.floating ? b : a));
+const platesFrom = !isPending(CATERING.vegPerPlate) ? CATERING.vegPerPlate : null;
+
+const glance = [
+  { k: 'Guest capacity', v: `Up to ${biggest.floating.toLocaleString('en-IN')} floating on the ${biggest.name.toLowerCase()}, ${biggest.seated.toLocaleString('en-IN')} seated` },
+  { k: 'Spaces available', v: `${VENUES.length} — ${VENUES.map((v) => v.name).join(', ')}` },
+  { k: 'Total event space', v: `${PROPERTY.eventSpaceSqft.toLocaleString('en-IN')} sq ft` },
+  { k: 'Catering', v: platesFrom ? `In-house from ${formatINR(platesFrom)} per plate${CATERING.gstIncluded ? '' : ' + GST'}, or bring your own caterer` : 'In-house, or bring your own caterer. Per-plate rates on enquiry' },
+  { k: 'What is permitted', v: 'Outside catering, outside decorators, DJ and live music, alcohol' },
+  { k: 'Accommodation on site', v: `${PROPERTY.rooms} rooms and cottages on the same campus` },
+  { k: 'Parking', v: `${PROPERTY.parking}, inside the campus, with room for buses` },
+  { k: 'Where', v: `${ADDRESS.locality}, ${ADDRESS.city} — off Huskur Road, Andapura` },
+];
+
+const combinations = [
+  { h: 'Muhurtham on the lawn, dining in the hall', p: 'The most common plan here. The ceremony runs on the Main Lawn in the morning light, and guests move into the air-conditioned Banquet Hall to eat in comfortable batches.' },
+  { h: 'Mehendi and haldi on the Patio Lawn', p: 'A smaller, shadier space for the daytime functions, so the main lawn stays untouched while the reception setup goes up.' },
+  { h: 'Cocktails and sangeet by the pool', p: 'The Poolside takes a standing crowd for an evening with a DJ, and it reads completely differently on camera from the lawn.' },
+  { h: 'Everything indoors', p: 'A monsoon date or an afternoon function that needs air conditioning runs entirely in the Banquet Hall, which is covered and has power backup.' },
+];
+
+const gallery = [
+  'Main lawn set for an evening wedding reception, stage lit, round tables laid across the grass',
+  'Bride and groom on the mandap during a morning muhurtham on the lawn',
+  'Banquet hall laid for a wedding dinner with round tables, drapes and warm uplighting',
+  'Guests dancing on the lawn during a daytime celebration',
+  'Sangeet night with the stage, dance floor and lighting on the lawn',
+  'The resort entrance gate on arrival day',
+];
+
+const venueSchema = VENUES.filter((v) => !isPending(v.floating)).map((v) => ({
+  '@type': 'EventVenue',
+  name: `${v.name} — ${SITE.name}`,
+  maximumAttendeeCapacity: v.floating,
+  url: `${SITE.url}/weddings/venues/`,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: ADDRESS.streetAddress,
+    addressLocality: ADDRESS.locality,
+    addressRegion: ADDRESS.region,
+    postalCode: ADDRESS.postalCode,
+    addressCountry: ADDRESS.country,
+  },
+}));
+
+const faqSchema = weddingFaqs.length ? [{
+  '@type': 'FAQPage',
+  mainEntity: weddingFaqs.map((f) => ({
+    '@type': 'Question', name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a.replace('[[CONFIRM]]', '').trim() },
+  })),
+}] : [];
+---
+<Base
+  title="Wedding Resort in Bangalore | Gold Coins Club & Resort"
+  description="Wedding venue in Electronic City, Bangalore. Lawns for 2,000 guests, a 600-seat banquet hall, outside catering and decorators allowed, 59 rooms on site."
+  waContext="wedding"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Weddings', href: '/weddings/' }]}
+  schema={[...venueSchema, ...faqSchema]}
+>
+  <Hero
+    height="full"
+    h1="Wedding Resort in Bangalore"
+    sub={`Lawns that hold ${biggest.floating.toLocaleString('en-IN')} guests, a banquet hall for ${VENUES[1].seated} seated, and ${PROPERTY.rooms} rooms for the families — all inside Electronic City, so nobody drives two hours to your wedding.`}
+    poster="/images/heroes/pillared-walkway-lawn-wedding-venue-gold-coins.jpg" posterAlt="The pillared walkway opening onto the wedding lawn at Gold Coins Club & Resort"
+    video="/videos/wedding_2.mp4">
+    <Fragment slot="cta">
+      <Btn href="/enquire/" variant="primary">Check your date</Btn>
+      <Btn href={waLink('wedding')} variant="light" external dataContext="wedding" dataPlacement="hero">WhatsApp us</Btn>
+    </Fragment>
+    <Fragment slot="stats">
+      <StatStrip light stats={[
+        { value: biggest.floating.toLocaleString('en-IN'), label: 'Guests, floating' },
+        { value: PROPERTY.eventSpaceSqft.toLocaleString('en-IN'), label: 'Sq ft event space' },
+        { value: VENUES.length, label: 'Function spaces' },
+        { value: PROPERTY.rooms, label: 'Rooms on site' },
+      ]} />
+    </Fragment>
+  </Hero>
+
+  <!-- AT A GLANCE -->
+  <section class="section-sm">
+    <div class="wrap">
+      <SectionHeader eyebrow="At a glance" title="The facts a wedding decision actually turns on"
+        intro="Capacity, catering, what you are allowed to bring in, and where everyone sleeps. Anything we have not confirmed is written as an enquiry item rather than guessed at." />
+      <dl class="grid gap-x-10 gap-y-6 md:grid-cols-2">
+        {glance.map((g) => (
+          <div class="border-t border-[color:var(--color-line)] pt-4">
+            <dt class="text-xs uppercase tracking-[0.12em] text-[color:var(--color-ink-muted)]">{g.k}</dt>
+            <dd class="mt-1.5 text-[1.0625rem]">{g.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- THE SPACES -->
+  <section class="on-dark section" style="background: var(--color-forest); color:#fff">
+    <div class="wrap">
+      <div class="mb-10 max-w-3xl">
+        <p class="eyebrow mb-3" style="color: var(--color-gold-soft)">The spaces</p>
+        <h2>Four spaces, and most weddings use two or three</h2>
+        <p class="mt-4 text-white/75">
+          A wedding here is rarely one room. The lawn takes the ceremony, the hall takes the dining, and the smaller
+          spaces carry the haldi, the mehendi and the cocktail evening.
+        </p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[560px] text-left text-sm">
+          <caption class="sr-only">Wedding venue capacities at Gold Coins Club and Resort</caption>
+          <thead class="text-xs uppercase tracking-[0.1em] text-white/60">
+            <tr>
+              <th scope="col" class="py-3 pr-4 font-semibold">Space</th>
+              <th scope="col" class="py-3 pr-4 font-semibold">Seated</th>
+              <th scope="col" class="py-3 pr-4 font-semibold">Floating</th>
+              <th scope="col" class="py-3 font-semibold">Suits</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/15">
+            {VENUES.map((v) => (
+              <tr>
+                <th scope="row" class="py-4 pr-4 font-medium">
+                  <a href="/weddings/venues/" class="underline decoration-white/30 underline-offset-4">{v.name}</a>
+                </th>
+                <td class="py-4 pr-4 tabular-nums">{!isPending(v.seated) ? v.seated.toLocaleString('en-IN') : 'On enquiry'}</td>
+                <td class="py-4 pr-4 tabular-nums">{!isPending(v.floating) ? v.floating.toLocaleString('en-IN') : 'On enquiry'}</td>
+                <td class="py-4 text-white/70">{v.suitableFor.slice(0, 3).join(', ')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <Btn href="/weddings/venues/" variant="primary">Every space in detail</Btn>
+        <Btn href={waLink('wedding')} variant="light" external dataContext="wedding" dataPlacement="venue_table">Ask about your date</Btn>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW COUPLES COMBINE THEM -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-start">
+      <div>
+        <SectionHeader eyebrow="Putting it together" title="How couples usually combine the spaces" />
+        <ul class="space-y-6">
+          {combinations.map((c) => (
+            <li class="reveal">
+              <h3 class="text-[1.125rem]">{c.h}</h3>
+              <p class="mt-1.5 text-sm text-[color:var(--color-ink-muted)]">{c.p}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="space-y-6">
+        <Figure ratio="3/2" alt="The wedding mandap dressed with flowers and a chandelier on the lawn" />
+        <Figure ratio="3/2" alt="Evening wedding dinner laid under a decorated canopy" />
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT IS PERMITTED -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="What's permitted" title="The permissions, written down"
+        intro="These are the questions every family asks on the first call, and they are the reason a venue gets ruled out. Here is where we stand on each of them." />
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {VENUE_POLICIES.map((p) => (
+          <li class="card flex items-start gap-3 p-5">
+            <span aria-hidden="true" class="mt-0.5 text-lg leading-none text-[color:var(--color-gold)]">{p.allowed ? '✓' : '✕'}</span>
+            <span>
+              <span class="block font-medium">{p.label}</span>
+              <span class="block text-sm text-[color:var(--color-ink-muted)]">{p.allowed ? 'Permitted' : 'Not permitted'}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-8 grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+        <div class="prose-col space-y-4 text-[color:var(--color-ink-muted)]">
+          <p>
+            A few practical notes that go with the ticks. Outside caterers are allotted a kitchen or cooking area, and
+            the gas, water and cleaning arrangements are agreed in advance — a royalty or kitchen usage charge may
+            apply. Outside decorators are welcome, and we ask for the design plan and vendor details ahead of time so
+            setup and dismantling can be scheduled, and so anything involving rigging, fire or heavy structures gets
+            checked. All material has to be cleared after the event.
+          </p>
+          <p>
+            A DJ is permitted both in the hall and on the lawns. Outdoor music stops at the local sound curfew, after
+            which the celebration usually continues indoors at a lower volume — the exact cut-off varies by season and
+            event type, so confirm it for your date. Alcohol is permitted and there is a bar on the property. There is
+            power backup on site; tell us the total load if your decor and DJ setup is heavy.
+          </p>
+        </div>
+        <Figure ratio="4/3" alt="Stage and lighting rig set on the lawn before an evening reception" />
+      </div>
+    </div>
+  </section>
+
+  <!-- CATERING AND PRICING -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-2 lg:items-start">
+      <div>
+        <SectionHeader eyebrow="Catering and pricing" title="Our kitchen, or your family's cook"
+          intro="Both work here. In-house catering means one vendor, one invoice and a menu tasting before the date. Outside catering means your community cuisine, cooked by the people who always cook it." />
+        {(!isPending(CATERING.vegPerPlate) || !isPending(CATERING.nonVegPerPlate)) ? (
+          <div class="card p-6">
+            <p class="eyebrow">In-house catering, indicative</p>
+            <ul class="mt-3 space-y-1 text-[1.0625rem]">
+              {!isPending(CATERING.vegPerPlate) && <li>Vegetarian — from {formatINR(CATERING.vegPerPlate)} per plate{CATERING.gstIncluded ? '' : ' + GST'}</li>}
+              {!isPending(CATERING.nonVegPerPlate) && <li>Non-vegetarian — from {formatINR(CATERING.nonVegPerPlate)} per plate{CATERING.gstIncluded ? '' : ' + GST'}</li>}
+            </ul>
+            <p class="mt-3 text-sm text-[color:var(--color-ink-muted)]">
+              A starting point, not your final quote. The rate moves with the menu, the number of live counters, the
+              season and your guest count. Your written proposal carries the real number.
+            </p>
+          </div>
+        ) : (
+          <div class="card p-6">
+            <p class="eyebrow">In-house catering</p>
+            <p class="mt-3 text-[1.0625rem]">Per-plate rates on enquiry.</p>
+            <p class="mt-3 text-sm text-[color:var(--color-ink-muted)]">
+              Send us the date, the guest count and whether you want vegetarian or a mixed menu, and we will come back
+              with a written per-plate rate.
+            </p>
+          </div>
+        )}
+        <ul class="mt-6 space-y-2 text-[color:var(--color-ink-muted)]">
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Pure vegetarian and non-vegetarian menus, both available</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Jain, no-onion-no-garlic and South Indian menus arranged when told in advance</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Allergies and diabetic-friendly requests built into the menu, told to us in writing</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Outside caterers permitted, with the kitchen area and schedule allotted in advance</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>A signed booking with an advance is what blocks the date — we do not hold dates verbally</li>
+        </ul>
+      </div>
+      <div class="space-y-6">
+        <Figure ratio="3/2" alt="Wedding buffet with live counters and staff serving guests in the banquet hall" />
+        <Figure ratio="3/2" alt="South Indian wedding meal served on banana leaf at a seated lunch" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCOMMODATION -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-center">
+      <div>
+        <SectionHeader eyebrow="Accommodation for guests" title={`${PROPERTY.rooms} rooms, on the same campus`}
+          intro="The reason out-of-town families choose a resort over a hall. Nobody drives back to a hotel at midnight, and the morning functions start on time because everyone is already here." />
+        <ul class="space-y-2 text-[color:var(--color-ink-muted)]">
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Six room types, from a standalone heritage cottage to a suite with its own plunge pool</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Room blocks for a wedding party are held against an advance and released if not confirmed</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>A room for the bride and groom to get ready, with rooms nearby for family and the makeup team</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Check-in from {PROPERTY.checkInDisplay}, check-out at {PROPERTY.checkOutDisplay}, minimum check-in age {PROPERTY.minCheckInAge}</li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>Resident guests can use the pool, the lawns and the games during their stay</li>
+        </ul>
+        <p class="mt-6 text-sm text-[color:var(--color-ink-muted)]">
+          Full-property availability in peak wedding season goes early. Speak to the team well ahead if you want to
+          block a large number of rooms.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <Btn href="/stay/" variant="secondary">Rooms and cottages</Btn>
+          <Btn href={waLink('wedding')} variant="whatsapp" external dataContext="wedding" dataPlacement="accommodation">Ask about a room block</Btn>
+        </div>
+      </div>
+      <Figure ratio="4/3" alt="Heritage cottage exterior with a family of wedding guests on the veranda in the morning" />
+    </div>
+  </section>
+
+  <!-- REAL EVENT PROOF -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="Real event proof" title="Photographs from weddings held here"
+        intro="We would rather show you our own weddings than stock photography, so this gallery is being shot and rebuilt. Each frame below is the brief for the picture that belongs in it." />
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {gallery.map((g) => (
+          <li class="reveal"><Figure ratio="4/3" alt={g} /></li>
+        ))}
+      </ul>
+      <div class="mt-10 card p-7 max-w-3xl">
+        <h3 class="text-[1.125rem]">Ask us for the portfolio</h3>
+        <p class="mt-2 text-[color:var(--color-ink-muted)]">
+          We are not going to invent case studies or borrow someone else's wedding. If you want to see what a wedding
+          at this property really looks like, message us and we will send photographs from recent functions, and where
+          the family is happy to be contacted, we will connect you. Come and walk the lawn as well — most couples
+          decide on the site visit, not on the website.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <Btn href={waLink('wedding')} variant="whatsapp" external dataContext="wedding" dataPlacement="portfolio">Ask for the portfolio</Btn>
+          <Btn href="/enquire/" variant="secondary">Book a site visit</Btn>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW TO REACH -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-2 lg:items-start">
+      <div>
+        <SectionHeader eyebrow="How to reach" title="Guests will thank you for the location"
+          intro="A wedding venue an hour and a half out of the city loses you the guests who were on the fence. We are inside Electronic City, off Hosur Road and the elevated expressway." />
+        <address class="not-italic text-[color:var(--color-ink-muted)]">
+          {ADDRESS.streetAddress}<br />
+          {ADDRESS.locality}, {ADDRESS.subLocality}<br />
+          {ADDRESS.city}, {ADDRESS.region} {ADDRESS.postalCode}
+        </address>
+        <p class="mt-4 text-sm text-[color:var(--color-ink-muted)]">
+          {PROPERTY.parking}, inside the campus, with room for buses and tempo travellers for a baraat or a guest
+          shuttle. The property is wheelchair accessible, and the restaurant, banquet hall and lawns are reachable
+          without stairs. Call {CONTACT.phonePrimaryDisplay} if a driver needs directions on the day.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <Btn href={ADDRESS.directionsUrl} variant="secondary" external>Get directions</Btn>
+        </div>
+      </div>
+      <div class="min-w-0"><DriveTimeTable /></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <SectionHeader eyebrow="Wedding questions" title="What families ask before they book"
+        intro="If yours is not answered here, message us on WhatsApp and you will get a straight answer, not a brochure." />
+      <div>
+        <Accordion items={weddingFaqs.map((f) => ({ q: f.q, a: f.a.replace('[[CONFIRM]]', '').trim() }))} />
+        <p class="mt-6"><a href="/faq/" class="text-sm font-medium text-[color:var(--color-gold)] underline">All frequently asked questions →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    context="wedding"
+    title="Tell us the date and we will tell you what is free."
+    text="Send the function dates and your guest count. We will come back with the spaces available, a per-plate rate and what it takes to block the date."
+  />
+</Base>

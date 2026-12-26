@@ -1,0 +1,127 @@
+---
+/**
+ * FAQ — the master list. Every entry in src/data/faqs.ts appears here exactly once,
+ * grouped by category, with the [[CONFIRM]] marker stripped before rendering.
+ * This is the only page carrying a FAQPage schema for the full set.
+ */
+import Base from '@layouts/Base.astro';
+import AnswerBar from '@components/AnswerBar.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import Accordion from '@components/Accordion.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { CONTACT, waLink } from '@config/site';
+import { FAQS } from '../../data/faqs';
+import RelatedLinks from '@components/RelatedLinks.astro';
+
+const clean = (a: string) => a.replace('[[CONFIRM]]', '').trim();
+const slug = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** Categories in the order they first appear in the data file. */
+const categories = [...new Set(FAQS.map((f) => f.category))].map((c) => ({
+  name: c,
+  id: slug(c),
+  items: FAQS.filter((f) => f.category === c),
+}));
+
+const intros: Record<string, string> = {
+  'Day Outings': 'What is included, what costs extra, and how the day actually runs.',
+  'Stays': 'Rooms, timings, extra beds and blocking several rooms for a function.',
+  'Weddings': 'Capacity, outside vendors, green rooms, music curfews and advances.',
+  'Corporate': 'Group sizes, meeting space, facilitators, overnight offsites and invoicing.',
+  'Dining & Brunch': 'The restaurant, the bar, Sunday brunch and special dietary needs.',
+  'Getting Here': 'Where we are, parking, public transport, accessibility and group transport.',
+  'Policies': 'Cancellations, GST invoices, power backup, ID at check-in and pets.',
+};
+
+const schema = [{
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: clean(f.a) },
+  })),
+}];
+---
+<Base
+  title="Frequently Asked Questions | Gold Coins Club Resort"
+  description={`All ${FAQS.length} questions we are asked most often — day outings, stays, weddings, corporate offsites, dining, directions and policies — answered in plain English.`}
+  waContext="general"
+  schema={schema}
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'FAQ', href: '/faq/' }]}
+>
+  <Hero video="/videos/film-water-court-koi-gold-coins.mp4"
+    h1="Frequently asked questions"
+    height="full"
+    sub={`Everything we get asked before a booking, answered straight. If yours is not here, WhatsApp us — ${CONTACT.responsePromise.toLowerCase()}.`}
+    poster="/images/heroes/reception-interior-gold-coins-club-resort-faq.jpg" posterAlt="Guest at the reception counter talking to a member of the resort team"
+  >
+    <Fragment slot="cta">
+      <Btn href={waLink('general')} variant="whatsapp" external dataContext="general" dataPlacement="hero">Ask us on WhatsApp</Btn>
+    </Fragment>
+  </Hero>
+
+  <section class="section-sm">
+    <div class="wrap">
+      <AnswerBar />
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="wrap">
+      <nav aria-label="Jump to a section" class="border-y border-[color:var(--color-line)] py-6">
+        <p class="eyebrow mb-3">Jump to</p>
+        <ul class="flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]">
+          {categories.map((c) => (
+            <li>
+              <a href={`#${c.id}`} class="underline decoration-[color:var(--color-line)] hover:text-[color:var(--color-gold)]">
+                {c.name} <span class="text-xs text-[color:var(--color-ink-muted)]">({c.items.length})</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  {categories.map((c, i) => (
+    <section class="section-sm" id={c.id} style={i % 2 === 1 ? 'background: var(--color-canvas-alt)' : undefined}>
+      <div class="wrap grid gap-10 lg:grid-cols-[1fr_1.8fr] lg:items-start">
+        <div class="lg:sticky lg:top-28">
+          <SectionHeader level={2} title={c.name} intro={intros[c.name]} />
+          <p class="-mt-6 text-sm text-[color:var(--color-ink-muted)]">{c.items.length} questions</p>
+        </div>
+        <Accordion items={c.items.map((f) => ({ q: f.q, a: clean(f.a) }))} />
+      </div>
+    </section>
+  ))}
+
+  <section class="section-sm">
+    <div class="wrap">
+      <div class="card flex flex-col gap-5 p-8 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-xl">
+          <h2 class="text-2xl">Still not answered?</h2>
+          <p class="mt-2 text-[color:var(--color-ink-muted)]">
+            Send the question with your date and group size and you will get a proper answer, not a
+            brochure. {CONTACT.responsePromise}.
+          </p>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-3">
+          <Btn href={waLink('general')} variant="whatsapp" external dataContext="general" dataPlacement="faq_footer">WhatsApp us</Btn>
+          <Btn href={`tel:${CONTACT.phonePrimary}`} variant="secondary">Call {CONTACT.phonePrimaryDisplay}</Btn>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <RelatedLinks links={[
+    { href: '/day-outing/', label: 'Day outing packages', blurb: 'Prices, inclusions and timings' },
+    { href: '/stay/', label: 'Rooms and cottages', blurb: 'Six room types' },
+    { href: '/contact/', label: 'Contact and directions', blurb: 'Address, map and drive times' },
+    { href: '/weddings/', label: 'Weddings', blurb: 'Lawns, banquet hall and catering' },
+    { href: '/corporate-team-outing/', label: 'Corporate offsites', blurb: '20 to 500 people' },
+  ]} />
+
+  <CtaBand />
+</Base>

@@ -1,0 +1,133 @@
+---
+/**
+ * ENQUIRE — the single form page for the whole site.
+ * The form IS the call to action here, so there is deliberately no CtaBand.
+ */
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import EnquiryForm from '@components/EnquiryForm.astro';
+import { SITE, CONTACT, ADDRESS, PROPERTY, waLink } from '@config/site';
+import RelatedLinks from '@components/RelatedLinks.astro';
+
+const phones = [
+  { display: CONTACT.phonePrimaryDisplay, tel: CONTACT.phonePrimary, note: 'Reception and bookings' },
+  { display: CONTACT.phoneSecondaryDisplay, tel: CONTACT.phoneSecondary, note: 'Second line, if the first is busy' },
+];
+---
+<Base
+  title="Send an Enquiry | Gold Coins Club & Resort, Bangalore"
+  description="Send us your date, group size and occasion and we will come back with what fits, with prices. We reply within 2 hours, 24 hours a day."
+  waContext="general"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Enquire', href: '/enquire/' }]}
+>
+  <Hero video="/videos/film-reception-interior-gold-coins.mp4"
+    h1="Tell us the date and we will do the rest"
+    height="full"
+    sub={`${CONTACT.responsePromise}. One form, four questions, and a real person on the other side of it.`}
+    poster="/images/heroes/reception-gold-coins-club-resort-enquire.jpg" posterAlt="Reception desk at Gold Coins Club & Resort with a guest checking in"
+  >
+    <Fragment slot="cta">
+      <Btn href={waLink('general')} variant="whatsapp" external dataContext="general" dataPlacement="hero">WhatsApp us instead</Btn>
+      <Btn href={`tel:${CONTACT.phonePrimary}`} variant="light">Call {CONTACT.phonePrimaryDisplay}</Btn>
+    </Fragment>
+  </Hero>
+
+  <section class="section-sm">
+    <div class="wrap">
+      <p class="prose-col text-xl leading-relaxed md:text-[1.3rem] md:leading-[1.6]">
+        You do not need to know everything yet. The date and a rough headcount are enough to start.
+        We will reply with what is available, what it costs and what we would suggest for a group your
+        size. <strong>{CONTACT.responsePromise}</strong> — and if you write outside those hours, first
+        thing the next morning.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-sm" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1.5fr_1fr] lg:items-start">
+      <div>
+        <SectionHeader title="Send an enquiry"
+          intro="Nothing here is binding. It only tells us enough to give you a straight answer." />
+        <EnquiryForm />
+      </div>
+
+      <aside class="card p-7 lg:sticky lg:top-28">
+        <h2 class="text-xl">Reach us directly</h2>
+
+        <h3 class="eyebrow mt-6 mb-2">Call</h3>
+        <ul class="space-y-3 text-sm">
+          {phones.map((p) => (
+            <li>
+              <a href={`tel:${p.tel}`} data-phone class="font-medium underline decoration-[color:var(--color-line)] hover:text-[color:var(--color-gold)]">{p.display}</a>
+              <span class="block text-xs text-[color:var(--color-ink-muted)]">{p.note}</span>
+            </li>
+          ))}
+        </ul>
+
+        <h3 class="eyebrow mt-6 mb-2">WhatsApp</h3>
+        <p class="text-sm">
+          <a href={waLink('general')} target="_blank" rel="noopener noreferrer" data-wa="true" data-context="general" data-placement="sidebar" class="font-medium underline decoration-[color:var(--color-line)] hover:text-[color:var(--color-gold)]">{CONTACT.whatsappDisplay}</a>
+          <span class="block text-xs text-[color:var(--color-ink-muted)]">Fastest for a quick question or a photo of the space.</span>
+        </p>
+
+        <h3 class="eyebrow mt-6 mb-2">Email</h3>
+        <ul class="space-y-3 text-sm">
+          <li>
+            <a href={`mailto:${CONTACT.emailBookings}`} class="font-medium underline decoration-[color:var(--color-line)] hover:text-[color:var(--color-gold)]">{CONTACT.emailBookings}</a>
+            <span class="block text-xs text-[color:var(--color-ink-muted)]">New enquiries, quotes and site visits.</span>
+          </li>
+        </ul>
+
+        <h3 class="eyebrow mt-6 mb-2">Come and see it</h3>
+        <address class="not-italic text-sm leading-relaxed text-[color:var(--color-ink-muted)]">
+          {SITE.name}<br />
+          {ADDRESS.streetAddress}<br />
+          {ADDRESS.locality}, {ADDRESS.subLocality}<br />
+          {ADDRESS.city}, {ADDRESS.region} {ADDRESS.postalCode}
+        </address>
+        <p class="mt-3 text-sm">
+          <a href={ADDRESS.directionsUrl} target="_blank" rel="noopener noreferrer" class="underline hover:text-[color:var(--color-gold)]">Open directions in Google Maps</a>
+        </p>
+
+        <h3 class="eyebrow mt-6 mb-2">Reception hours</h3>
+        <p class="text-sm text-[color:var(--color-ink-muted)]">
+          {CONTACT.officeHours}.<br />
+          Check-in {PROPERTY.checkInDisplay} · Check-out {PROPERTY.checkOutDisplay}.
+        </p>
+
+        <p class="mt-6 text-xs text-[color:var(--color-ink-muted)]">
+          Full address, map and drive times are on the <a href="/contact/" class="underline">contact page</a>.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="wrap">
+      <div class="card flex flex-col gap-5 p-8 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-xl">
+          <h2 class="text-2xl">Prefer to talk?</h2>
+          <p class="mt-2 text-[color:var(--color-ink-muted)]">
+            Some things are quicker said than typed — a wedding date that is nearly fixed, a company
+            offsite with a moving headcount, a question about which package suits your group.
+            Call the resort between {CONTACT.officeHours.replace(', all days', '')}, any day of the week.
+          </p>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-3">
+          <Btn href={`tel:${CONTACT.phonePrimary}`} variant="primary">Call {CONTACT.phonePrimaryDisplay}</Btn>
+          <Btn href={waLink('general')} variant="whatsapp" external dataContext="general" dataPlacement="prefer_to_talk">WhatsApp</Btn>
+        </div>
+      </div>
+    </div>
+  </section>
+  <RelatedLinks links={[
+    { href: '/day-outing/', label: 'Day outing packages', blurb: 'See what is included first' },
+    { href: '/weddings/venues/', label: 'Venues and capacity', blurb: 'Check the space fits' },
+    { href: '/stay/', label: 'Rooms and cottages', blurb: 'Room types and inclusions' },
+    { href: '/faq/', label: 'Frequently asked questions', blurb: 'Most answers are already here' },
+    { href: '/contact/', label: 'Directions', blurb: 'How to reach us' },
+  ]} />
+
+</Base>

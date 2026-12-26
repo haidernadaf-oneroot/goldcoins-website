@@ -1,0 +1,265 @@
+---
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import StatStrip from '@components/StatStrip.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import Figure from '@components/Figure.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, ADDRESS, PROPERTY, VENUES, VENUE_POLICIES, waLink, isPending } from '@config/site';
+import RelatedLinks from '@components/RelatedLinks.astro';
+
+/** Editorial detail per space, keyed by slug. Capacities and areas come from
+ *  VENUES only — never hardcode a number here. */
+const detail: Record<string, { lede: string; suits: string; notes: string[]; alt: string }> = {
+  'main-lawn': {
+    lede: 'The largest open space on the property, and the one people picture when they think of an outdoor wedding in Bangalore. Open grass, no pillars, and enough width to put a stage at one end and still seat the family comfortably.',
+    suits: 'Muhurtham and mandap ceremonies, evening receptions, sangeet for a large guest list, and corporate annual days that need one space for everybody.',
+    notes: [
+      'The biggest space we have, so it sets the ceiling on your guest list',
+      'Open to the sky — a covered structure or shamiana is put up by your decorator for a monsoon or peak-summer date',
+      'A DJ is permitted, with music until 10:30 PM',
+      'The Banquet Hall sits alongside it, which is how most weddings handle dining and rain',
+    ],
+    alt: 'The main lawn seen from above, ready for a full wedding setup',
+  },
+  'banquet-hall': {
+    lede: 'Covered, air conditioned and pillar-free enough to seat a full wedding party for a meal. This is the space that makes a monsoon date or a midday summer function workable rather than a gamble.',
+    suits: 'Wedding dining, receptions that need air conditioning, conferences and town halls, and birthday parties that run into the afternoon.',
+    notes: [
+      'Fully covered and air conditioned',
+      'Projector, screen, microphones and a sound system can be arranged — some equipment is charged separately',
+      'Power backup on site; tell us the load if your lighting and DJ setup is heavy',
+      'Used alongside the Main Lawn for most large weddings: ceremony outside, dining inside',
+    ],
+    alt: 'Air-conditioned banquet hall dressed for a wedding dinner, round tables, drapes and warm uplighting',
+  },
+  poolside: {
+    lede: 'The pool deck, used as an evening space. It photographs completely differently from the lawn — water, reflected light and a standing crowd rather than rows of chairs.',
+    suits: 'Cocktail evenings, sangeet and after-parties, pool-themed birthdays, and mehendi in the late afternoon.',
+    notes: [
+      'Best as a standing or lounge-seating format rather than a full seated dinner',
+      'Alcohol is permitted and there is a bar on the property',
+      'Swimming during a function is arranged case by case, since lifeguard cover and timings are fixed',
+      'Changing rooms and washrooms are alongside the pool area',
+    ],
+    alt: 'The poolside deck with loungers, ready for a cocktail evening',
+  },
+  'patio-lawn': {
+    lede: 'The smaller, shadier lawn. It lets the daytime functions run without touching the main lawn, so the reception setup can go up in parallel instead of waiting.',
+    suits: 'Haldi and mehendi, intimate weddings, engagement lunches, family get-togethers and corporate team lunches.',
+    notes: [
+      'Runs in parallel with the Main Lawn, so two functions can happen on the same day',
+      'The natural choice for daytime functions that want shade',
+      'Outside decorators are permitted, with setup and dismantling times agreed in advance',
+      'Close to the rooms, which helps when the bride and family are getting ready between functions',
+    ],
+    alt: 'The patio lawn with its shaded pavilion, ready for a haldi or a small function',
+  },
+  'glass-house': {
+    lede: 'The smallest and most private of the five spaces — a covered glass pavilion that keeps a function intimate without feeling shut in. It is the room people pick when the guest list is family and close friends rather than the whole community.',
+    suits: 'Baby showers, engagements, private dinners, milestone birthdays and small functions that want their own space away from the lawns.',
+    notes: [
+      'Fully covered, so a monsoon or midday-summer date is not a gamble',
+      'Suits smaller private functions rather than a full wedding crowd',
+      'Custom menus are priced per head by our in-house kitchen',
+      'A DJ is permitted, with music until 10:30 PM',
+    ],
+    alt: 'Glass House pavilion set for an intimate function, one long table, greenery visible through the glass walls',
+  },
+};
+
+const venueSchema = VENUES.filter((v) => !isPending(v.floating)).map((v) => ({
+  '@type': 'EventVenue',
+  '@id': `${SITE.url}/weddings/venues/#${v.slug}`,
+  name: `${v.name} — ${SITE.name}`,
+  description: detail[v.slug]?.lede,
+  maximumAttendeeCapacity: v.floating,
+  url: `${SITE.url}/weddings/venues/#${v.slug}`,
+  isAccessibleForFree: false,
+  publicAccess: false,
+  containedInPlace: { '@id': `${SITE.url}/#resort` },
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: ADDRESS.streetAddress,
+    addressLocality: ADDRESS.locality,
+    addressRegion: ADDRESS.region,
+    postalCode: ADDRESS.postalCode,
+    addressCountry: ADDRESS.country,
+  },
+  amenityFeature: VENUE_POLICIES.filter((p) => p.allowed).map((p) => ({
+    '@type': 'LocationFeatureSpecification', name: p.label, value: true,
+  })),
+}));
+
+const biggest = VENUES.reduce((a, b) => (b.floating > a.floating ? b : a));
+---
+<Base
+  title="Wedding Venues & Lawns in Electronic City, Bangalore"
+  description="Five wedding venues at Gold Coins Club & Resort: lawns, banquet hall and glass house — with seated and floating capacity for each space."
+  waContext="wedding"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Weddings', href: '/weddings/' },
+    { name: 'Venues', href: '/weddings/venues/' },
+  ]}
+  schema={venueSchema}
+>
+  <Hero video="/videos/pillared-walkway-lawn-weddings-gold-coins.mp4"
+    height="full"
+    h1="Wedding Venues and Lawns, Electronic City"
+    sub={`${VENUES.length} spaces on one campus — an open lawn for ${biggest.floating.toLocaleString('en-IN')} floating, an air-conditioned banquet hall, a pool deck, a smaller patio lawn for the daytime functions and a glass house for intimate ones.`}
+    poster="/images/heroes/main-lawn-clubhouse-pool-aerial-gold-coins-electronic-city.jpg" posterAlt="Aerial view of the resort showing the main lawn, banquet hall, pool and patio lawn together"
+  >
+    <Fragment slot="cta">
+      <Btn href="/enquire/" variant="primary">Check availability</Btn>
+      <Btn href={waLink('wedding')} variant="light" external dataContext="wedding" dataPlacement="hero">WhatsApp us</Btn>
+    </Fragment>
+    <Fragment slot="stats">
+      <StatStrip light stats={[
+        { value: VENUES.length, label: 'Function spaces' },
+        { value: biggest.floating.toLocaleString('en-IN'), label: 'Largest, floating' },
+        { value: PROPERTY.eventSpaceSqft.toLocaleString('en-IN'), label: 'Sq ft in total' },
+        { value: PROPERTY.rooms, label: 'Rooms on site' },
+      ]} />
+    </Fragment>
+  </Hero>
+
+  <!-- COMPARISON TABLE -->
+  <section class="section-sm">
+    <div class="wrap">
+      <SectionHeader eyebrow="Compare the five" title="Capacity at a glance"
+        intro="Seated is a laid-out dinner with tables. Floating is a standing reception. Most weddings here use two spaces together, so read the numbers as a combination rather than a single ceiling." />
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[600px] text-left text-sm">
+          <caption class="sr-only">Comparison of the five event spaces at Gold Coins Club and Resort</caption>
+          <thead class="text-xs uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">
+            <tr>
+              <th scope="col" class="py-3 pr-4 font-semibold">Space</th>
+              <th scope="col" class="py-3 pr-4 font-semibold">Seated</th>
+              <th scope="col" class="py-3 pr-4 font-semibold">Floating</th>
+              <th scope="col" class="py-3 pr-4 font-semibold">Area</th>
+              <th scope="col" class="py-3 font-semibold">Suits</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[color:var(--color-line)]">
+            {VENUES.map((v) => (
+              <tr>
+                <th scope="row" class="py-4 pr-4 font-medium"><a href={`#${v.slug}`} class="underline decoration-[color:var(--color-line)] underline-offset-4">{v.name}</a></th>
+                <td class="py-4 pr-4 tabular-nums">{!isPending(v.seated) ? v.seated.toLocaleString('en-IN') : 'On enquiry'}</td>
+                <td class="py-4 pr-4 tabular-nums">{!isPending(v.floating) ? v.floating.toLocaleString('en-IN') : 'On enquiry'}</td>
+                <td class="py-4 pr-4 text-[color:var(--color-ink-muted)]">{!isPending(v.areaSqft) ? `${(v.areaSqft as number).toLocaleString('en-IN')} sq ft` : 'On enquiry'}</td>
+                <td class="py-4 text-[color:var(--color-ink-muted)]">{v.suitableFor.slice(0, 3).join(', ')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-6 max-w-3xl text-sm text-[color:var(--color-ink-muted)]">
+        {PROPERTY.eventSpaceSqft.toLocaleString('en-IN')} sq ft of event space in total. Individual floor areas are
+        confirmed on enquiry along with a detailed capacity and layout sheet you can share with your decorator.
+      </p>
+    </div>
+  </section>
+
+  <!-- ONE BLOCK PER SPACE -->
+  {VENUES.map((v, i) => {
+    const d = detail[v.slug];
+    const alt = i % 2 === 1;
+    return (
+      <section id={v.slug} class="section" style={alt ? 'background: var(--color-canvas-alt)' : undefined}>
+        <div class={`wrap grid gap-12 lg:grid-cols-2 lg:items-start ${alt ? 'lg:[&>*:first-child]:order-2' : ''}`}>
+          <div>
+            <p class="eyebrow mb-3">{v.suitableFor[0]} and more</p>
+            <h2>{v.name}</h2>
+            <p class="mt-4 text-lg text-[color:var(--color-ink-muted)] prose-col">{d.lede}</p>
+
+            <dl class="mt-7 grid gap-x-8 gap-y-5 sm:grid-cols-3">
+              {!isPending(v.seated) && (
+                <div class="border-t border-[color:var(--color-line)] pt-3">
+                  <dt class="text-xs uppercase tracking-[0.12em] text-[color:var(--color-ink-muted)]">Seated</dt>
+                  <dd class="mt-1 font-[family-name:var(--font-display)] text-2xl tabular-nums">{v.seated.toLocaleString('en-IN')}</dd>
+                </div>
+              )}
+              {!isPending(v.floating) && (
+                <div class="border-t border-[color:var(--color-line)] pt-3">
+                  <dt class="text-xs uppercase tracking-[0.12em] text-[color:var(--color-ink-muted)]">Floating</dt>
+                  <dd class="mt-1 font-[family-name:var(--font-display)] text-2xl tabular-nums">{v.floating.toLocaleString('en-IN')}</dd>
+                </div>
+              )}
+              <div class="border-t border-[color:var(--color-line)] pt-3">
+                <dt class="text-xs uppercase tracking-[0.12em] text-[color:var(--color-ink-muted)]">Area</dt>
+                <dd class="mt-1 text-[1.0625rem]">
+                  {!isPending(v.areaSqft) ? `${(v.areaSqft as number).toLocaleString('en-IN')} sq ft` : 'On enquiry'}
+                </dd>
+              </div>
+            </dl>
+
+            <h3 class="mt-8 text-[1.125rem]">What it suits</h3>
+            <p class="mt-1.5 text-[color:var(--color-ink-muted)] prose-col">{d.suits}</p>
+
+            <h3 class="mt-6 text-[1.125rem]">Worth knowing</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-[color:var(--color-ink-muted)]">
+              {d.notes.map((n) => (
+                <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>{n}</li>
+              ))}
+            </ul>
+
+            <div class="mt-8 flex flex-wrap gap-3">
+              <Btn href="/enquire/" variant="primary" size="sm">Enquire about the {v.name}</Btn>
+              <Btn
+                href={waLink('wedding', `Hi ${SITE.name}, enquiring about the ${v.name} for a function.\nDate: \nGuests: \nFunction: `)}
+                variant="whatsapp" size="sm" external dataContext="wedding" dataPlacement={`venue_${v.slug}`}>
+                WhatsApp about this space
+              </Btn>
+            </div>
+          </div>
+          <Figure ratio="4/3" alt={d.alt} />
+        </div>
+      </section>
+    );
+  })}
+
+  <!-- PERMISSIONS -->
+  <section class="on-dark section" style="background: var(--color-forest); color:#fff">
+    <div class="wrap">
+      <div class="mb-10 max-w-3xl">
+        <p class="eyebrow mb-3" style="color: var(--color-gold-soft)">Across every space</p>
+        <h2>The same permissions apply in all five</h2>
+        <p class="mt-4 text-white/75">
+          Whichever space you book, these do not change. Setup schedules, kitchen allotment and anything involving
+          rigging, fire or heavy structures are agreed in advance with your vendors.
+        </p>
+      </div>
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {VENUE_POLICIES.map((p) => (
+          <li class="flex items-start gap-3 rounded-md border border-white/20 bg-white/5 p-5">
+            <span aria-hidden="true" class="mt-0.5 text-lg leading-none" style="color: var(--color-gold-soft)">{p.allowed ? '✓' : '✕'}</span>
+            <span>
+              <span class="block font-medium">{p.label}</span>
+              <span class="block text-sm text-white/70">{p.allowed ? 'Permitted' : 'Not permitted'}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <Btn href="/weddings/" variant="light">Back to weddings</Btn>
+        <Btn href="/enquire/" variant="primary">Request the capacity sheet</Btn>
+      </div>
+    </div>
+  </section>
+
+  <RelatedLinks links={[
+    { href: '/weddings/', label: 'Weddings overview', blurb: 'Catering, policies and what is permitted' },
+    { href: '/stay/', label: 'Rooms for your guests', blurb: '59 rooms on site' },
+    { href: '/birthday-party-venue/', label: 'Birthday parties', blurb: 'The same spaces, smaller scale' },
+    { href: '/corporate-team-outing/', label: 'Corporate events', blurb: 'Conferences and annual days' },
+    { href: '/gallery/', label: 'Gallery', blurb: 'See the spaces' },
+  ]} />
+
+  <CtaBand
+    context="wedding"
+    title="Come and walk the lawn."
+    text="Most couples decide on the site visit. Send us a date and we will keep the spaces free for an hour so you can see them properly."
+  />
+</Base>

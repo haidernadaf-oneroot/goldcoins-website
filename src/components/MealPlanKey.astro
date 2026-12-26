@@ -1,0 +1,35 @@
+---
+/** Explains EP / CP / MAP / AP. Must appear anywhere a plan code is shown. */
+import { MEAL_PLANS } from '@config/site';
+interface Props { compact?: boolean; title?: string }
+const { compact = false, title = 'What the meal plans mean' } = Astro.props;
+---
+{compact ? (
+  <p class="text-sm text-[color:var(--color-ink-muted)]">
+    {MEAL_PLANS.map((p, i) => (
+      <>
+        {i > 0 && <span aria-hidden="true"> · </span>}
+        <strong class="font-semibold text-[color:var(--color-ink)]">{p.code}</strong>
+        {' '}({p.name}) — {p.short.toLowerCase()}
+      </>
+    ))}
+  </p>
+) : (
+  <div class="border border-[color:var(--color-line)] bg-white p-6">
+    <h3 class="mb-1 text-[length:var(--text-h3)]">{title}</h3>
+    <p class="mb-5 text-sm text-[color:var(--color-ink-muted)]">
+      Room tariffs in India are quoted against a meal plan. Here is what each one covers.
+    </p>
+    <dl class="grid gap-4 sm:grid-cols-2">
+      {MEAL_PLANS.map((p) => (
+        <div class="border-l-2 border-[color:var(--color-gold)] pl-4">
+          <dt class="font-semibold">
+            <abbr title={`${p.name} — ${p.includes}`} class="no-underline">{p.code}</abbr>
+            <span class="font-normal text-[color:var(--color-ink-muted)]"> — {p.name}</span>
+          </dt>
+          <dd class="mt-0.5 text-sm text-[color:var(--color-ink-muted)]">{p.includes}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+)}

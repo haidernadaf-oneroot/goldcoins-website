@@ -1,0 +1,10 @@
+---
+import { waLink, type WaContext } from '@config/site';
+interface Props { context?: WaContext }
+const { context = 'general' } = Astro.props;
+---
+<div class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-px border-t border-[color:var(--color-line)] bg-[color:var(--color-line)] md:hidden">
+  <a href="/enquire/" class="btn btn-primary rounded-none">Enquire</a>
+  <a href={waLink(context)} target="_blank" rel="noopener noreferrer" data-wa="true"
+     data-context={context} data-placement="sticky_bar" class="btn btn-whatsapp rounded-none">WhatsApp</a>
+</div>

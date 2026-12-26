@@ -1,0 +1,248 @@
+---
+/**
+ * Homepage hero event card.
+ *   Top:    the two landscape (2:1) banners auto-sliding, story-style, each
+ *           a link to the event page.
+ *   Below:  what / when, a live countdown, Book Now and Event details.
+ * Hides itself once the event is over.
+ */
+import { EVENT } from '@config/site';
+import { POPUP_BANNERS, posterSrc, posterSrcset, posterJpg } from '../data/newYearEvent';
+const posters = POPUP_BANNERS;
+---
+{EVENT.active && (
+  <aside class="evc" data-evc data-start={EVENT.startsAt} data-end={EVENT.endsAt} aria-label={EVENT.title}>
+    <!-- Poster carousel -->
+    <div class="evc-stage" role="region" aria-roledescription="carousel" aria-label={`${EVENT.name} posters`}>
+      <div class="evc-bars" aria-hidden="true">
+        {posters.map((_, i) => <span class="evc-bar" data-state={i === 0 ? 'run' : 'idle'}><span class="evc-prog"></span></span>)}
+      </div>
+      {posters.map((p, i) => (
+        <a href={EVENT.href} class="evc-slide" data-active={i === 0 ? '' : undefined}
+           style={`--bg:url(${posterSrc(p, 800)})`} aria-roledescription="slide"
+           aria-label={`${i + 1} of ${posters.length}: ${p.title}`}
+           aria-hidden={i === 0 ? undefined : 'true'} tabindex={i === 0 ? undefined : -1}>
+          <picture>
+            <source type="image/webp" srcset={posterSrcset(p)} sizes="(min-width: 1024px) 440px, (min-width: 640px) 680px, 92vw" />
+            <img src={posterJpg(p)} alt={p.alt} width={p.width} height={p.height}
+              loading={i === 0 ? 'eager' : 'lazy'} fetchpriority="low" decoding="async" />
+          </picture>
+        </a>
+      ))}
+      <span class="evc-badge"><span class="evc-dot" aria-hidden="true"></span>Coming up</span>
+    </div>
+
+    <!-- Details -->
+    <div class="evc-body">
+      <div class="evc-glow" aria-hidden="true"></div>
+      <div class="evc-top">
+        <div>
+          <p class="evc-kicker">New Year's Eve</p>
+          <p class="evc-name">{EVENT.name}</p>
+        </div>
+        <div class="evc-date" aria-hidden="true">
+          <span class="evc-date-d">31</span>
+          <span class="evc-date-m">Dec</span>
+        </div>
+      </div>
+      <p class="evc-when">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg>
+        {EVENT.dateDisplay} · {EVENT.timeDisplay}
+      </p>
+      <p class="evc-blurb">4+ celebrity DJs, two stages, fireworks and unlimited food &amp; drinks.</p>
+
+      <div class="evc-cd" data-evc-cd>
+        {['Days', 'Hrs', 'Min', 'Sec'].map((u) => (
+          <div><span class="evc-n" data-evc-u={u}>--</span><span class="evc-u">{u}</span></div>
+        ))}
+      </div>
+      <p class="evc-status" data-evc-status hidden></p>
+
+      <div class="evc-actions">
+        <a href={`${EVENT.href}#book`} class="evc-btn evc-btn-gold">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+          Book Now
+        </a>
+        <a href={EVENT.href} class="evc-btn evc-btn-ghost">Details <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </aside>
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-evc]').forEach((card) => {
+    /* ---- Countdown ---- */
+    const start = Date.parse(card.dataset.start || '');
+    const end = Date.parse(card.dataset.end || '');
+    const grid = card.querySelector<HTMLElement>('[data-evc-cd]')!;
+    const status = card.querySelector<HTMLElement>('[data-evc-status]')!;
+    const u = (k: string) => card.querySelector<HTMLElement>(`[data-evc-u="${k}"]`)!;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const tick = () => {
+      const now = Date.now();
+      if (now >= end) { card.hidden = true; return false; }
+      if (now >= start) { grid.hidden = true; status.hidden = false; status.textContent = 'Happening tonight — the party is on'; return true; }
+      let s = Math.floor((start - now) / 1000);
+      const d = Math.floor(s / 86400); s -= d * 86400;
+      const h = Math.floor(s / 3600); s -= h * 3600;
+      const m = Math.floor(s / 60); s -= m * 60;
+      u('Days').textContent = String(d); u('Hrs').textContent = pad(h);
+      u('Min').textContent = pad(m); u('Sec').textContent = pad(s);
+      return true;
+    };
+    if (tick()) { const t = setInterval(() => { if (!tick()) clearInterval(t); }, 1000); }
+
+    /* ---- Poster carousel: each progress bar is the timer for its slide ---- */
+    const stage = card.querySelector<HTMLElement>('.evc-stage')!;
+    const slides = Array.from(card.querySelectorAll<HTMLElement>('.evc-slide'));
+    const bars = Array.from(card.querySelectorAll<HTMLElement>('.evc-bar'));
+    let cur = 0;
+    const go = (n: number) => {
+      cur = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        const on = i === cur;
+        s.toggleAttribute('data-active', on);
+        if (on) { s.removeAttribute('aria-hidden'); s.removeAttribute('tabindex'); }
+        else { s.setAttribute('aria-hidden', 'true'); s.tabIndex = -1; }
+      });
+      bars.forEach((b, i) => {
+        b.dataset.state = i < cur ? 'done' : i === cur ? 'run' : 'idle';
+        const prog = b.firstElementChild as HTMLElement;   // restart the fill
+        prog.style.animation = 'none'; void prog.offsetWidth; prog.style.animation = '';
+      });
+    };
+    bars.forEach((b, i) => b.firstElementChild!.addEventListener('animationend', () => { if (i === cur) go(cur + 1); }));
+    stage.addEventListener('mouseenter', () => stage.classList.add('is-paused'));
+    stage.addEventListener('mouseleave', () => stage.classList.remove('is-paused'));
+    let x0 = 0, swiped = false;
+    stage.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; swiped = false; }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) { swiped = true; go(cur + (dx < 0 ? 1 : -1)); }
+    });
+    slides.forEach((s) => s.addEventListener('click', (e) => { if (swiped) e.preventDefault(); }));
+    // Hold the carousel still while the event popup is open over the page.
+    const popup = document.getElementById('event-popup');
+    if (popup) new MutationObserver(() => stage.classList.toggle('is-held', popup.hasAttribute('open')))
+      .observe(popup, { attributes: true, attributeFilter: ['open'] });
+  });
+</script>
+
+<style>
+  .evc {
+    --dur: 4.2s;
+    position: relative; width: 100%; max-width: 420px; overflow: hidden; isolation: isolate;
+    border-radius: 22px; color: #fff;
+    background: linear-gradient(170deg, rgba(13, 32, 6, .9), rgba(6, 9, 4, .88));
+    border: 1px solid rgba(241, 214, 10, .55);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, .5), 0 0 60px rgba(241, 214, 10, .1), inset 0 1px 0 rgba(255, 255, 255, .08);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    animation: evc-in .7s .25s cubic-bezier(.2, .8, .2, 1) both;
+  }
+  @keyframes evc-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .evc[hidden] { display: none; }
+  .evc p { margin: 0; color: inherit; }
+
+  /* ---------- Poster stage ---------- */
+  .evc-stage { position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: #000; }
+  .evc-slide { position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s .8s; }
+  .evc-slide[data-active] { z-index: 1; opacity: 1; visibility: visible; transition: opacity .8s ease; }
+  .evc-slide::before { /* story posters sit over a blurred copy of themselves */
+    content: ''; position: absolute; inset: -24px; background: var(--bg) center / cover no-repeat;
+    filter: blur(20px) brightness(.45) saturate(1.2);
+  }
+  .evc-slide picture, .evc-slide img { position: relative; display: block; width: 100%; height: 100%; }
+  .evc-slide img { object-fit: contain; }
+  .evc-slide[data-active] img { animation: evc-zoom calc(var(--dur) + 1s) ease-out forwards; }
+  @keyframes evc-zoom { from { transform: scale(1); } to { transform: scale(1.02); } }
+  .evc-stage::after { /* scrim under the bars, and a soft fade into the details */
+    content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(180deg, rgba(0, 0, 0, .45), transparent 16%, transparent 84%, rgba(6, 9, 4, .7));
+  }
+
+  .evc-bars { position: absolute; z-index: 3; top: 10px; left: 12px; right: 12px; display: flex; gap: 5px; }
+  .evc-bar { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, .3); }
+  .evc-prog { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, #f1d60a, #fff6b8); }
+  .evc-bar[data-state="done"] .evc-prog { transform: scaleX(1); }
+  .evc-bar[data-state="run"] .evc-prog { animation: evc-prog var(--dur) linear forwards; }
+  .evc-stage.is-paused .evc-prog, .evc-stage.is-held .evc-prog,
+  .evc-stage.is-paused .evc-slide[data-active] img, .evc-stage.is-held .evc-slide[data-active] img { animation-play-state: paused; }
+  @keyframes evc-prog { to { transform: scaleX(1); } }
+
+  .evc-badge {
+    position: absolute; z-index: 3; top: 22px; left: 12px; display: inline-flex; align-items: center; gap: .45rem;
+    padding: .3rem .65rem; border-radius: 999px; font-size: .6rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+    color: #fff; background: rgba(0, 0, 0, .5); border: 1px solid rgba(255, 255, 255, .2); backdrop-filter: blur(6px);
+  }
+  .evc-dot { position: relative; width: 6px; height: 6px; border-radius: 999px; background: #ff4d4d; }
+  .evc-dot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: evc-ping 1.6s ease-out infinite; }
+  @keyframes evc-ping { to { transform: scale(2.8); opacity: 0; } }
+
+  /* ---------- Details ---------- */
+  .evc-body { position: relative; padding: 1rem 1.1rem 1.1rem; }
+  .evc-glow { position: absolute; z-index: -1; top: -30%; right: -25%; width: 75%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(241, 214, 10, .22), transparent); pointer-events: none; }
+  .evc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .evc-kicker { font-size: .62rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--color-gold-bright) !important; }
+  .evc-name {
+    margin-top: .2rem !important; font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; line-height: 1.05;
+    background: linear-gradient(100deg, #c9a400 0%, #fff6b8 30%, #f1d60a 50%, #c9a400 75%, #fff6b8 100%);
+    background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important;
+    animation: evc-shine 6s ease-in-out infinite;
+  }
+  @keyframes evc-shine { 50% { background-position: 100% 0; } }
+  .evc-date {
+    flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 50px; height: 54px; border-radius: 12px; overflow: hidden;
+    color: var(--color-forest-deep); background: linear-gradient(180deg, #fff07a, var(--color-gold-bright) 50%, var(--color-gold));
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .3);
+  }
+  .evc-date-d { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1; }
+  .evc-date-m { margin-top: .1rem; font-size: .58rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+  .evc-when { display: flex; align-items: center; gap: .45rem; margin-top: .55rem !important; font-size: .84rem; font-weight: 600; }
+  .evc-when svg { flex: 0 0 auto; color: var(--color-gold-bright); }
+  .evc-blurb { margin-top: .3rem !important; font-size: .78rem; line-height: 1.45; color: rgba(247, 242, 231, .7) !important; }
+
+  .evc-cd { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; margin-top: .8rem; }
+  .evc-cd[hidden] { display: none; }
+  .evc-cd > div {
+    position: relative; display: flex; flex-direction: column; align-items: center; padding: .45rem .2rem .35rem; border-radius: 10px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .03)); border: 1px solid rgba(241, 214, 10, .3);
+  }
+  .evc-n { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .evc-u { margin-top: .25rem; font-size: .54rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--color-gold-bright); }
+  .evc-status { margin-top: .8rem !important; font-weight: 700; color: var(--color-gold-bright) !important; }
+
+  .evc-actions { display: grid; grid-template-columns: 1.2fr 1fr; gap: .5rem; margin-top: .85rem; }
+  .evc-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 40px; padding: .5rem .75rem;
+    border-radius: 999px; font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    text-decoration: none; white-space: nowrap; transition: background .15s ease, color .15s ease, transform .15s ease;
+  }
+  .evc-btn-gold { color: var(--color-forest-deep) !important; background: linear-gradient(180deg, #fff07a, var(--color-gold-bright) 45%, var(--color-gold)); box-shadow: 0 6px 16px rgba(205, 174, 0, .3); }
+  .evc-btn-gold:hover { transform: translateY(-1px); }
+  .evc-btn-ghost { color: #fff !important; border: 1px solid rgba(255, 255, 255, .4); background: rgba(255, 255, 255, .04); }
+  .evc-btn-ghost:hover { border-color: var(--color-gold-bright); color: var(--color-gold-bright) !important; }
+
+  /* Tablets: a wide card — banner across the top, details in two columns
+     beneath (what / when on the left, countdown / buttons on the right). */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .evc { max-width: 680px; }
+    .evc-body { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; align-items: start; padding: 1.15rem 1.3rem 1.25rem; }
+    .evc-body > .evc-top, .evc-body > .evc-when, .evc-body > .evc-blurb { grid-column: 1; }
+    .evc-body > .evc-cd, .evc-body > .evc-status, .evc-body > .evc-actions { grid-column: 2; }
+    .evc-body > .evc-cd { grid-row: 1 / span 2; margin-top: 0; align-self: center; }
+    .evc-body > .evc-status { grid-row: 1 / span 2; margin-top: 0 !important; align-self: center; }
+    .evc-body > .evc-actions { grid-row: 3; }
+  }
+
+  /* Large screens: a wider card beside the heading so the banner reads
+     clearly, lifted a little above the bottom of the text column. */
+  @media (min-width: 1024px) {
+    .evc { width: clamp(380px, 31vw, 460px); max-width: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .evc, .evc-name, .evc-dot::after, .evc-slide[data-active] img { animation: none; }
+    .evc-slide, .evc-slide[data-active] { transition: none; }
+  }
+</style>

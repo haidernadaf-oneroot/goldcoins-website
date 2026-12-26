@@ -1,0 +1,259 @@
+---
+/**
+ * TERMS — DRAFT, written in plain English by a non-lawyer.
+ *
+ * ⚠️ NOT LEGAL ADVICE AND NOT FINAL. Nothing here has been reviewed by a
+ * lawyer. Every commercially binding number — advance percentages, deduction
+ * slabs, damage deposits, liability caps, jurisdiction — has been left as a
+ * visible "to be confirmed" gap rather than invented. Do NOT fill these in from
+ * guesswork or from another resort's terms. Have the resort's advocate settle
+ * them, then remove the notice at the top of this page.
+ */
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, CONTACT, ADDRESS, PROPERTY } from '@config/site';
+import RelatedLinks from '@components/RelatedLinks.astro';
+---
+<Base
+  title="Terms of Booking | Gold Coins Club & Resort, Bengaluru"
+  description="The plain-English draft terms for bookings, payments, check-in, conduct and outside vendors at Gold Coins Club & Resort, Electronic City, Bengaluru."
+  noindex={false}
+  waContext="general"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Terms', href: '/terms/' }]}
+>
+  <Hero video="/videos/film-reception-interior-gold-coins.mp4"
+    h1="Terms of booking"
+    height="full"
+    sub="Written to be read rather than skipped. This is a working draft while the final wording is settled."
+    poster="/images/heroes/turf-field-and-pool-aerial-gold-coins-resort.jpg" posterAlt="Aerial view of the turf field and swimming pool at Gold Coins Club & Resort"
+   />
+
+  <section class="section-sm">
+    <div class="wrap">
+      <div class="legal-notice">
+        <h2 class="text-lg">These terms are being finalised</h2>
+        <p class="mt-2">
+          This page is an honest draft, not a signed contract. It sets out how we work day to day, but
+          the binding terms for your booking are the ones stated on your written confirmation or
+          proposal. <strong>Please read that document and confirm anything that matters to you at the
+          time of booking</strong> — particularly amounts, deadlines and anything involving an outside
+          vendor. Where a figure has not yet been fixed, this page says so instead of guessing.
+        </p>
+        <p class="mt-2">
+          Questions: <a href={`mailto:${CONTACT.emailBookings}`} class="underline">{CONTACT.emailBookings}</a>
+          or <a href={`tel:${CONTACT.phonePrimary}`} data-phone class="underline">{CONTACT.phonePrimaryDisplay}</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="wrap prose-col legal-body space-y-10">
+      <div>
+        <h2>1. Who these terms are with</h2>
+        <p>
+          "We", "us" and "the resort" mean {SITE.legalName}, at {ADDRESS.full}. "You" means the person
+          making the booking, and you are responsible for everyone in your group, including children.
+        </p>
+      </div>
+
+      <div>
+        <h2>2. Enquiries, quotes and confirmation</h2>
+        <p>
+          An enquiry — by form, phone, email or WhatsApp — is not a booking. A quote we send you is an
+          offer for the date and headcount you gave us, and it holds only for as long as the
+          confirmation states. A booking exists once we have issued a written confirmation and received
+          the agreed advance. We do not hold dates on a verbal promise.
+        </p>
+        <p>
+          If the details change — the date, the number of guests, the menu, the spaces used — tell us
+          in writing. Changes are subject to availability and may change the price.
+        </p>
+      </div>
+
+      <div>
+        <h2>3. Payment</h2>
+        <p>
+          Bookings are confirmed against an advance, with the balance payable on the schedule set out
+          in your confirmation. Corporate bookings may be confirmed against a purchase order.
+        </p>
+        <ul>
+          <li>Advance required to confirm: <span class="legal-gap">to be confirmed</span></li>
+          <li>Balance payment schedule: <span class="legal-gap">to be confirmed</span></li>
+          <li>Accepted payment methods: <span class="legal-gap">to be confirmed</span></li>
+          <li>Refundable damage or vendor deposit, where one applies: <span class="legal-gap">to be confirmed</span></li>
+        </ul>
+        <p>
+          We raise a GST invoice for stays, day outings, events and food and beverage. If you need
+          input credit, give us your registered company name, address and GSTIN <em>before</em> the
+          invoice is generated — it is difficult to change afterwards.
+        </p>
+      </div>
+
+      <div>
+        <h2>4. Rates and what they include</h2>
+        <p>
+          Rates quoted are for the dates, headcount and inclusions stated in your confirmation. Unless
+          it is written there, assume the following are not included: alcohol, adventure activities
+          charged separately, external facilitators, AV equipment, decor, and any service booked
+          through an outside vendor. Taxes apply as per the invoice.
+        </p>
+        <p>
+          Final headcount for a group booking is normally locked a set number of days before the event,
+          because the kitchen cooks to that number. Billing is on the locked headcount or the actual
+          attendance, whichever is higher. Notice period for locking the headcount:
+          <span class="legal-gap">to be confirmed</span>.
+        </p>
+      </div>
+
+      <div>
+        <h2>5. Cancellations, postponements and no-shows</h2>
+        <p>
+          Cancellation windows, deductions and refund timelines are set out on our
+          <a href="/cancellation-policy/">cancellation policy page</a>, and the version that applies to
+          you is the one printed on your confirmation. Function dates held against an advance are the
+          most restrictive, because the date is taken off the market for everyone else.
+        </p>
+      </div>
+
+      <div>
+        <h2>6. Arrival, check-in and identification</h2>
+        <ul>
+          <li>Check-in from {PROPERTY.checkInDisplay}. Check-out at {PROPERTY.checkOutDisplay}.</li>
+          <li>Minimum check-in age is {PROPERTY.minCheckInAge} years.</li>
+          <li>
+            Every adult guest must present an original government photo ID at check-in — Aadhaar,
+            driving licence, voter ID or passport. Foreign nationals must produce a passport and visa.
+            A photocopy or a photograph on a phone is not sufficient.
+          </li>
+          <li>
+            Early check-in and late check-out depend on occupancy on the day and may carry a charge.
+            Charge, where one applies: <span class="legal-gap">to be confirmed</span>.
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>7. Conduct, safety and the pool</h2>
+        <p>
+          The pool operates in fixed hours with supervision, and our team may close it or ask a guest
+          to leave the water for safety reasons — weather, overcrowding, or intoxication. Rain dance
+          runs in scheduled sessions. Children in and around the water remain the responsibility of the
+          adults they came with.
+        </p>
+        <p>
+          We may refuse entry or ask a guest to leave for behaviour that puts others at risk or
+          disrupts other guests, without a refund. Alcohol is served to adults only and our staff may
+          stop service at their discretion. Smoking is only permitted in designated open areas.
+        </p>
+      </div>
+
+      <div>
+        <h2>8. Outside caterers, decorators and vendors</h2>
+        <p>
+          Outside catering, decorators, DJs and photographers are permitted. Share vendor details and
+          the setup plan in advance so we can schedule access, power, water and clearing. All material
+          must be removed after the event. Anything involving rigging, open flame or heavy structures
+          needs prior approval. Vendor charges, kitchen usage or royalty charges and deposits, where
+          they apply: <span class="legal-gap">to be confirmed</span>.
+        </p>
+        <p>
+          Outdoor amplified music stops at the local sound curfew, after which the celebration can
+          usually continue indoors at a lower volume.
+        </p>
+      </div>
+
+      <div>
+        <h2>9. Damage, loss and liability</h2>
+        <p>
+          You are responsible for damage caused by your group or your vendors to rooms, grounds,
+          equipment or planting, and it will be billed at cost. Please do not leave valuables
+          unattended — we cannot guarantee lockers or secure storage in the day-outing areas. To the
+          extent the law allows, our liability is limited to the amount you paid for the booking; the
+          precise wording of this clause is <span class="legal-gap">to be confirmed by our advocate</span>.
+        </p>
+      </div>
+
+      <div>
+        <h2>10. Photography on the property</h2>
+        <p>
+          You are welcome to photograph your own event. Commercial and pre-wedding shoots are booked as
+          a separate slot and charged accordingly. We may photograph the property and our events for
+          our own use; tell the team in advance if you would rather your function was not photographed
+          by us, and we will respect that.
+        </p>
+      </div>
+
+      <div>
+        <h2>11. Things outside anyone's control</h2>
+        <p>
+          Heavy rain, power cuts, water shortages, civic restrictions, strikes and government orders
+          can affect what runs on the day. We will move activities indoors where we can and keep your
+          event going. Rain by itself is not treated as a cancellation. Where an event genuinely cannot
+          proceed, we will discuss postponement in good faith; the formal force majeure wording is
+          <span class="legal-gap">to be confirmed</span>.
+        </p>
+      </div>
+
+      <div>
+        <h2>12. If something goes wrong</h2>
+        <p>
+          Tell us while you are still here — almost everything is fixable on the day and almost nothing
+          is fixable a week later. Ask for the duty manager, or write to
+          <a href={`mailto:${CONTACT.emailBookings}`}>{CONTACT.emailBookings}</a>. We read every one
+          of those.
+        </p>
+      </div>
+
+      <div>
+        <h2>13. Governing law</h2>
+        <p>
+          The applicable law and the jurisdiction for any dispute are
+          <span class="legal-gap">to be confirmed by our advocate</span> and will be stated on your
+          booking confirmation.
+        </p>
+      </div>
+
+      <div>
+        <h2>14. Changes to these terms</h2>
+        <p>
+          We will update this page as the final wording is settled. The terms that govern your booking
+          are the ones in force, and stated to you in writing, on the day you confirmed it. Last
+          reviewed: <span class="legal-gap">draft, pending legal review</span>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <RelatedLinks links={[
+    { href: '/cancellation-policy/', label: 'Cancellation policy' },
+    { href: '/privacy/', label: 'Privacy note' },
+    { href: '/faq/', label: 'Frequently asked questions' },
+    { href: '/contact/', label: 'Contact' },
+  ]} />
+
+  <CtaBand title="Anything here you want in writing?" text="Ask before you pay, not after. We would rather answer ten questions than have one surprise." />
+</Base>
+
+<style is:global>
+  .legal-body h2{ font-size:1.4rem; line-height:1.25; margin-bottom:.6rem; }
+  .legal-body p + p{ margin-top:.85rem; }
+  .legal-body ul, .legal-body ol{ margin-block:.85rem; padding-left:1.4rem; }
+  .legal-body ul{ list-style:disc; }
+  .legal-body ol{ list-style:decimal; }
+  .legal-body li{ margin-block:.35rem; }
+  .legal-body li::marker{ color: var(--color-gold); }
+  .legal-body a{ text-decoration:underline; }
+  .legal-notice{
+    border:1px solid var(--color-gold);
+    background: color-mix(in srgb, var(--color-gold-soft) 45%, #fff);
+    padding:1.5rem 1.75rem;
+  }
+  .legal-notice p{ font-size:.9375rem; line-height:1.65; }
+  .legal-gap{
+    display:inline-block; padding:.05rem .45rem;
+    border:1px dashed var(--color-gold); background: var(--color-gold-soft);
+    font-size:.8125rem; text-transform:uppercase; letter-spacing:.06em;
+  }
+</style>

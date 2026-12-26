@@ -1,0 +1,28 @@
+
+*.log
+.DS_Store
+.astro/
+.env
+.env.*
+dist/
+node_modules/
+raw/
+
+# Hero image variants are generated at build time by scripts/heroes.mjs
+# from the originals in the same folder. Keeping the derivatives out of git
+# stops 154 binaries churning on every re-encode.
+public/images/heroes/*-768.jpg
+public/images/heroes/*-768.webp
+public/images/heroes/*-1280.jpg
+public/images/heroes/*-1280.webp
+public/images/heroes/*-1920.jpg
+public/images/heroes/*-1920.webp
+src/data/heroIndex.ts
+
+# Local working material — never for the repo. The photo/video originals are
+# huge (GitHub rejects files over 100 MB) and belong on the machine, not in git.
+assets/
+_to_delete/
+_update.zip
+*.tgz
+_preview/

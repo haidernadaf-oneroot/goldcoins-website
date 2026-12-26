@@ -1,0 +1,241 @@
+---
+import { SITE, CONTACT, EVENT } from '@config/site';
+const path = Astro.url.pathname;
+const isHome = path === '/';
+const celebrate = [
+  { href: '/weddings/', label: 'Weddings', blurb: 'Lawns for 2,000, banquet for 800' },
+  { href: '/corporate-team-outing/', label: 'Corporate Offsites', blurb: '20 to 500 people, 10 min from Electronic City' },
+  { href: '/birthday-party-venue/', label: 'Birthday Parties', blurb: 'Poolside, lawn or banquet hall' },
+  { href: '/family-get-together/', label: 'Family Get-Togethers', blurb: 'A whole day, not just a meal' },
+  { href: '/pre-wedding-photoshoot/', label: 'Pre-Wedding Photoshoots', blurb: 'Lawns, water and heritage corners' },
+];
+const dine = [
+  { href: '/sunday-brunch/', label: 'Sunday Brunch', blurb: 'Every Sunday, pool included' },
+  { href: '/dine/', label: 'Restaurant & Bar', blurb: 'Open to residents and day guests' },
+];
+
+/* Mobile category strip. The four section headings are hidden behind the
+   hamburger on phones, which is where most of the traffic is, so they get a
+   scrollable row of their own under the header. It stays collapsed while the
+   header is transparent over the hero (so the homepage opens clean) and slides
+   in the moment the header goes solid — immediately on every inner page. */
+const inCelebrate = celebrate.some((i) => path.startsWith(i.href));
+const inDine = dine.some((i) => path.startsWith(i.href));
+const strip = [
+  { label: 'Day Outing', href: '/day-outing/', on: path.startsWith('/day-outing/') },
+  { label: 'Stay', href: '/stay/', on: path.startsWith('/stay/') },
+  { label: 'Celebrate', group: 'celebrate', on: inCelebrate },
+  { label: 'Dining', group: 'dine', on: inDine },
+];
+---
+<header id="site-header" data-home={isHome ? 'true' : 'false'}
+  class="fixed inset-x-0 top-0 z-50 transition-colors duration-300">
+  <div class="wrap-wide flex items-center justify-between gap-6 h-[60px] md:h-[72px]">
+    <a href="/" class="flex items-center gap-2.5 shrink-0" aria-label={`${SITE.name} home`}>
+      <img src="/images/brand/mark-512.png" alt="" width="34" height="34" class="shrink-0" />
+      <span class="font-[family-name:var(--font-display)] text-[0.95rem] md:text-base leading-tight">
+        Gold Coins<span class="block text-[0.6rem] tracking-[0.18em] uppercase opacity-70 font-[family-name:var(--font-body)]">Club &amp; Resort</span>
+      </span>
+    </a>
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-5 whitespace-nowrap text-[0.9rem] xl:gap-7">
+        <li><a href="/day-outing/" class="hover:text-[color:var(--color-gold)]">Day Outing</a></li>
+        <li><a href="/stay/" class="hover:text-[color:var(--color-gold)]">Stay</a></li>
+        <li class="relative group">
+          <button class="flex items-center gap-1 hover:text-[color:var(--color-gold)]" aria-expanded="false" aria-haspopup="true">
+            Celebrate <span aria-hidden="true" class="text-[0.6rem]">▾</span>
+          </button>
+          <div class="invisible absolute left-1/2 top-full z-50 w-[540px] -translate-x-1/2 pt-4 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+            <ul class="grid grid-cols-2 gap-1 border border-[color:var(--color-line)] bg-white p-3 shadow-xl">
+              {celebrate.map((i) => (
+                <li>
+                  <a href={i.href} class="flex gap-3 rounded-sm p-3 hover:bg-[color:var(--color-canvas-alt)]">
+                    <span class="h-11 w-14 shrink-0 bg-[color:var(--color-gold-soft)]"></span>
+                    <span>
+                      <span class="block text-[0.875rem] font-medium text-[color:var(--color-ink)]">{i.label}</span>
+                      <span class="block text-[0.75rem] leading-snug text-[color:var(--color-ink-muted)]">{i.blurb}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+        <li class="relative group">
+          <button class="flex items-center gap-1 hover:text-[color:var(--color-gold)]" aria-expanded="false" aria-haspopup="true">
+            Dine <span aria-hidden="true" class="text-[0.6rem]">▾</span>
+          </button>
+          <div class="invisible absolute left-1/2 top-full z-50 w-[320px] -translate-x-1/2 pt-4 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+            <ul class="border border-[color:var(--color-line)] bg-white p-3 shadow-xl">
+              {dine.map((i) => (
+                <li>
+                  <a href={i.href} class="block rounded-sm p-3 hover:bg-[color:var(--color-canvas-alt)]">
+                    <span class="block text-[0.875rem] font-medium text-[color:var(--color-ink)]">{i.label}</span>
+                    <span class="block text-[0.75rem] text-[color:var(--color-ink-muted)]">{i.blurb}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+        <li><a href="/gallery/" class="hover:text-[color:var(--color-gold)]">Gallery</a></li>
+        <li><a href="/about/" class="hover:text-[color:var(--color-gold)]">About</a></li>
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href={`tel:${CONTACT.phonePrimary}`} data-phone class="hidden md:inline lg:hidden xl:inline whitespace-nowrap text-[0.85rem] hover:text-[color:var(--color-gold)]">
+        {CONTACT.phonePrimaryDisplay}
+      </a>
+      <a href="/enquire/" class="btn btn-primary btn-sm hidden sm:inline-flex">Enquire</a>
+      {EVENT.active && (
+        <a href={EVENT.href} class="ev-chip" aria-current={path.startsWith(EVENT.href) ? 'page' : undefined}
+           title={EVENT.title}>
+          <span class="ev-dot" aria-hidden="true"></span>{EVENT.menuLabel}
+        </a>
+      )}
+      <button id="nav-toggle" class="lg:hidden p-2 -mr-2" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="cat-strip" class="lg:hidden">
+    <div class="wrap-wide flex items-center gap-1.5 overflow-x-auto pb-2.5 cat-scroll">
+      {strip.map((i) => (
+        i.href
+          ? <a href={i.href} class="cat-pill" aria-current={i.on ? 'page' : undefined}>{i.label}</a>
+          : <button type="button" class="cat-pill" data-open-group={i.group}
+                    aria-current={i.on ? 'true' : undefined}>
+              {i.label} <span aria-hidden="true" class="text-[0.55rem] opacity-60">&#9662;</span>
+            </button>
+      ))}
+    </div>
+  </div>
+</header>
+
+<div id="mobile-nav" hidden class="fixed inset-0 z-[60] bg-[color:var(--color-canvas)] overflow-y-auto lg:hidden">
+  <div class="wrap flex items-center justify-between h-[60px]">
+    <span class="font-[family-name:var(--font-display)]">Menu</span>
+    <button id="nav-close" class="flex items-center gap-2 p-2 -mr-2 text-sm">Close
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <nav aria-label="Mobile" class="wrap pb-32">
+    <ul class="text-lg divide-y divide-[color:var(--color-line)]">
+      {EVENT.active && (
+        <li><a href={EVENT.href} class="ev-menu w-full py-4">
+          <span class="ev-dot" aria-hidden="true"></span>{EVENT.menuLabel}
+          <span class="ml-auto text-sm text-[color:var(--color-ink-muted)]">New Year's Eve · {EVENT.dateShort}</span>
+        </a></li>
+      )}
+      <li><a class="block py-4" href="/day-outing/">Day Outing</a></li>
+      <li><a class="block py-4" href="/stay/">Stay</a></li>
+      <li><details id="grp-celebrate" open><summary class="py-4 cursor-pointer list-none flex justify-between">Celebrate <span aria-hidden="true">+</span></summary>
+        <ul class="pb-3 pl-4 text-base">{celebrate.map((i)=>(<li><a class="block py-2.5" href={i.href}>{i.label}</a></li>))}</ul></details></li>
+      <li><details id="grp-dine" open><summary class="py-4 cursor-pointer list-none flex justify-between">Dine <span aria-hidden="true">+</span></summary>
+        <ul class="pb-3 pl-4 text-base">{dine.map((i)=>(<li><a class="block py-2.5" href={i.href}>{i.label}</a></li>))}</ul></details></li>
+      <li><a class="block py-4" href="/gallery/">Gallery</a></li>
+      <li><a class="block py-4" href="/about/">About</a></li>
+      <li><a class="block py-4" href="/reviews/">Reviews</a></li>
+      <li><a class="block py-4" href="/faq/">FAQ</a></li>
+      <li><a class="block py-4" href="/blog/">Journal</a></li>
+      <li><a class="block py-4" href="/contact/">Contact</a></li>
+    </ul>
+  </nav>
+</div>
+
+<script>
+  const header = document.getElementById('site-header')!;
+  const solid = () => {
+    const scrolled = window.scrollY > 60;
+    const overHero = header.dataset.home === 'true' && !scrolled;
+    header.classList.toggle('is-solid', !overHero);
+    header.classList.toggle('is-transparent', overHero);
+  };
+  solid();
+  window.addEventListener('scroll', solid, { passive: true });
+
+  const nav = document.getElementById('mobile-nav')!;
+  const openBtn = document.getElementById('nav-toggle')!;
+  const closeBtn = document.getElementById('nav-close')!;
+  const open = (o: boolean) => {
+    nav.hidden = !o;
+    openBtn.setAttribute('aria-expanded', String(o));
+    document.body.style.overflow = o ? 'hidden' : '';
+    if (o) (nav.querySelector('a') as HTMLElement)?.focus();
+    else openBtn.focus();
+  };
+  openBtn.addEventListener('click', () => open(true));
+
+  // Celebrate / Dining in the strip are groups, not pages: they open the menu
+  // at the right place rather than guessing which child page was meant.
+  document.querySelectorAll<HTMLElement>('[data-open-group]').forEach((b) => {
+    b.addEventListener('click', () => {
+      open(true);
+      const d = document.getElementById('grp-' + b.dataset.openGroup) as HTMLDetailsElement | null;
+      if (!d) return;
+      d.open = true;
+      d.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+  });
+  closeBtn.addEventListener('click', () => open(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !nav.hidden) open(false); });
+</script>
+
+<style is:global>
+  #site-header.is-transparent { background: transparent; color: #fff; }
+  #site-header.is-transparent::after{
+    content:''; position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(to bottom, rgba(15,12,9,.55), transparent);
+    pointer-events:none;
+  }
+  /* Collapsed to zero height over the hero, so the homepage's first impression
+     is untouched; springs open as soon as the header turns solid. */
+  #cat-strip{ max-height:0; opacity:0; overflow:hidden;
+    transition:max-height .28s ease, opacity .22s ease; }
+  #site-header.is-solid #cat-strip{ max-height:60px; opacity:1; }
+  .cat-scroll{ scrollbar-width:none; -ms-overflow-style:none; scroll-snap-type:x proximity; }
+  .cat-scroll::-webkit-scrollbar{ display:none; }
+  .cat-pill{
+    flex:0 0 auto; scroll-snap-align:start; white-space:nowrap;
+    display:inline-flex; align-items:center; gap:.3rem;
+    padding:.38rem .7rem; border-radius:999px; font-size:.78rem; line-height:1.2;
+    border:1px solid var(--color-line); color:var(--color-ink);
+    background:color-mix(in srgb, var(--color-canvas) 70%, transparent);
+    transition:border-color .15s ease, color .15s ease;
+  }
+  .cat-pill:first-child{ margin-left:0; }
+  .cat-pill[aria-current]{
+    border-color:var(--color-gold); color:var(--color-gold);
+    background:color-mix(in srgb, var(--color-gold) 8%, transparent);
+  }
+  .ev-menu{ display:inline-flex; align-items:center; gap:.45rem; cursor:pointer; }
+  /* "Events" at the right end of the bar: dark pill with gold type, so it
+     reads as distinct from the gold Enquire button beside it. */
+  .ev-chip{
+    display:inline-flex; align-items:center; gap:.5rem; white-space:nowrap;
+    min-height:36px; padding:.45rem .85rem; border-radius:999px;
+    font-size:.74rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; line-height:1;
+    color:var(--color-gold-bright); background:var(--color-forest-deep);
+    border:1px solid var(--color-gold);
+    box-shadow:0 0 0 0 rgba(241,214,10,.0);
+    transition:background .15s ease, box-shadow .2s ease;
+  }
+  .ev-chip:hover, .ev-chip[aria-current]{ background:var(--color-forest); box-shadow:0 0 0 3px rgba(241,214,10,.18); }
+  @media (min-width:640px){ .ev-chip{ min-height:40px; padding:.5rem 1rem; } }
+  .ev-dot{ position:relative; width:8px; height:8px; border-radius:999px; background:var(--color-gold-bright); flex:0 0 auto; }
+  .ev-dot::after{ content:''; position:absolute; inset:0; border-radius:inherit; background:inherit;
+    animation:ev-ping 1.6s ease-out infinite; }
+  @keyframes ev-ping{ from{ transform:scale(1); opacity:.8; } to{ transform:scale(2.6); opacity:0; } }
+  @media (prefers-reduced-motion: reduce){ .ev-dot::after{ animation:none; } }
+  #site-header.is-solid {
+    background: color-mix(in srgb, var(--color-canvas) 94%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-ink);
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+/**
+ * Landing page after a successful Zoho web-to-lead submission (FORMS.returnUrl).
+ * noindex — it must never appear in search results.
+ */
+import Base from '@layouts/Base.astro';
+import Btn from '@components/Btn.astro';
+import { CONTACT, waLink } from '@config/site';
+---
+<Base
+  title="Enquiry received | Gold Coins Club & Resort"
+  description="Your enquiry has been received by the Gold Coins Club & Resort booking team. We reply within 2 hours, any time of day — the desk runs 24 hours."
+  noindex={true}
+  waContext="general"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Enquiry received', href: '/enquiry-thanks/' }]}
+>
+  <section class="section">
+    <div class="wrap max-w-2xl text-center">
+      <p class="eyebrow mb-3">Enquiry received</p>
+      <h1 class="mb-4">Got it. We will reply within 2 hours.</h1>
+      <p class="text-[color:var(--color-ink-muted)]">
+        Any time of day — reception runs 24 hours. Your enquiry has gone straight to the
+        resort's booking team.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <Btn href={waLink('general')} variant="whatsapp" external dataContext="general" dataPlacement="enquiry_thanks">
+          Want an answer right now? Chat on WhatsApp
+        </Btn>
+        <Btn href="/" variant="secondary">Back to the site</Btn>
+      </div>
+      <p class="mt-8 text-sm text-[color:var(--color-ink-muted)]">
+        In a hurry? Call <a class="underline" href={`tel:${CONTACT.phonePrimary}`}>{CONTACT.phonePrimaryDisplay}</a>.
+      </p>
+    </div>
+  </section>
+  <script>
+    (window as any).dataLayer?.push({ event: 'lead_submitted', page_path: '/enquiry-thanks/' });
+  </script>
+</Base>

@@ -1,0 +1,56 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Security headers for every page
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Immutable caching for hashed assets and fonts
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# ---------------------------------------------------------------- short links
+# The Command Centre lives on script.google.com behind an unreadable URL. These
+# redirects give the team something they can type from memory, and the same
+# short paths keep working once the site moves onto goldcoinsresort.in.
+#
+# Neither page is a security risk to link publicly: both require a Google
+# sign-in and check the address against an allowlist before rendering anything.
+[[redirects]]
+  from = "/dashboard"
+  to = "https://script.google.com/macros/s/AKfycbzoOCRzpALzFe0ESQJtNLueizh5kWAfiRWJJScSPMJ12Lg0h6BaRAZOdfok6F7aO99-/exec?page=dash"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/whatsapp"
+  to = "https://script.google.com/macros/s/AKfycbzoOCRzpALzFe0ESQJtNLueizh5kWAfiRWJJScSPMJ12Lg0h6BaRAZOdfok6F7aO99-/exec?page=send"
+  status = 302
+  force = true
+
+# Keep the staff tools out of search results.
+[[headers]]
+  for = "/dashboard"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/whatsapp"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

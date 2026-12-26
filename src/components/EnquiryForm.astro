@@ -1,0 +1,205 @@
+---
+import { CONTACT, FORMS, isPending } from '@config/site';
+interface Props { defaultOccasion?: string; compact?: boolean }
+const { defaultOccasion = '' } = Astro.props;
+const occasions = ['Day Outing','Stay','Wedding','Corporate Offsite','Birthday Party','Family Get-Together','Sunday Brunch','Photoshoot','Something else'];
+const configured = !isPending(FORMS.xnQsjsdp) && !isPending(FORMS.xmIwtLD) && !isPending(FORMS.actionUrl);
+---
+{/* The guest fills OUR styled form. On submit we copy the values into the hidden
+    official Bigin web form below and submit THAT — Bigin silently drops raw POSTs
+    that skip its own script handshake, so the official embed (markup + Zoho's
+    WebformScriptServlet script, styles stripped) does the actual sending. Success
+    is detected via the hidden response iframe, then we redirect to /enquiry-thanks/. */}
+<form id="enquiry-form" class="grid gap-6" method="POST" action="" novalidate
+      data-configured={configured ? 'true' : 'false'}>
+  <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" />
+  <input type="hidden" name="_ts" id="form-ts" />
+
+  <fieldset class="grid gap-3">
+    <legend class="eyebrow mb-2">Step 1 — What are you planning?</legend>
+    <div class="flex flex-wrap gap-2">
+      {occasions.map((o) => (
+        <label class="cursor-pointer">
+          <input type="radio" name="occasion" value={o} required checked={o === defaultOccasion} class="peer sr-only" />
+          <span class="inline-block border border-[color:var(--color-line)] bg-white px-4 py-2.5 text-sm transition peer-checked:border-[color:var(--color-gold)] peer-checked:bg-[color:var(--color-gold-soft)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[color:var(--color-gold)]">{o}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <fieldset class="grid gap-4 sm:grid-cols-2">
+    <legend class="eyebrow mb-2 sm:col-span-2">Step 2 — When, and how many?</legend>
+    <p class="grid gap-1.5">
+      <label for="f-date" class="text-sm font-medium">Date</label>
+      <input id="f-date" name="date" type="date" class="border border-[color:var(--color-line)] bg-white px-3 py-2.5" />
+    </p>
+    <p class="grid gap-1.5">
+      <label for="f-date-end" class="text-sm font-medium">To (if more than one day)</label>
+      <input id="f-date-end" name="date_end" type="date" class="border border-[color:var(--color-line)] bg-white px-3 py-2.5" />
+    </p>
+    <p class="grid gap-1.5">
+      <label for="f-adults" class="text-sm font-medium">Adults</label>
+      <input id="f-adults" name="adults" type="number" min="1" inputmode="numeric" class="border border-[color:var(--color-line)] bg-white px-3 py-2.5" />
+    </p>
+    <p class="grid gap-1.5">
+      <label for="f-children" class="text-sm font-medium">Children</label>
+      <input id="f-children" name="children" type="number" min="0" inputmode="numeric" class="border border-[color:var(--color-line)] bg-white px-3 py-2.5" />
+    </p>
+    <p class="grid gap-1.5 sm:col-span-2">
+      <label for="f-ages" class="text-sm font-medium">Children's ages <span class="font-normal text-[color:var(--color-ink-muted)]">(this decides the child rate)</span></label>
+      <input id="f-ages" name="children_ages" type="text" placeholder="e.g. 4 and 9" class="border border-[color:var(--color-line)] bg-white px-3 py-2.5" />
+    </p>
+  </fieldset>
+
+  <fieldset class="grid gap-4 sm:grid-cols-2">
+    <legend class="eyebrow mb-2 sm:col-span-2">Step 3 — How do we reach you?</legend>
+    <p class="grid gap-1.5">
+      <label for="f-name" class="text-sm font-medium">Your name <span aria-hidden="true">*</span></label>
+      <input id="f-name" name="name" type="text" required autocomplete="name" class="border border-[color:var(--color-line)] bg-white px-3 py-2.5" />
+    </p>
+    <p class="grid gap-1.5">
+      <label for="f-phone" class="text-sm font-medium">Mobile <span aria-hidden="true">*</span></label>
+      <input id="f-phone" name="phone" type="tel" required inputmode="numeric" autocomplete="tel"
+             pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"
+             aria-describedby="f-phone-hint" class="border border-[color:var(--color-line)] bg-white px-3 py-2.5" />
+      <span id="f-phone-hint" class="text-xs text-[color:var(--color-ink-muted)]">We will reply on WhatsApp unless you tell us otherwise.</span>
+    </p>
+    <p class="grid gap-1.5 sm:col-span-2">
+      <label for="f-email" class="text-sm font-medium">Email <span class="font-normal text-[color:var(--color-ink-muted)]">(optional)</span></label>
+      <input id="f-email" name="email" type="email" autocomplete="email" class="border border-[color:var(--color-line)] bg-white px-3 py-2.5" />
+    </p>
+    <p class="grid gap-1.5 sm:col-span-2">
+      <label for="f-message" class="text-sm font-medium">Anything else we should know? <span class="font-normal text-[color:var(--color-ink-muted)]">(optional)</span></label>
+      <textarea id="f-message" name="message" rows="4" class="border border-[color:var(--color-line)] bg-white px-3 py-2.5"></textarea>
+    </p>
+  </fieldset>
+
+  <div>
+    <button type="submit" class="btn btn-primary w-full sm:w-auto">Send enquiry</button>
+    <p class="mt-3 text-sm text-[color:var(--color-ink-muted)]">{CONTACT.responsePromise}.</p>
+    <p class="mt-1 text-xs text-[color:var(--color-ink-muted)]">
+      We use your details only to answer this enquiry. See our <a href="/privacy/" class="underline">privacy note</a>.
+    </p>
+    {!configured && (
+      <p class="mt-4 border border-dashed border-[color:var(--color-gold)] bg-[color:var(--color-gold-soft)]/40 p-3 text-xs">
+        ⚠️ Form delivery is not configured yet. Paste the Zoho CRM web-to-lead tokens into <code>FORMS</code> in <code>src/config/site.ts</code>. Until then the form falls back to opening WhatsApp.
+      </p>
+    )}
+  </div>
+
+  <div id="form-status" role="status" aria-live="polite"></div>
+</form>
+
+{configured && (
+  <div aria-hidden="true" style="position:absolute; left:-9999px; top:-9999px; height:1px; width:1px; overflow:hidden;">
+    {/* Official Bigin embed (styles stripped, markup verbatim). Do not rename ids. */}
+    <iframe id="hidden1278510000000626242Frame" name="hidden1278510000000626242Frame" title="Bigin response" style="display:none;"></iframe>
+    <form
+      id="BiginWebToRecordForm1278510000000626242"
+      name="BiginWebToRecordForm1278510000000626242"
+      method="POST"
+      enctype="multipart/form-data"
+      target="hidden1278510000000626242Frame"
+      accept-charset="UTF-8"
+    >
+      <input type="text" style="display:none;" name="xnQsjsdp" value={FORMS.xnQsjsdp as string} />
+      <input type="hidden" name="zc_gad" id="zc_gad" value="" />
+      <input type="text" style="display:none;" name="xmIwtLD" value={FORMS.xmIwtLD as string} />
+      <input type="text" style="display:none;" name="actionType" value={FORMS.actionType} />
+      <input type="hidden" name="rmsg" id="rmsg" value="true" />
+      <input type="text" style="display:none;" name="returnURL" value="null" />
+      <input name="Potential Name" id="zb-potential-name" maxlength="120" type="text" value="" />
+      <input name="POTENTIALCF6" id="zb-phone" maxlength="20" type="text" value="" />
+      <textarea name="Description" id="zb-description" maxlength="32000"></textarea>
+      <input name="Contacts.Last Name" id="zb-last-name" maxlength="80" type="text" value="" />
+      <input name="Contacts.Email" id="zb-email" maxlength="100" type="text" value="" />
+      <select name="Pipeline" id="zb-pipeline">
+        <option selected value="Room Bookings Standard">Room Bookings Standard</option>
+      </select>
+      <select name="Stage" id="zb-stage">
+        <option value="Day out">Day out</option>
+        <option value="Events">Events</option>
+        <option selected value="Rooms">Rooms</option>
+        <option value="Weddings">Weddings</option>
+      </select>
+      <input id="formsubmit" type="submit" value="Submit" />
+    </form>
+    <script is:inline src="https://bigin.zoho.in/crm/WebformScriptServlet?rid=cca7a672790fdfb3aebf71e13ebf940645607917eb2e265254311360528a2b2180d48b8e4d3c347807f3e5513d5ab6aegid6d3c722784fcfffdbc75fad0f6e6780752bd5a722336a78821925c7ad42e8570"></script>
+  </div>
+)}
+
+<script>
+  import { CONTACT, FORMS } from '@config/site';
+  const form = document.getElementById('enquiry-form') as HTMLFormElement | null;
+  if (form) {
+    (document.getElementById('form-ts') as HTMLInputElement).value = String(Date.now());
+    const status = document.getElementById('form-status')!;
+
+    const summarise = () => {
+      const d = new FormData(form);
+      const g = (k: string) => (d.get(k) as string) || '';
+      return `Occasion: ${g('occasion')}\nDate: ${g('date')}${g('date_end') ? ' to ' + g('date_end') : ''}\nAdults: ${g('adults')}  Children: ${g('children')} ${g('children_ages') ? '(' + g('children_ages') + ')' : ''}\nName: ${g('name')}\n${g('message')}`;
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
+      btn.disabled = true; btn.textContent = 'Sending…';
+
+      (window as any).dataLayer?.push({
+        event: 'generate_lead',
+        occasion: (new FormData(form).get('occasion') as string) || '',
+        page_path: location.pathname,
+      });
+
+      const wa = `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent('Hi Gold Coins, I sent an enquiry from your website.\n' + summarise())}`;
+
+      if (form.dataset.configured !== 'true') {
+        window.open(wa, '_blank', 'noopener');
+        btn.disabled = false; btn.textContent = 'Send enquiry';
+        return;
+      }
+
+      // Copy the guest's answers into the hidden official Bigin form and submit
+      // THAT — Bigin drops raw POSTs that skip its own embed script, so the real
+      // send must go through the embed (see markup below the visible form).
+      const bridge = document.getElementById('BiginWebToRecordForm1278510000000626242') as HTMLFormElement | null;
+      const iframe = document.getElementById('hidden1278510000000626242Frame') as HTMLIFrameElement | null;
+      if (!bridge || !iframe) { window.open(wa, '_blank', 'noopener'); btn.disabled = false; btn.textContent = 'Send enquiry'; return; }
+
+      const d2 = new FormData(form);
+      const nameVal = ((d2.get('name') as string) || '').trim();
+      const occasion = ((d2.get('occasion') as string) || '').trim();
+      (document.getElementById('zb-last-name') as HTMLInputElement).value = nameVal || 'Website enquiry';
+      (document.getElementById('zb-potential-name') as HTMLInputElement).value = `${occasion || 'Enquiry'} — ${nameVal || 'website'}`;
+      (document.getElementById('zb-phone') as HTMLInputElement).value = ((d2.get('phone') as string) || '').trim();
+      (document.getElementById('zb-email') as HTMLInputElement).value = ((d2.get('email') as string) || '').trim();
+      (document.getElementById('zb-description') as HTMLTextAreaElement).value = summarise();
+      (document.getElementById('zb-stage') as HTMLSelectElement).value = FORMS.stageByOccasion[occasion] ?? FORMS.defaultStage;
+
+      // Success = the hidden response iframe loads Bigin's reply. Then WE redirect.
+      let done = false;
+      const finish = () => {
+        if (done) return; done = true;
+        window.location.href = '/enquiry-thanks/';
+      };
+      iframe.addEventListener('load', finish, { once: true });
+      // Safety net: if nothing comes back, offer the phone and WhatsApp instead.
+      window.setTimeout(() => {
+        if (done) return; done = true;
+        status.innerHTML = `<div class="border border-[color:var(--color-line)] bg-white p-5"><p class="font-medium">That did not go through.</p><p class="mt-1 text-sm">Please call <a class="underline" href="tel:${CONTACT.phonePrimary}">${CONTACT.phonePrimaryDisplay}</a> or <a class="underline" target="_blank" rel="noopener" href="${wa}">message us on WhatsApp</a> and we will pick it up straight away.</p></div>`;
+        btn.disabled = false; btn.textContent = 'Try again';
+      }, 15000);
+
+      // The embed script normally sets the form's action; belt-and-braces default.
+      if (!bridge.getAttribute('action')) bridge.action = 'https://crm.zohopublic.in/crm/WebForm';
+      bridge.requestSubmit();
+    });
+
+    form.addEventListener('focusin', function once() {
+      (window as any).dataLayer?.push({ event: 'form_start', page_path: location.pathname });
+      form.removeEventListener('focusin', once);
+    });
+  }
+</script>

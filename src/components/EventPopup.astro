@@ -1,0 +1,455 @@
+---
+/**
+ * Homepage event popup.
+ *
+ * One stage, story-style, on a continuous loop: the teaser video (silent,
+ * no player controls), then the artwork, then the video again, and so on.
+ *   • Laptop / desktop  → video, then the two 2:1 banners
+ *   • Phones / tablets  → video, then the three posters
+ * A "Book Now" panel with the call buttons sits beneath (beside it on
+ * phones turned sideways).
+ *
+ * The card's size is worked out from the screen height minus the Book Now
+ * panel's measured height (--book-h), so it always fits without scrolling.
+ */
+import { EVENT } from '@config/site';
+import { POPUP_BANNERS, POPUP_POSTERS, posterSrc, posterSrcset, posterJpg } from '../data/newYearEvent';
+
+const VIDEO = '/videos/amazonia-2027-new-years-eve-teaser.mp4';
+const STILL = '/images/events/nye-2027-teaser-still-720.webp';
+const DESK = '(min-width: 1024px) and (min-height: 561px)';
+
+/* Desktop set first, then mobile set. Each slide is marked with the device it
+   belongs to; the script builds the running order from the ones that apply. */
+const art = [
+  ...POPUP_BANNERS.map((p) => ({ p, set: 'desk' as const })),
+  ...POPUP_POSTERS.map((p) => ({ p, set: 'mob' as const })),
+];
+const posters = POPUP_POSTERS;
+const phoneIcon = 'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z';
+---
+{EVENT.active && (
+  <dialog id="event-popup" class="ev-dialog" aria-label={EVENT.title} data-ends={EVENT.endsAt} data-desk={DESK}>
+    <div class="ev-card">
+      <div class="ev-stage" role="region" aria-roledescription="carousel" aria-label={`${EVENT.name} teaser and posters`}>
+
+        <!-- Story-style progress bars: one per slide in the running order -->
+        <div class="ev-bars" aria-hidden="true">
+          <span class="ev-bar" data-bar="video"><span class="ev-prog"></span></span>
+          {art.map(({ set }, i) => <span class="ev-bar" data-bar={i} data-set={set}><span class="ev-prog"></span></span>)}
+        </div>
+
+        <button type="button" class="ev-close" data-event-close aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+
+        <!-- Slide: teaser video — silent, no player controls; opens every loop.
+             On laptop/desktop the video runs at full popup height with the
+             three posters cycling in panels either side of it. -->
+        <a href={EVENT.href} class="ev-slide ev-slide-video" data-slide="video" style={`--bg:url(${STILL})`}
+           aria-roledescription="slide" aria-label="Teaser video" tabindex="-1">
+          {['l', 'r'].map((side, s) => (
+            <div class={`ev-side ev-side-${side}`} aria-hidden="true">
+              {posters.map((p, i) => (
+                <picture class="ev-side-pic" data-on={i === s ? '' : undefined}>
+                  <source type="image/webp" srcset={posterSrcset(p)} sizes="320px" />
+                  <img src={posterJpg(p)} alt="" width={p.width} height={p.height} loading="lazy" decoding="async" />
+                </picture>
+              ))}
+            </div>
+          ))}
+          <video muted playsinline disablepictureinpicture disableremoteplayback preload="metadata"
+            poster={STILL} width="1080" height="1920" aria-hidden="true" tabindex="-1">
+            <source src={VIDEO} type="video/mp4" />
+          </video>
+        </a>
+
+        <!-- Slides: banners (desktop) and posters (mobile) -->
+        {art.map(({ p, set }, i) => (
+          <a href={EVENT.href} class="ev-slide ev-slide-art" data-slide={i} data-set={set}
+             style={`--bg:url(${posterSrc(p, set === 'desk' ? 800 : 480)})`}
+             aria-roledescription="slide" aria-label={p.title} tabindex="-1" aria-hidden="true">
+            <picture>
+              <source type="image/webp" srcset={posterSrcset(p)}
+                sizes={set === 'desk' ? 'min(94vw, 1100px)' : '(max-width: 520px) 94vw, 480px'} />
+              <img src={posterJpg(p)} alt={p.alt} width={p.width} height={p.height}
+                loading="lazy" decoding="async" />
+            </picture>
+          </a>
+        ))}
+      </div>
+
+      <!-- Book now -->
+      <div class="ev-book">
+        <div class="ev-sparks" aria-hidden="true"></div>
+        <div class="ev-head">
+          <p class="ev-when"><span class="ev-live" aria-hidden="true"></span>{EVENT.dateShort} · {EVENT.timeDisplay}</p>
+          <p class="ev-title">Book Now</p>
+        </div>
+        <ul class="ev-phones">
+          {EVENT.phones.map((p) => (
+            <li>
+              <a href={`tel:${p.tel}`} data-phone class="ev-phone" aria-label={`Call ${p.display} to book`}>
+                <span class="ev-phone-ico" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d={phoneIcon} /></svg>
+                </span>
+                <span>{p.display}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a href={EVENT.href} class="ev-go">
+          <span>View Event Details</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </dialog>
+)}
+
+<script>
+  const dlg = document.getElementById('event-popup') as HTMLDialogElement | null;
+  if (dlg && typeof dlg.showModal === 'function') {
+    const card = dlg.querySelector<HTMLElement>('.ev-card')!;
+    const stage = dlg.querySelector<HTMLElement>('.ev-stage')!;
+    const video = stage.querySelector('video')!;
+    video.muted = true; // iOS only honours muted autoplay when set as a property
+    const allSlides = Array.from(stage.querySelectorAll<HTMLElement>('.ev-slide'));
+    const allBars = Array.from(stage.querySelectorAll<HTMLElement>('.ev-bar'));
+    const desk = matchMedia(dlg.dataset.desk || '(min-width: 1024px)');
+
+    let slides: HTMLElement[] = [];
+    let bars: HTMLElement[] = [];
+    let cur = -1;
+
+    /* Running order for this screen: the video, then this device's artwork. */
+    const build = () => {
+      const set = desk.matches ? 'desk' : 'mob';
+      slides = allSlides.filter((s) => !s.dataset.set || s.dataset.set === set);
+      bars = allBars.filter((b) => !b.dataset.set || b.dataset.set === set);
+    };
+
+    /* Desktop video slide: the posters either side cycle (offset by one, so
+       the two sides never show the same poster at the same time). */
+    const sidePanels = Array.from(stage.querySelectorAll<HTMLElement>('.ev-side')).map((el) => Array.from(el.querySelectorAll<HTMLElement>('.ev-side-pic')));
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let sideTick = 0, sideTimer = 0;
+    const showSides = () => sidePanels.forEach((pics, s) => pics.forEach((p, i) => p.toggleAttribute('data-on', i === (sideTick + s) % pics.length)));
+    const sides = (run: boolean) => {
+      clearInterval(sideTimer); sideTimer = 0;
+      if (!run) return;
+      sideTick = 0; showSides();
+      if (!still) sideTimer = window.setInterval(() => { sideTick++; showSides(); }, 3200);
+    };
+
+    const setBar = (b: HTMLElement, state: 'done' | 'run' | 'idle') => {
+      b.dataset.state = state;
+      // Restart the CSS fill animation when a bar becomes active again.
+      const prog = b.firstElementChild as HTMLElement;
+      prog.style.animation = 'none'; void prog.offsetWidth; prog.style.animation = '';
+      prog.style.transform = '';
+    };
+
+    const go = (n: number) => {
+      cur = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        const on = i === cur;
+        s.toggleAttribute('data-active', on);
+        s.setAttribute('aria-hidden', on ? 'false' : 'true');
+        s.tabIndex = on ? 0 : -1;
+      });
+      bars.forEach((b, i) => setBar(b, i < cur ? 'done' : i === cur ? 'run' : 'idle'));
+
+      const isVideo = slides[cur].dataset.slide === 'video';
+      sides(isVideo && desk.matches);
+      if (isVideo) {
+        video.currentTime = 0;
+        video.play().catch(() => {
+          // Autoplay refused (e.g. battery saver): show the video's still
+          // frame for the normal slide time, then carry on with the loop.
+          if (slides[cur]?.dataset.slide === 'video') bars[cur].dataset.state = 'run-still';
+        });
+      } else if (!video.paused) {
+        video.pause();
+      }
+    };
+
+    /* Video progress follows the video itself; when it ends, move on. */
+    video.addEventListener('timeupdate', () => {
+      const b = bars[cur];
+      if (slides[cur]?.dataset.slide === 'video' && b && video.duration) {
+        (b.firstElementChild as HTMLElement).style.transform = `scaleX(${video.currentTime / video.duration})`;
+      }
+    });
+    video.addEventListener('ended', () => go(cur + 1));
+
+    /* Artwork bars are CSS timers: when one fills, advance. After the last
+       artwork the loop starts again from the video: video → art → video → … */
+    allBars.forEach((b) => b.firstElementChild!.addEventListener('animationend', () => {
+      if (b !== bars[cur]) return;
+      go(cur + 1);
+    }));
+
+    /* Hover pauses the artwork timer (mouse only; the video just plays). */
+    const pause = (on: boolean) => card.classList.toggle('is-paused', on);
+    stage.addEventListener('mouseenter', () => { if (slides[cur]?.dataset.slide !== 'video') pause(true); });
+    stage.addEventListener('mouseleave', () => { if (slides[cur]?.dataset.slide !== 'video') pause(false); });
+
+    let x0 = 0, swiped = false;
+    stage.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; swiped = false; }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) { swiped = true; go(cur + (dx < 0 ? 1 : -1)); }
+    });
+    stage.querySelectorAll('a.ev-slide').forEach((a) => a.addEventListener('click', (e) => { if (swiped) e.preventDefault(); }));
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') go(cur + 1);
+      else if (e.key === 'ArrowLeft') go(cur - 1);
+    });
+
+    /* Rotating the device or resizing across the breakpoint swaps the set. */
+    desk.addEventListener('change', () => { build(); if (dlg.open) go(0); });
+
+    /* Open / close */
+    const open = () => { if (!dlg.open) { build(); dlg.showModal(); go(0); } };
+    dlg.addEventListener('close', () => { video.pause(); sides(false); });
+    dlg.querySelector('[data-event-close]')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+    const book = dlg.querySelector<HTMLElement>('.ev-book')!;
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => {
+        if (book.offsetHeight) dlg.style.setProperty('--book-h', book.offsetHeight + 'px');
+      }).observe(book);
+    }
+
+    // Placed on the homepage only: open on every load until the event is over.
+    if (Date.now() < Date.parse(dlg.dataset.ends || '')) setTimeout(open, 600);
+  }
+</script>
+
+<style is:global>
+  html:has(#event-popup[open]) { overflow: hidden; }
+
+  /* ================= Sizing (phones & tablets) =================
+     The popup takes 80% of the screen height (--gap is the other 20%).
+     Width keeps the stage at least 4:5; the stage then grows taller, up to
+     9:16, when there is room. */
+  .ev-dialog {
+    --gap: 20dvh;
+    --book: var(--book-h, 220px);
+    --dur: 4.5s;
+    --avail: calc(100dvh - var(--gap) - var(--book));
+    --w: min(94vw, 480px, calc(var(--avail) * .8));
+    padding: 0; border: 0; background: transparent; overflow: visible;
+    max-width: none; max-height: none; margin: auto;
+    width: var(--w);
+  }
+  .ev-dialog::backdrop {
+    background: radial-gradient(60% 60% at 50% 40%, rgba(241, 214, 10, .12), transparent 70%), rgba(5, 7, 4, .88);
+    backdrop-filter: blur(5px);
+  }
+  .ev-dialog[open] { animation: ev-in .4s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes ev-in { from { opacity: 0; transform: translateY(22px) scale(.96); } to { opacity: 1; transform: none; } }
+
+  .ev-card {
+    position: relative; display: grid; grid-template-areas: "stage" "book";
+    max-height: calc(100dvh - var(--gap)); overflow: hidden; border-radius: 22px;
+    background: linear-gradient(180deg, #0d2006, #060904 70%);
+    border: 1px solid rgba(241, 214, 10, .5);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), 0 30px 90px rgba(0, 0, 0, .65), 0 0 80px rgba(241, 214, 10, .12);
+  }
+
+  /* ================= Stage ================= */
+  .ev-stage {
+    grid-area: stage; position: relative; overflow: hidden; background: #000;
+    height: min(calc(var(--w) * 1.7778), var(--avail));
+  }
+  .ev-slide { position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility 0s .7s; }
+  .ev-slide[data-active] { z-index: 1; opacity: 1; visibility: visible; transition: opacity .7s ease; }
+  .ev-slide::before { /* blurred copy of itself fills any letterbox space */
+    content: ''; position: absolute; inset: -30px; background: var(--bg) center / cover no-repeat;
+    filter: blur(24px) brightness(.45) saturate(1.2);
+  }
+  .ev-slide picture, .ev-slide img, .ev-slide video { position: relative; display: block; width: 100%; height: 100%; }
+  .ev-slide img, .ev-slide video { object-fit: contain; }
+  .ev-slide-art[data-active] img { animation: ev-zoom calc(var(--dur) + 1s) ease-out forwards; }
+  @keyframes ev-zoom { from { transform: scale(1); } to { transform: scale(1.025); } }
+  .ev-slide[data-set] { display: none; } /* shown only for the matching device, below */
+  .ev-slide[data-set="mob"] { display: block; }
+  .ev-side { display: none; } /* poster panels beside the video: desktop only */
+
+  /* Story-style bars along the top */
+  .ev-bars { position: absolute; z-index: 4; top: 10px; left: 12px; right: 12px; display: flex; gap: 5px; }
+  .ev-bar { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, .3); }
+  .ev-bar[data-set] { display: none; }
+  .ev-bar[data-set="mob"] { display: block; }
+  .ev-prog { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, #f1d60a, #fff6b8); }
+  .ev-bar[data-state="done"] .ev-prog { transform: scaleX(1); }
+  .ev-bar[data-state="run"]:not([data-bar="video"]) .ev-prog,
+  .ev-bar[data-state="run-still"] .ev-prog { animation: ev-prog var(--dur) linear forwards; }
+  .ev-bar[data-bar="video"][data-state="run"] .ev-prog { transition: transform .25s linear; }
+  .ev-card.is-paused .ev-prog, .ev-card.is-paused .ev-slide-art[data-active] img { animation-play-state: paused; }
+  @keyframes ev-prog { to { transform: scaleX(1); } }
+
+  .ev-stage::after { /* top scrim so the bars and close button read on any artwork */
+    content: ''; position: absolute; inset: 0 0 auto; height: 70px; z-index: 3; pointer-events: none;
+    background: linear-gradient(180deg, rgba(0, 0, 0, .45), transparent);
+  }
+  .ev-close {
+    position: absolute; top: 22px; right: 12px; z-index: 5; display: grid; place-items: center; cursor: pointer;
+    width: 36px; height: 36px; border-radius: 999px; color: #fff;
+    background: rgba(0, 0, 0, .5); border: 1px solid rgba(255, 255, 255, .35); backdrop-filter: blur(6px);
+    transition: background .15s ease, transform .2s ease;
+  }
+  .ev-close:hover { background: rgba(0, 0, 0, .85); transform: rotate(90deg); }
+
+  .ev-slide-video video { pointer-events: none; } /* no native player UI, ever */
+
+  /* ================= Book now ================= */
+  .ev-book { grid-area: book; position: relative; padding: 13px 14px 15px; text-align: center; overflow: hidden; }
+  .ev-sparks {
+    position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image:
+      radial-gradient(1.5px 1.5px at 10% 20%, #fff3a6, transparent 60%),
+      radial-gradient(2px 2px at 85% 30%, #f1d60a, transparent 60%),
+      radial-gradient(1.2px 1.2px at 30% 80%, #fff, transparent 60%),
+      radial-gradient(1.8px 1.8px at 70% 75%, #f1d60a, transparent 60%),
+      radial-gradient(1.2px 1.2px at 50% 10%, #fff, transparent 60%);
+    background-size: 260px 200px; animation: ev-drift 24s linear infinite;
+  }
+  @keyframes ev-drift { to { background-position: 0 -200px; } }
+  .ev-book > :not(.ev-sparks) { position: relative; }
+
+  .ev-when {
+    display: inline-flex; align-items: center; gap: 8px; margin: 0;
+    font-size: .68rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: rgba(247, 242, 231, .8);
+  }
+  .ev-live { position: relative; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 999px; background: var(--color-gold-bright); }
+  .ev-live::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: ev-ping 1.6s ease-out infinite; }
+  @keyframes ev-ping { to { transform: scale(2.8); opacity: 0; } }
+
+  .ev-title {
+    display: flex; align-items: center; gap: 12px; margin: 3px 0 10px;
+    font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.15;
+    letter-spacing: .16em; text-transform: uppercase;
+    background: linear-gradient(100deg, #c9a400 0%, #fff6b8 30%, #f1d60a 50%, #c9a400 70%, #fff6b8 100%);
+    background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: ev-shine 5s ease-in-out infinite;
+  }
+  .ev-title::before, .ev-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(241, 214, 10, .6), transparent); }
+  @keyframes ev-shine { 50% { background-position: 100% 0; } }
+
+  .ev-phones { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 0; padding: 0; list-style: none; }
+  .ev-phone {
+    position: relative; display: inline-flex; align-items: center; gap: 7px; overflow: hidden; white-space: nowrap;
+    min-height: 40px; padding: 5px 13px 5px 5px; border-radius: 999px; text-decoration: none;
+    font-size: .82rem; font-weight: 700; letter-spacing: .02em; color: var(--color-forest-deep);
+    background: linear-gradient(180deg, #fff07a, var(--color-gold-bright) 45%, var(--color-gold));
+    box-shadow: 0 6px 16px rgba(205, 174, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .6);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .ev-phone::after {
+    content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+    transform: skewX(-20deg); animation: ev-sweep 4.5s ease-in-out infinite;
+  }
+  .ev-phones li:nth-child(2) .ev-phone::after { animation-delay: .35s; }
+  .ev-phones li:nth-child(3) .ev-phone::after { animation-delay: .7s; }
+  @keyframes ev-sweep { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+  .ev-phone:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(205, 174, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .6); }
+  .ev-phone-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px; color: var(--color-gold-bright); background: var(--color-forest-deep); }
+
+  .ev-go {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    min-height: 42px; margin-top: 10px; padding: 9px 14px; border-radius: 12px; white-space: nowrap;
+    font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-decoration: none;
+    color: #fff; background: rgba(255, 255, 255, .05); border: 1.5px solid rgba(241, 214, 10, .7);
+    transition: background .2s ease, color .2s ease;
+  }
+  .ev-go svg { transition: transform .2s ease; }
+  .ev-go:hover { color: var(--color-forest-deep); background: var(--color-gold-bright); }
+  .ev-go:hover svg { transform: translateX(4px); }
+
+  /* Phones (portrait): a compact Book Now so the 80%-height popup keeps most
+     of its room for the video and posters — the three numbers sit in one row. */
+  @media (orientation: portrait), (max-width: 1023px) and (min-height: 561px) {
+    .ev-book { container-type: inline-size; padding: 11px 12px 12px; }
+    .ev-title { margin: 2px 0 8px; font-size: 1.2rem; }
+    .ev-go { min-height: 38px; margin-top: 8px; padding-block: 7px; }
+  }
+  @container (max-width: 460px) {
+    .ev-phones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .ev-phone { justify-content: center; gap: 0; min-height: 36px; padding: 4px 4px; font-size: .7rem; letter-spacing: 0; }
+    .ev-phone-ico { display: none; }
+  }
+
+  /* ================= Laptop & desktop: banners =================
+     Stage is 2:1, so W = (screen height − gap − Book Now) × 2. Book Now runs
+     in one row beneath: heading · call buttons · details. */
+  @media (min-width: 1024px) and (min-height: 561px) {
+    .ev-dialog { --gap: 24px; --w: min(94vw, 1100px, calc(var(--avail) * 2)); }
+    .ev-stage { height: auto; aspect-ratio: 2 / 1; }
+    .ev-slide[data-set="mob"], .ev-bar[data-set="mob"] { display: none; }
+    .ev-slide[data-set="desk"], .ev-bar[data-set="desk"] { display: block; }
+
+    /* Video slide: the video at full popup height in the centre, the three
+       posters cycling in tilted panels either side. */
+    .ev-slide-video { display: flex; justify-content: center; align-items: stretch; }
+    .ev-slide-video::before { filter: blur(34px) brightness(.28) saturate(1.3); }
+    .ev-slide-video::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(40% 60% at 18% 50%, rgba(241, 214, 10, .12), transparent 70%),
+        radial-gradient(40% 60% at 82% 50%, rgba(241, 214, 10, .12), transparent 70%);
+    }
+    .ev-slide-video video {
+      position: relative; z-index: 1; flex: 0 0 auto; width: auto; height: 100%; aspect-ratio: 9 / 16; object-fit: cover;
+      box-shadow: 0 0 0 1px rgba(241, 214, 10, .55), 0 0 60px rgba(0, 0, 0, .7), 0 0 90px rgba(241, 214, 10, .14);
+    }
+    .ev-side {
+      position: relative; z-index: 1; flex: 1 1 0; min-width: 0;
+      display: grid; grid-template: 100% / 100%; place-items: center; perspective: 1100px;
+    }
+    .ev-side-l { --ry: 16deg; order: 0; }
+    .ev-slide-video video { order: 1; }
+    .ev-side-r { --ry: -16deg; order: 2; }
+    .ev-slide .ev-side-pic { display: contents; }
+    .ev-slide .ev-side-pic img {
+      grid-area: 1 / 1; position: relative; width: auto; height: auto; max-width: 84%; max-height: 80%;
+      object-fit: contain; border-radius: 14px; border: 1px solid rgba(241, 214, 10, .6);
+      box-shadow: 0 26px 60px rgba(0, 0, 0, .65), 0 0 40px rgba(241, 214, 10, .16);
+      opacity: 0; transform: rotateY(var(--ry)) scale(.92) translateY(10px);
+      transition: opacity .9s ease, transform 1.3s cubic-bezier(.2, .8, .2, 1);
+    }
+    .ev-slide .ev-side-pic[data-on] img { opacity: 1; transform: rotateY(var(--ry)) scale(1); }
+
+    .ev-book {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+      padding: 14px 20px; text-align: left;
+    }
+    .ev-title { margin: 2px 0 0; font-size: 1.5rem; }
+    .ev-title::before, .ev-title::after { display: none; }
+    .ev-phones { flex-wrap: nowrap; gap: 8px; }
+    .ev-go { width: auto; margin-top: 0; padding-inline: 18px; }
+  }
+
+  /* ================= Phones turned sideways: posters =================
+     Stage (4:5) on the left at full height, Book Now in a column on the right. */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .ev-dialog { --book: 0px; width: fit-content; }
+    .ev-card { grid-template-areas: "stage book"; grid-template-columns: auto 250px; }
+    .ev-stage { height: calc(100dvh - var(--gap)); aspect-ratio: 4 / 5; width: auto; }
+    .ev-book { display: flex; flex-direction: column; justify-content: center; border-left: 1px solid rgba(241, 214, 10, .35); }
+    .ev-phones { flex-direction: column; align-items: stretch; }
+    .ev-phone { justify-content: center; }
+    .ev-go { letter-spacing: .06em; font-size: .74rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ev-dialog[open] { animation: none; }
+    .ev-slide, .ev-slide[data-active] { transition: none; }
+    .ev-slide-art[data-active] img, .ev-sparks, .ev-title, .ev-phone::after, .ev-live::after { animation: none; }
+    .ev-slide .ev-side-pic img { transition: none; }
+  }
+</style>

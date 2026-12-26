@@ -1,0 +1,277 @@
+---
+import Base from '@layouts/Base.astro';
+import MealPlanKey from '@components/MealPlanKey.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import StatStrip from '@components/StatStrip.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import Figure from '@components/Figure.astro';
+import Accordion from '@components/Accordion.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, PROPERTY, waLink, formatINR, isPending } from '@config/site';
+import { ROOMS } from '../../data/rooms';
+import { FAQS } from '../../data/faqs';
+
+/* ------------------------------------------------------------------ */
+/* Shared inclusions, derived from the rooms themselves.               */
+/* Wording varies slightly per room, so canonicalise before comparing. */
+/* ------------------------------------------------------------------ */
+const canon = (s: string): string => {
+  const t = s.toLowerCase();
+  if (t.startsWith('breakfast')) return 'Breakfast';
+  if (t.includes('pool access')) return 'Swimming pool access';
+  if (t.includes('wi-fi')) return 'Wi-Fi';
+  if (t.includes('parking')) return 'Free parking';
+  return s;
+};
+const perRoom = ROOMS.map((r) => new Set(r.inclusions.map(canon)));
+const allLabels = [...new Set(ROOMS.flatMap((r) => r.inclusions.map(canon)))];
+const count = (label: string) => perRoom.filter((s) => s.has(label)).length;
+const sharedInclusions = allLabels.filter((l) => count(l) === ROOMS.length);
+const nearlyShared = allLabels
+  .filter((l) => count(l) < ROOMS.length && count(l) >= ROOMS.length - 1)
+  .map((l) => ({
+    label: l,
+    missing: ROOMS.filter((r) => !r.inclusions.map(canon).includes(l)).map((r) => r.name),
+  }));
+
+/* Sizes and prices — never rendered without a guard. */
+const sqm = (sqft: number) => Math.round(sqft * 0.0929);
+const knownPrices = ROOMS.map((r) => r.fromPriceINR).filter((v) => !isPending(v)) as number[];
+const fromPrice = knownPrices.length ? Math.min(...knownPrices) : null;
+const knownSizes = ROOMS.map((r) => r.sizeSqft).filter((v) => !isPending(v)) as number[];
+const largest = knownSizes.length ? Math.max(...knownSizes) : null;
+const categories = [...new Set(ROOMS.map((r) => r.category))];
+
+const stayFaqs = FAQS.filter((f) => f.category === 'Stays')
+  .map((f) => ({ q: f.q, a: f.a.replace('[[CONFIRM]]', '').trim() }));
+
+const cardImages: Record<string, string> = {
+  'sky-room': 'The Sky Room from the doorway, king bed made up, daylight through the upper-floor window',
+  'suite-room-with-private-pool': 'The private plunge pool outside the suite, sit-out beside it',
+  'suite-room': 'Inside the Suite Room at Gold Coins Club & Resort',
+  'heritage-cottage': 'The Heritage Cottage from outside, standalone on the grounds with its sit-out',
+  'aqua-room': 'The Aqua Rooms beside their water court at dusk',
+  'camping-room': 'The Camping Rooms with proper beds under a glass roof canopy',
+};
+
+const faqSchema = stayFaqs.length
+  ? [{
+      '@type': 'FAQPage',
+      mainEntity: stayFaqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    }]
+  : [];
+
+const roomListSchema = [{
+  '@type': 'ItemList',
+  name: `Rooms and cottages at ${SITE.name}`,
+  itemListElement: ROOMS.map((r, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: r.name,
+    url: `${SITE.url}/stay/${r.slug}/`,
+  })),
+}];
+---
+<Base
+  title="Resort with Rooms Near Electronic City | Gold Coins"
+  description="Six room types at Gold Coins Club & Resort, Electronic City — suites, a private-pool suite, a cottage and tents. Breakfast and pool access included."
+  waContext="stay"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Stay', href: '/stay/' }]}
+  schema={[...roomListSchema, ...faqSchema]}
+>
+  <Hero
+    height="full"
+    h1="Resort with Rooms Near Electronic City, Bangalore"
+    sub={`${PROPERTY.rooms} rooms, cottages and tents on the grounds at Andapura, off Huskur Road. Check-in from ${PROPERTY.checkInDisplay}, check-out by ${PROPERTY.checkOutDisplay}, and the pool and lawns are yours while you are here.`}
+    poster="/images/heroes/cottages-among-trees-aerial-gold-coins-resort.jpg" posterAlt="Aerial view of the resort cottages set among the tree canopy at Gold Coins Club & Resort"
+    video="/videos/cottages-canopy-aerial-gold-coins.mp4">
+    <Fragment slot="cta">
+      <Btn href="/enquire/" variant="primary">Check availability</Btn>
+      <Btn href={waLink('stay')} variant="light" external dataContext="stay" dataPlacement="hero">WhatsApp us</Btn>
+    </Fragment>
+    <Fragment slot="stats">
+      <StatStrip light stats={[
+        { value: PROPERTY.rooms, label: 'Rooms on site' },
+        { value: `${ROOMS.length}`, label: 'Room types' },
+        { value: largest === null ? undefined : `${largest} sq ft`, label: 'Largest room' },
+        { value: fromPrice === null ? undefined : formatINR(fromPrice), label: 'From, per night' },
+        { value: PROPERTY.checkInDisplay, label: 'Check-in from' },
+      ]} />
+    </Fragment>
+  </Hero>
+
+  <!-- Category intro. Honest: the day product is the stronger product. -->
+  <section class="section-sm">
+    <div class="wrap">
+      <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Stay', href: '/stay/' }]} />
+      <div class="mt-8 grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+        <div>
+          <SectionHeader eyebrow="Staying over" title="Straightforward rooms, four kilometres from Electronic City" />
+          <div class="prose-col">
+            <p>
+              We would rather set your expectations here than at reception. Gold Coins is best known for its
+              day outings, and third-party reviews of the overnight side are more mixed than the reviews of
+              the day product. The rooms are clean, air-conditioned and comfortable, and the grounds around
+              them are the reason to book — not the interiors.
+            </p>
+            <p class="mt-4">
+              What you get is simple: {categories.length} kinds of accommodation across the property, from a
+              compact standalone cottage to a suite with its own plunge pool, plus tents for groups who want
+              to sleep outdoors. Breakfast and the swimming pool come with every one of them. If you want a
+              designed boutique room, we are not that. If you want to wake up on landscaped grounds a few
+              minutes from your office in Electronic City, this works well.
+            </p>
+          </div>
+        </div>
+        <Figure alt="Morning on the grounds with the room block among the trees" ratio="4/3" class="reveal" />
+      </div>
+    </div>
+  </section>
+
+  <!-- EVERY STAY INCLUDES — stated once, above the grid -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="Every stay includes" title="What comes with every room"
+        intro="These are in the rate whichever room you book, so they are not repeated on each card below. The room pages list what is specific to that room." />
+      <ul class="grid gap-x-8 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        {sharedInclusions.map((i) => (
+          <li class="flex gap-2.5 text-[0.975rem]">
+            <span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>{i}
+          </li>
+        ))}
+      </ul>
+      {nearlyShared.length > 0 && (
+        <ul class="mt-6 space-y-1.5 text-sm text-[color:var(--color-ink-muted)]">
+          {nearlyShared.map((n) => (
+            <li>{n.label} — in every room except the {n.missing.join(' and the ')}.</li>
+          ))}
+        </ul>
+      )}
+      <p class="mt-6 max-w-2xl text-sm text-[color:var(--color-ink-muted)]">
+        Rain dance and some adventure activities run in scheduled sessions or are charged separately, so
+        check the day's schedule at reception. Meals beyond breakfast can be added at the restaurant or
+        arranged in advance for a group.
+      </p>
+    </div>
+  </section>
+
+  <!-- The rooms -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="The rooms" title={`${ROOMS.length} room types on the property`}
+        intro="Sizes below came from a listing rather than from a tape measure, so treat them as close rather than exact. Where a room is simple, we have said so." />
+      <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {ROOMS.map((r) => (
+          <li class="card flex flex-col overflow-hidden reveal">
+            <Figure alt={cardImages[r.slug] ?? `The ${r.name} at ${SITE.name}`} ratio="4/3" />
+            <div class="flex flex-1 flex-col p-6">
+              <p class="eyebrow">{r.category}</p>
+              <h3 class="mt-2 text-[1.125rem]">{r.name}</h3>
+              <p class="mt-2 text-sm text-[color:var(--color-ink-muted)]">{r.shortDescription}</p>
+
+              <dl class="mt-5 space-y-1.5 border-t border-[color:var(--color-line)] pt-4 text-sm">
+                {!isPending(r.sizeSqft) && (
+                  <div class="flex justify-between gap-4">
+                    <dt class="text-[color:var(--color-ink-muted)]">Size</dt>
+                    <dd class="text-right tabular-nums">{r.sizeSqft} sq ft ({sqm(r.sizeSqft as number)} sq m)</dd>
+                  </div>
+                )}
+                <div class="flex justify-between gap-4">
+                  <dt class="text-[color:var(--color-ink-muted)]">Sleeps</dt>
+                  <dd class="text-right">Up to {r.maxOccupancy} guests</dd>
+                </div>
+                <div class="flex justify-between gap-4">
+                  <dt class="text-[color:var(--color-ink-muted)]">Beds</dt>
+                  <dd class="text-right">{r.bedConfiguration}</dd>
+                </div>
+              </dl>
+
+              <p class="mt-5 font-[family-name:var(--font-display)] text-2xl">
+                {isPending(r.fromPriceINR)
+                  ? <span class="text-base font-[family-name:var(--font-body)] text-[color:var(--color-ink-muted)]">Rates on enquiry</span>
+                  : <>from {formatINR(r.fromPriceINR as number)}<span class="text-sm font-[family-name:var(--font-body)] text-[color:var(--color-ink-muted)]"> per night</span></>}
+              </p>
+
+              <div class="mt-6 flex flex-1 flex-col justify-end gap-2">
+                <Btn href={`/stay/${r.slug}/`} variant="secondary" size="sm">View room</Btn>
+                <Btn href="/enquire/" variant="primary" size="sm">Enquire</Btn>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-8 text-sm text-[color:var(--color-ink-muted)]">
+        Nightly rates are not published because they move with the date and the plan you book. Send your
+        dates and the number of guests and you will get a firm figure back, not a range.
+      </p>
+    </div>
+  </section>
+
+  <!-- Check-in, check-out, minimum age -->
+  <section class="on-dark section" style="background: var(--color-forest); color: #fff">
+    <div class="wrap grid gap-12 lg:grid-cols-2 lg:items-start">
+      <div>
+        <p class="eyebrow mb-3" style="color: var(--color-gold-soft)">Arriving and leaving</p>
+        <h2>Check-in, check-out and the age rule</h2>
+        <dl class="mt-8 space-y-5 border-t border-white/15 pt-6">
+          <div>
+            <dt class="font-medium">Check-in</dt>
+            <dd class="mt-1 text-[0.95rem] text-white/70">From {PROPERTY.checkInDisplay}. Earlier arrival is possible when the room is free, and it is released on the day based on how full we are. Ask when you book and reconfirm on arrival.</dd>
+          </div>
+          <div>
+            <dt class="font-medium">Check-out</dt>
+            <dd class="mt-1 text-[0.95rem] text-white/70">By {PROPERTY.checkOutDisplay}. A late check-out may carry a charge depending on how many extra hours you need, and it depends on the next arrival.</dd>
+          </div>
+          <div>
+            <dt class="font-medium">Minimum age at check-in</dt>
+            <dd class="mt-1 text-[0.95rem] text-white/70">{PROPERTY.minCheckInAge} years. The guest whose name the booking is in must be {PROPERTY.minCheckInAge} or over and carry photo ID.</dd>
+          </div>
+          <div>
+            <dt class="font-medium">Parking</dt>
+            <dd class="mt-1 text-[0.95rem] text-white/70">{PROPERTY.parking} inside the campus, included with the room.</dd>
+          </div>
+        </dl>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Btn href="/enquire/" variant="light">Check availability</Btn>
+          <Btn href={waLink('stay')} variant="whatsapp" external dataContext="stay" dataPlacement="policies">WhatsApp us</Btn>
+        </div>
+      </div>
+      <Figure alt="The reception desk at Gold Coins Club & Resort" ratio="4/3" class="reveal" />
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <SectionHeader eyebrow="Before you book" title="Questions about staying over"
+        intro="The ones reservations is asked most. If yours is not here, message us and we will answer it properly rather than vaguely." />
+      <div>
+        <Accordion items={stayFaqs} />
+        <p class="mt-6"><a href="/faq/" class="text-sm font-medium text-[color:var(--color-gold)] underline">All frequently asked questions →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm" style="background: var(--color-canvas-alt)">
+    <div class="wrap max-w-4xl">
+      <MealPlanKey title="EP, CP, MAP, AP — what the meal plans mean" />
+      <p class="mt-4 text-sm text-[color:var(--color-ink-muted)]">
+        Every room rate on this website is quoted against one of these four plans, and the plan is
+        always named in full alongside the price. Children below 5 stay free; children aged 6 to 10
+        are charged a child rate that includes the extra bed and their food.
+      </p>
+    </div>
+  </section>
+
+  <CtaBand
+    context="stay"
+    title="Tell us your dates and we will tell you what is free."
+    text="Send the check-in date, the number of nights and how many are coming. We will come back with the rooms that are available and a firm rate."
+  />
+</Base>

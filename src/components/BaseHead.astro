@@ -1,0 +1,42 @@
+---
+import { SITE } from '@config/site';
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
+const { title, description, ogImage = '/images/og-default.jpg', noindex = false } = Astro.props;
+/* Staging guard: any deploy still served from a *.netlify.app host is kept out of
+   the index so the preview cannot compete with goldcoinsresort.in. Once the custom
+   domain is primary, Netlify's URL no longer contains netlify.app and this lifts
+   itself automatically. Defaults to indexable if the variable is absent. */
+const previewHost = (process.env.DEPLOY_PRIME_URL || process.env.URL || '').includes('netlify.app');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogUrl = new URL(ogImage, Astro.site).href;
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{(noindex || previewHost) && <meta name="robots" content="noindex, nofollow" />}
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogUrl} />
+<meta property="og:locale" content={SITE.locale} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogUrl} />
+
+<meta name="theme-color" content={SITE.themeColor} />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="preload" href="/fonts/cinzel-600.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/montserrat-variable.woff2" as="font" type="font/woff2" crossorigin />

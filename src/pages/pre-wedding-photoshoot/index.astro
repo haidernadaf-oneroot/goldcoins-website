@@ -1,0 +1,286 @@
+---
+/**
+ * PRE-WEDDING PHOTOSHOOT — single canonical page, 2026.
+ * Replaces three conflicting pages on the old site: one titled "Fashion
+ * Photoshoot" sitting on a pre-wedding slug, one titled simply "PS", and a
+ * third near-duplicate. Do not recreate those routes — point them here.
+ */
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import StatStrip from '@components/StatStrip.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import Figure from '@components/Figure.astro';
+import Accordion from '@components/Accordion.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, ADDRESS, CONTACT, PROPERTY, waLink, isPending } from '@config/site';
+import { FAQS } from '../../data/faqs';
+import RelatedLinks from '@components/RelatedLinks.astro';
+
+const wanted = [
+  'Do you allow pre-wedding photoshoots?',
+  'Are there changing rooms and showers near the pool?',
+  'Where exactly are you and how far is it from Electronic City?',
+  'Is there parking, and can buses or tempo travellers park here?',
+  'Can we bring our own decorator?',
+  'Is there a generator or power backup?',
+];
+const shootFaqs = wanted
+  .map((q) => FAQS.find((f) => f.q === q))
+  .filter((f): f is (typeof FAQS)[number] => Boolean(f));
+
+const glance = [
+  { k: 'Slots', v: 'Booked as a half-day or a full-day slot, separate from any function' },
+  { k: 'Why a slot', v: 'So you are not sharing a lawn with somebody else’s wedding while you shoot' },
+  { k: 'Best light', v: 'First light to about 9 AM, and the hour before sunset. Midday works indoors and in shade' },
+  { k: 'Locations on site', v: 'Lawns, poolside, the older parts of the property, and water' },
+  { k: 'Changing room', v: 'Can be arranged — tell us how many outfit changes you are planning' },
+  { k: 'Charges', v: 'Depend on the duration, the number of locations and whether you need rooms. Quoted on enquiry' },
+  { k: 'Parking', v: `${PROPERTY.parking}, inside the campus — room for a crew vehicle` },
+  { k: 'Where', v: `${ADDRESS.locality}, ${ADDRESS.city} — off Huskur Road, Andapura` },
+];
+
+const locations = [
+  {
+    h: 'The open lawns',
+    p: 'Wide, unbroken grass with the tree line behind it. The space to shoot a long lens portrait without a parked car in the frame, and enough width for a running shot or a lehenga that needs room. Best at first light and again in the last hour before sunset.',
+    alt: 'Couple photographed on the open main lawn at golden hour, long shadows across the grass',
+  },
+  {
+    h: 'Poolside and the water',
+    p: 'Reflected light, and a completely different palette from the lawn — blues instead of greens. Works late in the afternoon when the light comes in low across the water, and again after dark with the pool lit.',
+    alt: 'Couple at the poolside in late afternoon light, water reflections behind them',
+  },
+  {
+    h: 'The older parts of the property',
+    p: `The resort has been running since ${PROPERTY.establishedYear}, and the older built corners give you texture — walls, steps, verandas, doorways — that a new banquet hall cannot. Useful when you want a frame that does not look like every other resort shoot.`,
+    alt: 'Couple framed in a doorway of an older heritage building on the property, textured wall behind',
+  },
+  {
+    h: 'Trees, greenery and shade',
+    p: 'For the middle of the day, when open ground is unusable. Shaded areas across the grounds hold soft, even light through the hottest hours, which is when most half-day shoots would otherwise stall.',
+    alt: 'Couple standing under mature trees in dappled shade during the middle of the day',
+  },
+  {
+    h: 'Indoors',
+    p: 'The banquet hall and the interiors are the answer for a monsoon date or a night shoot. Covered, air conditioned, and there is power backup on site if your setup depends on it.',
+    alt: 'Indoor portrait of a couple inside the banquet hall with lighting equipment set up',
+  },
+];
+
+const permitted = [
+  { k: 'Props and small setups', v: 'Permitted. Share what you are bringing in advance so we can plan the space and the timing.', status: 'Permitted' },
+  { k: 'Outside decorators', v: 'Permitted. Send the design plan and vendor details ahead so setup and dismantling can be scheduled. All material must be cleared afterwards.', status: 'Permitted' },
+  { k: 'Outfit changes', v: 'Plan for them and tell us how many, since it decides whether a half day is realistic.', status: 'Permitted' },
+  { k: 'Changing room', v: 'Can be arranged. Ask for it at the time of booking rather than on the morning.', status: 'Permitted' },
+  { k: 'Lighting and rigging', v: 'Anything involving rigging, fire or heavy structures is checked before the day. Power backup is on site — tell us your load.', status: 'Confirm on enquiry' },
+  { k: 'Drone photography', v: 'Subject to permission and the local rules that apply on the day. Ask us before you plan an aerial sequence.', status: 'Confirm on enquiry' },
+  { k: 'Swimming during a shoot', v: 'Pool timings are fixed for lifeguard cover, so water shots are arranged case by case.', status: 'Confirm on enquiry' },
+  { k: 'Pets in the shoot', v: 'We are set up for large functions, so speak to the team before you plan a shoot with a pet rather than arriving with one.', status: 'Confirm on enquiry' },
+];
+
+const logistics = [
+  { k: 'Book it as a slot', v: 'Shoots are booked separately from functions so that you are not sharing the space. Tell us the date and the hours you want and we will tell you what is free.' },
+  { k: 'Recce before the day', v: 'Come with your photographer and walk the property first. It is the difference between a shot list and improvising on the morning.' },
+  { k: 'Crew and equipment', v: 'Free on-site parking inside the campus with space for a crew vehicle. Carry your own batteries and spares; power backup exists but access points are agreed in advance.' },
+  { k: 'Timing the light', v: 'Most couples split it: outdoors at first light, indoors or in shade through the middle of the day, and back outdoors for the last hour before sunset.' },
+  { k: 'Food and breaks', v: 'The restaurant is open to visitors, so meals can be arranged for the couple and the crew. Tell us the headcount when you book the slot.' },
+  { k: 'Rooms', v: `${PROPERTY.rooms} rooms on site if you want to get ready here or stay the night. Check-in from ${PROPERTY.checkInDisplay}, check-out at ${PROPERTY.checkOutDisplay}.` },
+  { k: 'Rain', v: 'The covered hall and the interiors mean a wet morning does not cancel the shoot. Speak to the team if you want to move the date instead.' },
+  { k: 'Who to ask', v: `${CONTACT.phonePrimaryDisplay} or ${CONTACT.emailBookings}. ${CONTACT.responsePromise}.` },
+];
+
+const gallery = [
+  'Couple walking across the main lawn at sunrise, mist still on the grass',
+  'Portrait of the couple by the pool in late afternoon light with water reflections',
+  'Couple framed in the doorway of an older building on the property, textured wall behind',
+  'Wide shot of the couple under mature trees in dappled midday shade',
+  'Night portrait with the pool lit behind the couple',
+  'Behind the scenes: photographer and lighting crew working on the lawn during a pre-wedding shoot',
+];
+
+const faqSchema = shootFaqs.length ? [{
+  '@type': 'FAQPage',
+  mainEntity: shootFaqs.map((f) => ({
+    '@type': 'Question', name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a.replace('[[CONFIRM]]', '').trim() },
+  })),
+}] : [];
+
+const serviceSchema = {
+  '@type': 'Service',
+  name: 'Pre-wedding photoshoot location',
+  serviceType: 'Pre-wedding photoshoot venue',
+  provider: { '@id': `${SITE.url}/#resort` },
+  areaServed: ['Electronic City, Bengaluru', 'Bengaluru'],
+  url: `${SITE.url}/pre-wedding-photoshoot/`,
+  description: `Pre-wedding photoshoots at ${SITE.name} in Electronic City Phase II, Bengaluru, booked as half-day or full-day slots across lawns, poolside, heritage corners and indoor spaces.`,
+};
+---
+<Base
+  title="Pre Wedding Shoot Location in Bangalore | Gold Coins"
+  description="Pre-wedding shoot location in Electronic City, Bangalore. Lawns, poolside, heritage corners and water, in half-day or full-day slots with a changing room."
+  waContext="photoshoot"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Pre-Wedding Photoshoot', href: '/pre-wedding-photoshoot/' }]}
+  schema={[serviceSchema, ...faqSchema]}
+>
+  <Hero video="/videos/pillared-walkway-lawn-weddings-gold-coins.mp4"
+    height="full"
+    h1="Pre-Wedding Shoot Location in Bangalore"
+    sub={`Open lawns, a pool, water and the older corners of a resort that has been running since ${PROPERTY.establishedYear} — booked as your own slot so you are not shooting around somebody else's wedding.`}
+    poster="/images/heroes/great-lawn-and-pool-aerial-gold-coins-resort.jpg" posterAlt="The great lawn, pool and clubhouse from the air — one of the pre-wedding photoshoot locations at Gold Coins Club & Resort"
+  >
+    <Fragment slot="cta">
+      <Btn href="/enquire/" variant="primary">Book a shoot slot</Btn>
+      <Btn href={waLink('photoshoot')} variant="light" external dataContext="photoshoot" dataPlacement="hero">WhatsApp us</Btn>
+    </Fragment>
+    <Fragment slot="stats">
+      <StatStrip light stats={[
+        { value: 'Half or full day', label: 'Slot options' },
+        { value: locations.length, label: 'Distinct backdrops' },
+        { value: `Since ${PROPERTY.establishedYear}`, label: 'Property age' },
+        { value: '20 min', label: 'From Electronic City' },
+      ]} />
+    </Fragment>
+  </Hero>
+
+  <!-- AT A GLANCE -->
+  <section class="section-sm">
+    <div class="wrap">
+      <SectionHeader eyebrow="At a glance" title="What a shoot here involves"
+        intro="Everything below is either confirmed or clearly marked as an enquiry item. We would rather you plan against real constraints than a brochure." />
+      <dl class="grid gap-x-10 gap-y-6 md:grid-cols-2">
+        {glance.map((g) => (
+          <div class="border-t border-[color:var(--color-line)] pt-4">
+            <dt class="text-xs uppercase tracking-[0.12em] text-[color:var(--color-ink-muted)]">{g.k}</dt>
+            <dd class="mt-1.5 text-[1.0625rem]">{g.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- LOCATIONS -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="The locations" title="What you can actually shoot here"
+        intro="We are not going to invent named spots with romantic titles. These are the real parts of the property, described by what they do for a frame." />
+      <div class="space-y-14">
+        {locations.map((l, i) => (
+          <div class={`grid gap-8 lg:grid-cols-2 lg:items-center ${i % 2 === 1 ? 'lg:[&>*:first-child]:order-2' : ''}`}>
+            <div>
+              <h3>{l.h}</h3>
+              <p class="mt-3 text-[color:var(--color-ink-muted)] prose-col">{l.p}</p>
+            </div>
+            <Figure ratio="3/2" alt={l.alt} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT'S PERMITTED -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="What's permitted" title="What you can bring, and what we confirm first"
+        intro="Anything marked confirm on enquiry depends on the day, the rules that apply and what else is running on the property. Ask before you build a shot list around it." />
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[600px] text-left text-sm">
+          <caption class="sr-only">What is permitted during a photoshoot at Gold Coins Club and Resort</caption>
+          <thead class="text-xs uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">
+            <tr>
+              <th scope="col" class="py-3 pr-4 font-semibold">Item</th>
+              <th scope="col" class="py-3 pr-4 font-semibold">Status</th>
+              <th scope="col" class="py-3 font-semibold">Detail</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[color:var(--color-line)]">
+            {permitted.map((p) => (
+              <tr>
+                <th scope="row" class="py-4 pr-4 font-medium">{p.k}</th>
+                <td class="py-4 pr-4 whitespace-nowrap">
+                  <span class={p.status === 'Permitted' ? 'text-[color:var(--color-gold)]' : 'text-[color:var(--color-ink-muted)]'}>
+                    {p.status === 'Permitted' ? '✓ Permitted' : 'Confirm on enquiry'}
+                  </span>
+                </td>
+                <td class="py-4 text-[color:var(--color-ink-muted)]">{p.v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGISTICS -->
+  <section class="on-dark section" style="background: var(--color-forest); color:#fff">
+    <div class="wrap grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+      <div>
+        <p class="eyebrow mb-3" style="color: var(--color-gold-soft)">Photographer logistics</p>
+        <h2>The bits your photographer will ask about</h2>
+        <p class="mt-4 max-w-2xl text-white/75">
+          Forward this section to whoever is shooting. It answers most of what they need before they commit to a
+          location.
+        </p>
+        <dl class="mt-9 divide-y divide-white/15 border-y border-white/15">
+          {logistics.map((l) => (
+            <div class="grid gap-1 py-4 sm:grid-cols-[minmax(0,13rem)_1fr] sm:gap-6">
+              <dt class="font-medium">{l.k}</dt>
+              <dd class="text-sm text-white/75">{l.v}</dd>
+            </div>
+          ))}
+        </dl>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <Btn href="/enquire/" variant="primary">Ask for a slot and a rate</Btn>
+          <Btn href="/weddings/" variant="light">Getting married here too?</Btn>
+        </div>
+      </div>
+      <div class="space-y-6">
+        <Figure ratio="4/3" alt="Photographer and lighting crew setting up on the lawn before a pre-wedding shoot" />
+        <Figure ratio="4/3" alt="Couple changing outfits between setups, changing room and wardrobe rack" />
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO GALLERY -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="Portfolio" title="Shot here"
+        intro="Real frames from shoots at this property are being collected with the couples' permission — ask us on WhatsApp and we will send what we already have." />
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {gallery.map((g) => (
+          <li class="reveal"><Figure ratio="4/3" alt={g} /></li>
+        ))}
+      </ul>
+      <div class="mt-8">
+        <Btn href={waLink('photoshoot')} variant="whatsapp" external dataContext="photoshoot" dataPlacement="portfolio">Ask for recent shoot photos</Btn>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <SectionHeader eyebrow="Before you book" title="Photoshoot questions"
+        intro="If your photographer has a question that is not answered here, send it over and we will answer it in writing." />
+      <div>
+        <Accordion items={shootFaqs.map((f) => ({ q: f.q, a: f.a.replace('[[CONFIRM]]', '').trim() }))} />
+        <p class="mt-6"><a href="/faq/" class="text-sm font-medium text-[color:var(--color-gold)] underline">All frequently asked questions →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <RelatedLinks links={[
+    { href: '/weddings/', label: 'Weddings' },
+    { href: '/weddings/venues/', label: 'Venues and capacity' },
+    { href: '/gallery/', label: 'Gallery' },
+    { href: '/stay/', label: 'Rooms and cottages' },
+    { href: '/contact/', label: 'Directions' },
+  ]} />
+
+  <CtaBand
+    context="photoshoot"
+    title="Tell us the date and the hours."
+    text="Send your shoot date, whether you want a half day or a full day, and how many people are coming. We will confirm what is free and quote the slot."
+  />
+</Base>

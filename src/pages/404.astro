@@ -1,0 +1,68 @@
+---
+/**
+ * 404 — helpful, not decorative. No <Hero
+    poster="/images/heroes/lawn-pool-clubhouse-aerial-wide-gold-coins-resort.jpg" posterAlt="Wide aerial view of the lawn, pool and clubhouse at Gold Coins Club & Resort"> here: a full-height hero on an error
+ * page pushes the useful links below the fold, which is exactly the wrong thing
+ * to do to someone who is already lost.
+ */
+import Base from '@layouts/Base.astro';
+import Btn from '@components/Btn.astro';
+import { CONTACT, waLink } from '@config/site';
+
+const destinations = [
+  { href: '/day-outing/', title: 'Day Outing', text: 'Pool, rain dance, games and meals — the reason most people come.' },
+  { href: '/stay/', title: 'Stay', text: 'Rooms and cottages, from a heritage cottage to a suite with a plunge pool.' },
+  { href: '/weddings/', title: 'Weddings', text: 'Lawns for 2,000 floating, a banquet hall for 800, outside vendors welcome.' },
+  { href: '/corporate-team-outing/', title: 'Corporate', text: 'Offsites and town halls for 20 to 500 people, minutes from Electronic City.' },
+  { href: '/contact/', title: 'Contact', text: 'Phone, WhatsApp, email, the map and drive times from six areas.' },
+];
+---
+<Base
+  title="Page Not Found | Gold Coins Club & Resort, Bangalore"
+  description="That page has moved. The Gold Coins Club & Resort website was rebuilt, so some old links have changed. Here are the pages people are usually looking for."
+  noindex={true}
+  waContext="general"
+>
+  <section class="section" style="padding-top: 9rem">
+    <div class="wrap">
+      <p class="eyebrow mb-3">404</p>
+      <h1 class="max-w-3xl">That page has moved</h1>
+      <div class="prose-col mt-6 space-y-4 text-lg text-[color:var(--color-ink-muted)]">
+        <p>
+          Nothing has gone wrong at your end. We rebuilt this website from scratch, and in the process
+          a number of old addresses changed — so a bookmark, a search result or a link someone sent you
+          may now point at a page that no longer exists under that name.
+        </p>
+        <p>
+          Everything that was on the old site is still here somewhere, usually with a clearer name.
+          Start with one of these, or just message us and we will send you the right link.
+        </p>
+      </div>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <Btn href="/" variant="primary">Back to the homepage</Btn>
+        <Btn href={waLink('general')} variant="whatsapp" external dataContext="general" dataPlacement="404">WhatsApp us</Btn>
+        <Btn href={`tel:${CONTACT.phonePrimary}`} variant="secondary">Call {CONTACT.phonePrimaryDisplay}</Btn>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <h2 class="mb-8 text-2xl">Where you probably meant to go</h2>
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {destinations.map((d) => (
+          <li class="card p-7">
+            <h3 class="text-lg"><a href={d.href} class="no-underline hover:text-[color:var(--color-gold)]">{d.title}</a></h3>
+            <p class="mt-2 text-sm text-[color:var(--color-ink-muted)]">{d.text}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-8 text-sm text-[color:var(--color-ink-muted)]">
+        Still nothing? The <a href="/faq/" class="underline">FAQ</a>,
+        the <a href="/gallery/" class="underline">gallery</a> and
+        the <a href="/day-outing/packages-and-prices/" class="underline">packages and prices</a> cover
+        most of what people arrive here looking for. {CONTACT.responsePromise}.
+      </p>
+    </div>
+  </section>
+</Base>

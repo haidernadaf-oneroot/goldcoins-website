@@ -1,0 +1,764 @@
+---
+import Base from '@layouts/Base.astro';
+import { SITE, ADDRESS, EVENT } from '@config/site';
+import {
+  DESIGNS, LINEUP, TIMELINE,
+  posterBySlug, posterSrc, posterSrcset, posterJpg, posterLargest,
+} from '../../data/newYearEvent';
+
+/* No picture is shown twice on this page. The nine poster files are three
+   photographs in different sizes, so each photograph appears once (its
+   other sizes are offered as downloads), and the hero uses the teaser video
+   with a still taken from the video itself. */
+
+const abs = (p: string) => `${SITE.url}${p}`;
+const STILL = '/images/events/nye-2027-teaser-still-720';
+const VIDEO = '/videos/amazonia-2027-new-years-eve-teaser.mp4';
+
+const designs = DESIGNS.map((d, i) => ({ ...d, n: i + 1, art: posterBySlug(d.show) }));
+const [handsUp, redCarpet, selfie] = designs;
+/* Page order (and the viewer's next/previous order). */
+const shown = [handsUp, selfie, redCarpet];
+
+const facts = [
+  { k: 'Date', v: EVENT.dateDisplay },
+  { k: 'Time', v: EVENT.timeDisplay },
+  { k: 'Venue', v: `${SITE.name}, Electronic City` },
+  { k: 'Entry', v: 'One pass, two stages' },
+];
+const stats = [
+  { n: '4+', l: 'Celebrity DJs' },
+  { n: '2', l: 'Stages' },
+  { n: '1', l: 'Pass for it all' },
+  { n: '∞', l: 'Food & drinks' },
+];
+const ticker = [...LINEUP.night, ...LINEUP.unlimited].map((i) => i.t).concat(['Stay packages', 'Poolside celebrations']);
+
+const eventSchema = [{
+  '@type': 'Event',
+  name: EVENT.title,
+  description: `${EVENT.tagline}: New Year's Eve at ${SITE.name}, Electronic City. ${EVENT.format}. 4+ celebrity DJs, belly dancers, live dhol, fireworks and the countdown, with unlimited food and drinks, VIP zones, family areas, a selfie zone and fun activities.`,
+  startDate: EVENT.startsAt,
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  location: { '@id': `${SITE.url}/#resort` },
+  organizer: [{ '@id': `${SITE.url}/#resort` }, { '@type': 'Organization', name: EVENT.presentedWith }],
+  image: designs.map((d) => abs(posterJpg(d.art))),
+  url: abs(EVENT.href),
+}];
+
+const phoneIcon = 'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z';
+const dlIcon = 'M12 3v12M7 10l5 5 5-5M5 21h14';
+---
+<Base
+  title="Amazonia 2027 New Year's Eve Party in Electronic City"
+  description="Amazonia 2027 at Gold Coins Club & Resort: New Year's Eve, 31 Dec from 8 PM. 4+ celebrity DJs, two stages, fireworks, unlimited food and drinks. Book now."
+  ogImage={posterJpg(handsUp.art)}
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Events', href: EVENT.href }]}
+  schema={eventSchema}
+>
+  <div class="nye">
+    <!-- ================= HERO ================= -->
+    <section class="nye-hero">
+      <div class="nye-sparks" aria-hidden="true"></div>
+      <div class="nye-ghost" aria-hidden="true">2027</div>
+
+      <div class="wrap-wide relative grid items-center gap-10 pt-32 pb-16 md:pt-36 md:pb-24 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
+        <div class="min-w-0">
+          <p class="nye-kicker"><span class="nye-live-dot" aria-hidden="true"></span>{EVENT.tagline}</p>
+          <h1 class="nye-h1">
+            <span class="nye-brand">{EVENT.name}</span>
+            <span class="nye-h1-sub">New Year's Eve Party in Electronic City</span>
+          </h1>
+          <p class="nye-lede">
+            Ring in 2027 at {SITE.name}. One pass, two stages and a night that does not hold back:
+            4+ celebrity DJs, belly dancers, live dhol, fireworks and the countdown to midnight,
+            with unlimited food and drinks all night.
+          </p>
+
+          <ul class="nye-chips">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>{EVENT.dateDisplay}</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg>{EVENT.timeDisplay}</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>Electronic City, Bengaluru</li>
+          </ul>
+
+          <div class="nye-countdown" data-countdown data-start={EVENT.startsAt} data-end={EVENT.endsAt}>
+            <p class="nye-cd-label" data-cd-label>The countdown has begun</p>
+            <div class="nye-cd-grid" data-cd-grid>
+              {['Days', 'Hours', 'Mins', 'Secs'].map((u) => (
+                <div class="nye-cd-cell"><span class="nye-cd-num" data-cd={u.toLowerCase()}>--</span><span class="nye-cd-unit">{u}</span></div>
+              ))}
+            </div>
+          </div>
+
+          <div class="nye-book" id="book">
+            <div class="nye-book-head">
+              <p class="nye-book-title">Book Now</p>
+              <p class="nye-book-note">Tap a number to call</p>
+            </div>
+            <ul class="nye-phones">
+              {EVENT.phones.map((p) => (
+                <li><a href={`tel:${p.tel}`} data-phone class="nye-phone" aria-label={`Call ${p.display} to book`}>
+                  <span class="nye-phone-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d={phoneIcon} /></svg></span>
+                  {p.display}
+                </a></li>
+              ))}
+            </ul>
+            <p class="nye-apps">Also on {EVENT.ticketApps.slice(0, -1).join(', ')} and {EVENT.ticketApps.at(-1)}.</p>
+          </div>
+        </div>
+
+        <!-- Teaser: silent loop in a phone frame, no player controls -->
+        <div class="nye-phoneframe">
+          <div class="nye-phoneframe-glow" aria-hidden="true"></div>
+          <div class="nye-vid">
+            <video data-teaser muted loop playsinline disablepictureinpicture disableremoteplayback preload="none"
+              width="1080" height="1920" poster={`${STILL}.webp`} aria-label={`${EVENT.name} teaser`}>
+              <source src={VIDEO} type="video/mp4" />
+            </video>
+            <span class="nye-vid-badge"><span class="nye-live-dot" aria-hidden="true"></span>Teaser</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TICKER ================= -->
+    <div class="nye-ticker" aria-label="What's on the night">
+      <div class="nye-ticker-track">
+        {[0, 1].map((copy) => (
+          <ul aria-hidden={copy === 1 ? 'true' : undefined}>
+            {ticker.map((t) => <li>{t}<span class="nye-star" aria-hidden="true">✦</span></li>)}
+          </ul>
+        ))}
+      </div>
+    </div>
+
+    <!-- ================= NUMBERS + FACTS ================= -->
+    <section class="nye-numbers">
+      <div class="wrap">
+        <h2 class="sr-only">The night in numbers</h2>
+        <ul class="nye-stats">
+          {stats.map((s) => (<li><span class="nye-stat-n">{s.n}</span><span class="nye-stat-l">{s.l}</span></li>))}
+        </ul>
+        <dl class="nye-facts">
+          {facts.map((f) => (<div><dt>{f.k}</dt><dd>{f.v}</dd></div>))}
+        </dl>
+      </div>
+    </section>
+
+    <!-- ================= LINE-UP ================= -->
+    <section class="section-sm nye-lineup">
+      <div class="wrap">
+        <div class="mb-10 max-w-3xl md:mb-14">
+          <p class="eyebrow mb-3">What's on the night</p>
+          <h2>One pass. Two stages. Everything included.</h2>
+          <p class="mt-4 text-lg text-[color:var(--color-ink-muted)]">
+            The show on one side, and on the other, everything your pass gives you without limit.
+          </p>
+        </div>
+
+        {[
+          { h: 'The Night', sub: 'Music, performers and midnight', items: LINEUP.night, tone: 'dark' },
+          { h: 'Unlimited', sub: 'Included with your pass', items: LINEUP.unlimited, tone: 'light' },
+        ].map((g) => (
+          <div class={`nye-group nye-group-${g.tone}`}>
+            <div class="nye-group-head"><h3>{g.h}</h3><p>{g.sub}</p></div>
+            <ul class="nye-tiles">
+              {g.items.map((it) => (
+                <li class="nye-tile">
+                  <span class="nye-tile-ico" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={it.icon} /></svg>
+                  </span>
+                  <span class="nye-tile-t">{it.t}</span>
+                  <span class="nye-tile-d">{it.d}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- ================= TIMELINE ================= -->
+    <section class="nye-timeline section-sm">
+      <div class="wrap">
+        <div class="mb-10 max-w-3xl md:mb-14">
+          <p class="nye-kicker">How the night unfolds</p>
+          <h2>From 8 PM to the first minute of 2027</h2>
+        </div>
+        <ol class="nye-steps">
+          {TIMELINE.map((s, i) => (
+            <li class="nye-step">
+              <span class="nye-step-dot" aria-hidden="true">{i + 1}</span>
+              <p class="nye-step-time">{s.time}</p>
+              <h3>{s.t}</h3>
+              <p class="nye-step-d">{s.d}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= ARTWORK ================= -->
+    <section class="nye-art section-sm" id="posters">
+      <div class="wrap">
+        <div class="mb-10 max-w-3xl md:mb-16">
+          <p class="nye-kicker">The artwork</p>
+          <h2>Three looks, one night</h2>
+          <p class="nye-sub">
+            Each look comes in several sizes. Tap a picture to see it full size, or download the
+            size you need for your Status, the group chat or the office notice board.
+          </p>
+        </div>
+
+        <!-- 01 · Hands Up — wide -->
+        <article class="nye-feature nye-feature-wide">
+          <button type="button" class="nye-media nye-media-wide" data-lightbox="0" aria-label={`View full size: ${handsUp.name}`}>
+            <picture>
+              <source type="image/webp" srcset={posterSrcset(handsUp.art)} sizes="(max-width: 1280px) 92vw, 1200px" />
+              <img src={posterJpg(handsUp.art)} alt={handsUp.art.alt} width={handsUp.art.width} height={handsUp.art.height} loading="lazy" decoding="async" />
+            </picture>
+            <span class="nye-zoom" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          </button>
+          <div class="nye-detail nye-detail-wide">
+            <div>
+              <p class="nye-num">01</p>
+              <p class="nye-fkicker">{handsUp.kicker}</p>
+              <h3>{handsUp.name}</h3>
+              <p class="nye-palette"><span class="nye-swatch nye-swatch-green" aria-hidden="true"></span>{handsUp.palette}</p>
+            </div>
+            <p class="nye-desc">{handsUp.description}</p>
+            <div class="nye-feat">
+              <p class="nye-feat-h">On this artwork</p>
+              <ul class="nye-feats">{handsUp.features.map((f) => <li>{f}</li>)}</ul>
+            </div>
+            <div class="nye-dls">
+              <p class="nye-feat-h">Download · {handsUp.versions.length} sizes</p>
+              <ul>{handsUp.versions.map((v) => (
+                <li><a href={posterJpg(posterBySlug(v.slug))} download={`${v.slug}.jpg`} class="nye-dl">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d={dlIcon} /></svg>{v.label}
+                </a></li>
+              ))}</ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- 02 · Selfie Crew — tall, beside its details -->
+        <article class="nye-feature nye-feature-split">
+          <button type="button" class="nye-media nye-media-tall" data-lightbox="1" aria-label={`View full size: ${selfie.name}`}>
+            <picture>
+              <source type="image/webp" srcset={posterSrcset(selfie.art)} sizes="(max-width: 768px) 80vw, 380px" />
+              <img src={posterJpg(selfie.art)} alt={selfie.art.alt} width={selfie.art.width} height={selfie.art.height} loading="lazy" decoding="async" />
+            </picture>
+            <span class="nye-zoom" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          </button>
+          <div class="nye-detail">
+            <p class="nye-num">02</p>
+            <p class="nye-fkicker">{selfie.kicker}</p>
+            <h3>{selfie.name}</h3>
+            <p class="nye-palette"><span class="nye-swatch nye-swatch-gold" aria-hidden="true"></span>{selfie.palette}</p>
+            <p class="nye-desc">{selfie.description}</p>
+            <div class="nye-feat">
+              <p class="nye-feat-h">On this artwork</p>
+              <ul class="nye-feats">{selfie.features.map((f) => <li>{f}</li>)}</ul>
+            </div>
+            <blockquote class="nye-quote">“The people you come with, the noise and the lights.”</blockquote>
+            <div class="nye-dls">
+              <p class="nye-feat-h">Download</p>
+              <ul>{selfie.versions.map((v) => (
+                <li><a href={posterJpg(posterBySlug(v.slug))} download={`${v.slug}.jpg`} class="nye-dl">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d={dlIcon} /></svg>{v.label}
+                </a></li>
+              ))}</ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- 03 · Red Carpet — wide -->
+        <article class="nye-feature nye-feature-wide">
+          <button type="button" class="nye-media nye-media-wide" data-lightbox="2" aria-label={`View full size: ${redCarpet.name}`}>
+            <picture>
+              <source type="image/webp" srcset={posterSrcset(redCarpet.art)} sizes="(max-width: 1280px) 92vw, 1200px" />
+              <img src={posterJpg(redCarpet.art)} alt={redCarpet.art.alt} width={redCarpet.art.width} height={redCarpet.art.height} loading="lazy" decoding="async" />
+            </picture>
+            <span class="nye-zoom" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          </button>
+          <div class="nye-detail nye-detail-wide">
+            <div>
+              <p class="nye-num">03</p>
+              <p class="nye-fkicker">{redCarpet.kicker}</p>
+              <h3>{redCarpet.name}</h3>
+              <p class="nye-palette"><span class="nye-swatch nye-swatch-red" aria-hidden="true"></span>{redCarpet.palette}</p>
+            </div>
+            <p class="nye-desc">{redCarpet.description}</p>
+            <div class="nye-feat">
+              <p class="nye-feat-h">On this artwork</p>
+              <ul class="nye-feats">{redCarpet.features.map((f) => <li>{f}</li>)}</ul>
+            </div>
+            <div class="nye-dls">
+              <p class="nye-feat-h">Download · {redCarpet.versions.length} sizes</p>
+              <ul>{redCarpet.versions.map((v) => (
+                <li><a href={posterJpg(posterBySlug(v.slug))} download={`${v.slug}.jpg`} class="nye-dl">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d={dlIcon} /></svg>{v.label}
+                </a></li>
+              ))}</ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= STAY ================= -->
+    <section class="section-sm">
+      <div class="wrap">
+        <div class="nye-stay">
+          <div>
+            <p class="eyebrow mb-3">Also on offer</p>
+            <h2>Stay packages &amp; poolside celebrations</h2>
+            <p class="mt-4 text-[color:var(--color-ink-muted)]">
+              Make a night of it. Check in, celebrate, and wake up here on New Year's Day instead of
+              driving home after midnight. Ask about stay packages when you call to book your passes.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a href="/stay/" class="btn btn-primary">See the rooms</a>
+              <a href="#book" class="btn btn-secondary">Call to book</a>
+            </div>
+          </div>
+          <ul class="nye-stay-points">
+            <li><strong>Skip the drive home</strong><span>Your room is on the same campus as the party.</span></li>
+            <li><strong>Poolside celebrations</strong><span>Part of the night, as the posters promise.</span></li>
+            <li><strong>Free on-site parking</strong><span>Arrive early, leave the car till morning.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VENUE ================= -->
+    <section class="nye-venue">
+      <div class="wrap grid gap-8 md:grid-cols-[1.2fr_1fr] md:items-center">
+        <div>
+          <p class="eyebrow mb-3">The venue</p>
+          <h2>{SITE.name}</h2>
+          <p class="mt-3 text-[color:var(--color-ink-muted)]">{ADDRESS.full}</p>
+          <p class="mt-3 text-sm">
+            <a href="/contact/" class="underline">Drive times and how to find us</a> ·
+            <a href="/gallery/" class="underline">See the resort</a>
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 md:justify-end">
+          <a href={ADDRESS.directionsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Get directions</a>
+          <a href="/enquire/" class="btn btn-primary">Send an enquiry</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FINAL BOOKING ================= -->
+    <section class="nye-final">
+      <div class="nye-sparks" aria-hidden="true"></div>
+      <div class="wrap relative text-center">
+        <p class="nye-kicker justify-center">{EVENT.dateDisplay} · {EVENT.timeDisplay}</p>
+        <h2>Book your pass for {EVENT.name}</h2>
+        <p class="nye-sub mx-auto">Call any of these numbers and we will hold your passes.</p>
+        <ul class="nye-final-phones">
+          {EVENT.phones.map((p, i) => (
+            <li><a href={`tel:${p.tel}`} data-phone class="nye-final-phone">
+              <span class="nye-final-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={phoneIcon} /></svg></span>
+              <span>
+                <span class="nye-final-k">Booking line {i + 1}</span>
+                <span class="nye-final-v">{p.display}</span>
+              </span>
+            </a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- Full-size viewer -->
+  <dialog id="nye-lightbox" class="nye-lb" aria-label="Artwork viewer">
+    <div class="nye-lb-inner">
+      <button type="button" class="nye-lb-btn nye-lb-close" data-lb-close aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <button type="button" class="nye-lb-btn nye-lb-prev" data-lb-dir="-1" aria-label="Previous">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <figure class="nye-lb-fig">
+        <img data-lb-img alt="" width="2160" height="3840" />
+        <figcaption><span data-lb-title></span><span class="nye-lb-count" data-lb-count></span></figcaption>
+      </figure>
+      <button type="button" class="nye-lb-btn nye-lb-next" data-lb-dir="1" aria-label="Next">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <script is:inline type="application/json" id="nye-art" set:html={JSON.stringify(shown.map((d) => ({
+    title: d.name, alt: d.art.alt, w: d.art.width, h: d.art.height,
+    src: posterLargest(d.art), srcset: posterSrcset(d.art),
+  })))}></script>
+</Base>
+
+<script>
+  /* ---- Countdown ---- */
+  const cd = document.querySelector<HTMLElement>('[data-countdown]');
+  if (cd) {
+    const start = Date.parse(cd.dataset.start || '');
+    const end = Date.parse(cd.dataset.end || '');
+    const label = cd.querySelector<HTMLElement>('[data-cd-label]')!;
+    const grid = cd.querySelector<HTMLElement>('[data-cd-grid]')!;
+    const cell = (k: string) => cd.querySelector<HTMLElement>(`[data-cd="${k}"]`)!;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const tick = () => {
+      const now = Date.now();
+      if (now >= end) { label.textContent = 'Thank you for celebrating 2027 with us'; grid.hidden = true; return false; }
+      if (now >= start) { label.textContent = 'The party is on right now'; grid.hidden = true; return true; }
+      let s = Math.floor((start - now) / 1000);
+      const d = Math.floor(s / 86400); s -= d * 86400;
+      const h = Math.floor(s / 3600); s -= h * 3600;
+      const m = Math.floor(s / 60); s -= m * 60;
+      cell('days').textContent = String(d); cell('hours').textContent = pad(h);
+      cell('mins').textContent = pad(m); cell('secs').textContent = pad(s);
+      return true;
+    };
+    if (tick()) { const t = setInterval(() => { if (!tick()) clearInterval(t); }, 1000); }
+  }
+
+  /* ---- Teaser: silent autoplay loop while on screen (still frame on
+     data-saver or reduced motion) ---- */
+  const tv = document.querySelector<HTMLVideoElement>('[data-teaser]');
+  if (tv) {
+    const conn = (navigator as any).connection;
+    const cheap = conn?.saveData || /2g/.test(conn?.effectiveType ?? '');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!cheap && !reduce) {
+      tv.muted = true;
+      new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { if (tv.preload === 'none') tv.preload = 'auto'; tv.play().catch(() => {}); }
+        else tv.pause();
+      }), { threshold: 0.25 }).observe(tv);
+    }
+  }
+
+  /* ---- Lightbox ---- */
+  type P = { title: string; alt: string; w: number; h: number; src: string; srcset: string };
+  const data: P[] = JSON.parse(document.getElementById('nye-art')?.textContent || '[]');
+  const lb = document.getElementById('nye-lightbox') as HTMLDialogElement | null;
+  if (lb && data.length && typeof lb.showModal === 'function') {
+    const img = lb.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const title = lb.querySelector<HTMLElement>('[data-lb-title]')!;
+    const count = lb.querySelector<HTMLElement>('[data-lb-count]')!;
+    let cur = 0;
+    const show = (i: number) => {
+      cur = (i + data.length) % data.length;
+      const d = data[cur];
+      img.removeAttribute('srcset'); img.src = '';
+      img.width = d.w; img.height = d.h;
+      img.srcset = d.srcset; img.sizes = '(max-width: 768px) 100vw, 80vw';
+      img.src = d.src; img.alt = d.alt;
+      title.textContent = d.title; count.textContent = `${cur + 1} / ${data.length}`;
+    };
+    document.querySelectorAll<HTMLElement>('[data-lightbox]').forEach((b) =>
+      b.addEventListener('click', () => { show(Number(b.dataset.lightbox)); lb.showModal(); }));
+    lb.querySelectorAll<HTMLElement>('[data-lb-dir]').forEach((b) =>
+      b.addEventListener('click', () => show(cur + Number(b.dataset.lbDir))));
+    lb.querySelector('[data-lb-close]')!.addEventListener('click', () => lb.close());
+    lb.addEventListener('click', (e) => { if (e.target === lb || e.target === lb.firstElementChild) lb.close(); });
+    lb.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(cur + 1);
+      else if (e.key === 'ArrowLeft') show(cur - 1);
+    });
+    let x0 = 0;
+    lb.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+    });
+  }
+</script>
+
+<style>
+  .nye { --ink-dark: #070a06; --gold: var(--color-gold-bright); overflow-x: clip; }
+  .nye h2 { font-size: clamp(1.6rem, 3.4vw, 2.5rem); }
+  .nye-kicker {
+    display: flex; align-items: center; gap: .55rem; margin: 0 0 .8rem;
+    font-size: .72rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--gold);
+  }
+  .nye-sub { margin-top: 1rem; max-width: 40rem; font-size: 1.05rem; color: rgba(247, 242, 231, .72); }
+
+  .nye-sparks {
+    position: absolute; inset: 0; pointer-events: none; opacity: .55;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 22%, #fff3a6, transparent 60%),
+      radial-gradient(2px 2px at 78% 12%, #f1d60a, transparent 60%),
+      radial-gradient(1.5px 1.5px at 44% 68%, #fff3a6, transparent 60%),
+      radial-gradient(2px 2px at 88% 58%, #f1d60a, transparent 60%),
+      radial-gradient(1.2px 1.2px at 26% 84%, #fff, transparent 60%),
+      radial-gradient(1.8px 1.8px at 62% 36%, #f1d60a, transparent 60%),
+      radial-gradient(1.2px 1.2px at 6% 52%, #fff, transparent 60%),
+      radial-gradient(1.5px 1.5px at 94% 88%, #fff3a6, transparent 60%);
+    background-size: 520px 520px; animation: nye-drift 40s linear infinite;
+  }
+  @keyframes nye-drift { to { background-position: 0 -520px; } }
+
+  /* ================= HERO ================= */
+  .nye-hero {
+    position: relative; overflow: hidden; isolation: isolate; color: #f7f2e7;
+    background:
+      radial-gradient(60% 55% at 80% 20%, rgba(241, 214, 10, .16), transparent 65%),
+      radial-gradient(70% 60% at 10% 90%, rgba(27, 120, 40, .45), transparent 70%),
+      radial-gradient(50% 40% at 50% 0%, rgba(113, 0, 0, .35), transparent 70%),
+      var(--ink-dark);
+  }
+  .nye-ghost {
+    position: absolute; right: -2vw; bottom: -6vw; z-index: -1; pointer-events: none;
+    font-family: var(--font-display); font-weight: 700; font-size: clamp(9rem, 30vw, 26rem); line-height: 1;
+    color: transparent; -webkit-text-stroke: 1px rgba(241, 214, 10, .12);
+  }
+  .nye-live-dot { position: relative; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 999px; background: var(--gold); }
+  .nye-hero .nye-kicker { align-items: flex-start; }
+  .nye-hero .nye-kicker .nye-live-dot { margin-top: .3em; }
+  .nye-live-dot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: nye-ping 1.6s ease-out infinite; }
+  @keyframes nye-ping { to { transform: scale(2.8); opacity: 0; } }
+
+  .nye-h1 { margin: 0; color: #fff; }
+  .nye-brand {
+    display: block; font-size: clamp(2.6rem, 7.5vw, 5.6rem); line-height: .95; letter-spacing: .01em;
+    background: linear-gradient(100deg, #b8860b 0%, #fff6b8 22%, var(--gold) 40%, #b8860b 60%, #fff6b8 80%, var(--gold) 100%);
+    background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: nye-shine 7s ease-in-out infinite; filter: drop-shadow(0 6px 30px rgba(241, 214, 10, .22));
+  }
+  @keyframes nye-shine { 50% { background-position: 100% 0; } }
+  .nye-h1-sub { display: block; margin-top: .6rem; font-size: clamp(1.3rem, 3vw, 2.2rem); line-height: 1.15; color: #fff; }
+  .nye-lede { margin-top: 1.25rem; max-width: 36rem; font-size: 1.05rem; line-height: 1.65; color: rgba(247, 242, 231, .8); }
+
+  .nye-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .nye-chips li {
+    display: inline-flex; align-items: center; gap: .5rem; padding: .5rem .9rem; border-radius: 999px;
+    font-size: .85rem; font-weight: 600; color: #fff;
+    background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16); backdrop-filter: blur(6px);
+  }
+  .nye-chips svg { color: var(--gold); flex: 0 0 auto; }
+
+  .nye-countdown { margin-top: 1.75rem; }
+  .nye-cd-label { margin: 0 0 .6rem; font-size: .7rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: rgba(247, 242, 231, .6); }
+  .nye-cd-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; max-width: 26rem; }
+  .nye-cd-cell {
+    position: relative; display: flex; flex-direction: column; align-items: center; padding: .8rem .25rem .6rem;
+    border-radius: 14px; overflow: hidden; background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02));
+    border: 1px solid rgba(241, 214, 10, .35);
+  }
+  .nye-cd-cell::before { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: rgba(0, 0, 0, .35); }
+  .nye-cd-num { font-family: var(--font-display); font-size: clamp(1.5rem, 4.5vw, 2.3rem); font-weight: 700; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+  .nye-cd-unit { margin-top: .4rem; font-size: .6rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+
+  .nye-book {
+    margin-top: 1.75rem; padding: 1.1rem; border-radius: 18px; scroll-margin-top: 140px;
+    background: linear-gradient(160deg, rgba(13, 56, 2, .92), rgba(9, 42, 1, .92));
+    border: 1px solid rgba(205, 174, 0, .6); box-shadow: 0 24px 60px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+  .nye-book-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; margin-bottom: .8rem; }
+  .nye-book-title { margin: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+  .nye-book-note { margin: 0; font-size: .75rem; color: rgba(247, 242, 231, .6); }
+  .nye-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.75rem, 1fr)); gap: .5rem; margin: 0; padding: 0; list-style: none; }
+  .nye-phone {
+    display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 48px; padding: .35rem 1rem .35rem .35rem;
+    border-radius: 999px; white-space: nowrap; text-decoration: none; font-size: .95rem; font-weight: 700;
+    color: var(--color-forest-deep); background: linear-gradient(180deg, #fff07a, var(--gold) 45%, var(--color-gold));
+    box-shadow: 0 6px 18px rgba(205, 174, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .6); transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .nye-phone:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(205, 174, 0, .45); }
+  .nye-phone-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; color: var(--gold); background: var(--color-forest-deep); }
+  .nye-apps { margin: .75rem 0 0; font-size: .78rem; color: rgba(247, 242, 231, .6); }
+
+  .nye-phoneframe { position: relative; width: min(100%, 330px); margin-inline: auto; }
+  .nye-phoneframe-glow { position: absolute; inset: 8% -18%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(241, 214, 10, .35), transparent); filter: blur(30px); }
+  .nye-vid {
+    position: relative; aspect-ratio: 9 / 16; border-radius: 34px; overflow: hidden; background: #000;
+    border: 8px solid #141912; box-shadow: 0 0 0 1px rgba(241, 214, 10, .5), 0 40px 90px rgba(0, 0, 0, .65);
+    transform: rotate(2.5deg); transition: transform .4s cubic-bezier(.2, .8, .2, 1);
+  }
+  .nye-vid:hover { transform: rotate(0deg) translateY(-4px); }
+  .nye-vid video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .nye-vid-badge {
+    position: absolute; top: 14px; left: 14px; display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .65rem;
+    border-radius: 999px; font-size: .62rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #fff;
+    background: rgba(0, 0, 0, .5); backdrop-filter: blur(6px);
+  }
+  .nye-vid-badge .nye-live-dot { width: 6px; height: 6px; background: #ff4d4d; }
+
+  /* ================= TICKER ================= */
+  .nye-ticker { overflow: hidden; padding-block: .9rem; color: var(--color-forest-deep); background: linear-gradient(90deg, #c9a400, var(--gold), #e6c200); border-block: 1px solid rgba(0, 0, 0, .2); }
+  .nye-ticker-track { display: flex; width: max-content; animation: nye-marquee 38s linear infinite; }
+  .nye-ticker:hover .nye-ticker-track { animation-play-state: paused; }
+  .nye-ticker ul { display: flex; margin: 0; padding: 0; list-style: none; }
+  .nye-ticker li { display: flex; align-items: center; white-space: nowrap; font-family: var(--font-display); font-weight: 700; font-size: 1rem; letter-spacing: .1em; text-transform: uppercase; }
+  .nye-star { margin-inline: 1.4rem; font-size: .8rem; opacity: .7; }
+  @keyframes nye-marquee { to { transform: translateX(-50%); } }
+
+  /* ================= NUMBERS ================= */
+  .nye-numbers { padding-block: 3rem 2.5rem; background: var(--color-canvas); }
+  .nye-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem 1rem; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 768px) { .nye-stats { grid-template-columns: repeat(4, 1fr); } }
+  .nye-stats li { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .nye-stat-n { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1; background: linear-gradient(180deg, var(--color-forest), #2d6a12); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .nye-stat-l { margin-top: .4rem; font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--color-burgundy); }
+  .nye-facts { display: grid; grid-template-columns: repeat(2, 1fr); margin: 2.5rem 0 0; border-radius: 18px; overflow: hidden; border: 1px solid var(--color-line); background: #fff; }
+  @media (min-width: 900px) { .nye-facts { grid-template-columns: repeat(4, 1fr); } }
+  .nye-facts > div { padding: 1.1rem 1.2rem; border-top: 1px solid var(--color-line); }
+  .nye-facts > div:nth-child(-n+2) { border-top: 0; }
+  .nye-facts > div:nth-child(even) { border-left: 1px solid var(--color-line); }
+  @media (min-width: 900px) { .nye-facts > div { border-top: 0; } .nye-facts > div + div { border-left: 1px solid var(--color-line); } }
+  .nye-facts dt { font-size: .64rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--color-ink-muted); }
+  .nye-facts dd { margin: .3rem 0 0; font-weight: 600; color: var(--color-ink); }
+
+  /* ================= LINE-UP ================= */
+  .nye-lineup { background: var(--color-canvas-alt); }
+  .nye-group { margin-top: 1.5rem; padding: clamp(1rem, 3vw, 1.4rem); border-radius: 22px; }
+  .nye-group:first-of-type { margin-top: 0; }
+  .nye-group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-bottom: 1.1rem; }
+  .nye-group-head h3 { margin: 0; font-size: 1.5rem; letter-spacing: .1em; text-transform: uppercase; }
+  .nye-group-head p { margin: 0; font-size: .85rem; }
+  .nye-group-dark { color: #fff; background: radial-gradient(80% 120% at 100% 0%, rgba(241, 214, 10, .12), transparent 60%), linear-gradient(135deg, #0f2a08, var(--ink-dark)); }
+  .nye-group-dark h3 { color: var(--gold); }
+  .nye-group-dark .nye-group-head p { color: rgba(247, 242, 231, .6); }
+  .nye-group-light { background: #fff; border: 1px solid var(--color-line); }
+  .nye-group-light .nye-group-head p { color: var(--color-ink-muted); }
+  .nye-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 768px) { .nye-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .nye-tile { display: flex; flex-direction: column; gap: .35rem; padding: 1rem; border-radius: 16px; transition: transform .2s ease, border-color .2s ease; }
+  .nye-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  @media (min-width: 768px) { .nye-tile:last-child:nth-child(odd) { grid-column: auto; } }
+  .nye-tile:hover { transform: translateY(-3px); }
+  .nye-group-dark .nye-tile { background: rgba(255, 255, 255, .05); border: 1px solid rgba(241, 214, 10, .22); }
+  .nye-group-dark .nye-tile:hover { border-color: rgba(241, 214, 10, .6); }
+  .nye-group-light .nye-tile { background: var(--color-canvas); border: 1px solid var(--color-line); }
+  .nye-group-light .nye-tile:hover { border-color: var(--color-gold); }
+  .nye-tile-ico { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: .35rem; border-radius: 14px; }
+  .nye-group-dark .nye-tile-ico { color: var(--color-forest-deep); background: linear-gradient(180deg, var(--gold), var(--color-gold)); }
+  .nye-group-light .nye-tile-ico { color: var(--gold); background: var(--color-forest); }
+  .nye-tile-t { font-weight: 700; font-size: 1rem; line-height: 1.25; }
+  .nye-tile-d { font-size: .84rem; line-height: 1.45; }
+  .nye-group-dark .nye-tile-d { color: rgba(247, 242, 231, .65); }
+  .nye-group-light .nye-tile-d { color: var(--color-ink-muted); }
+
+  /* ================= TIMELINE ================= */
+  .nye-timeline { color: #f7f2e7; background: linear-gradient(180deg, var(--color-forest), var(--color-forest-deep)); }
+  .nye-timeline h2, .nye-timeline h3 { color: #fff; }
+  .nye-steps { position: relative; display: grid; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 900px) {
+    .nye-steps { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .nye-steps::before { content: ''; position: absolute; top: 22px; left: 22px; right: 22px; height: 2px; background: linear-gradient(90deg, var(--gold), rgba(241, 214, 10, .15)); }
+  }
+  .nye-step { position: relative; padding: 0 0 0 3.6rem; }
+  @media (min-width: 900px) { .nye-step { padding: 4rem 0 0; } }
+  .nye-step-dot { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; color: var(--color-forest-deep); background: var(--gold); box-shadow: 0 0 0 6px rgba(241, 214, 10, .15); }
+  .nye-step-time { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; color: var(--gold); }
+  .nye-step h3 { margin: .2rem 0 0; font-size: 1.15rem; }
+  .nye-step-d { margin: .4rem 0 0; font-size: .93rem; color: rgba(247, 242, 231, .72); }
+
+  /* ================= ARTWORK ================= */
+  .nye-art { color: #f7f2e7; background: radial-gradient(60% 40% at 90% 0%, rgba(241, 214, 10, .1), transparent 60%), var(--ink-dark); }
+  .nye-art h2, .nye-art h3 { color: #fff; }
+  .nye-feature { margin-top: clamp(2.5rem, 6vw, 5rem); }
+  .nye-feature:first-of-type { margin-top: 0; }
+
+  .nye-media {
+    position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in; overflow: hidden;
+    border-radius: 20px; background: #000;
+    box-shadow: 0 0 0 1px rgba(241, 214, 10, .35), 0 30px 70px rgba(0, 0, 0, .55);
+    transition: box-shadow .3s ease, transform .3s ease;
+  }
+  .nye-media:hover { box-shadow: 0 0 0 1px rgba(241, 214, 10, .8), 0 36px 80px rgba(0, 0, 0, .6); transform: translateY(-3px); }
+  .nye-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s ease; }
+  .nye-media:hover img { transform: scale(1.02); }
+  .nye-media-wide { aspect-ratio: 2 / 1; }
+  .nye-media-tall { aspect-ratio: 9 / 16; width: min(100%, 380px); margin-inline: auto; }
+  .nye-zoom { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 999px; color: #fff; background: rgba(0, 0, 0, .6); backdrop-filter: blur(4px); }
+
+  .nye-detail { margin-top: 1.5rem; }
+  .nye-detail-wide { display: grid; gap: 1.5rem; }
+  @media (min-width: 768px) { .nye-detail-wide { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .nye-detail-wide { grid-template-columns: .9fr 1.3fr 1fr 1fr; align-items: start; } }
+  .nye-feature-split { display: grid; gap: 1.5rem; }
+  @media (min-width: 768px) {
+    .nye-feature-split { grid-template-columns: minmax(0, 380px) 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+    .nye-feature-split .nye-detail { margin-top: 0; }
+  }
+
+  .nye-num { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 2.6rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px rgba(241, 214, 10, .7); }
+  .nye-fkicker { margin: .5rem 0 0; font-size: .66rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+  .nye-feature h3 { margin: .3rem 0 0; font-size: clamp(1.5rem, 2.6vw, 2rem); }
+  .nye-palette { display: flex; align-items: center; gap: .5rem; margin: .5rem 0 0; font-size: .82rem; color: rgba(247, 242, 231, .6); }
+  .nye-swatch { width: 14px; height: 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .4); }
+  .nye-swatch-green { background: #1b8a3a; }
+  .nye-swatch-red { background: #9b1428; }
+  .nye-swatch-gold { background: #d4a531; }
+  .nye-desc { margin: 0; font-size: .97rem; line-height: 1.7; color: rgba(247, 242, 231, .84); }
+  .nye-feature-split .nye-desc { margin-top: 1rem; }
+  .nye-feat { padding: .9rem 1rem; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); }
+  .nye-feature-split .nye-feat { margin-top: 1.1rem; }
+  .nye-feat-h { margin: 0 0 .45rem; font-size: .64rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+  .nye-feats { margin: 0; padding: 0; list-style: none; }
+  .nye-feats li { position: relative; padding: .2rem 0 .2rem 1.35rem; font-size: .88rem; color: #fff; }
+  .nye-feats li::before { content: ''; position: absolute; left: 0; top: .55rem; width: .7rem; height: .4rem; border-left: 2px solid var(--gold); border-bottom: 2px solid var(--gold); transform: rotate(-45deg); }
+  .nye-quote { margin: 1.25rem 0 0; padding-left: 1rem; border-left: 3px solid var(--gold); font-family: var(--font-accent); font-style: italic; font-size: 1.2rem; color: #fff; }
+  .nye-dls ul { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+  .nye-feature-split .nye-dls { margin-top: 1.25rem; }
+  .nye-dl {
+    display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .4rem .8rem; border-radius: 999px;
+    font-size: .76rem; font-weight: 700; color: #fff; text-decoration: none; white-space: nowrap;
+    border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .04); transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .nye-dl svg { color: var(--gold); }
+  .nye-dl:hover { color: var(--color-forest-deep); background: var(--gold); border-color: var(--gold); }
+  .nye-dl:hover svg { color: var(--color-forest-deep); }
+
+  /* ================= STAY ================= */
+  .nye-stay { display: grid; gap: 2rem; padding: clamp(1.5rem, 4vw, 3rem); border-radius: 24px; background: radial-gradient(70% 90% at 100% 0%, rgba(241, 214, 10, .22), transparent 60%), linear-gradient(135deg, #fffaf0, #f3ead2); border: 1px solid rgba(205, 174, 0, .5); }
+  @media (min-width: 900px) { .nye-stay { grid-template-columns: 1.3fr 1fr; align-items: center; } }
+  .nye-stay-points { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+  .nye-stay-points li { position: relative; display: flex; flex-direction: column; gap: .15rem; padding: 1rem 1.1rem 1rem 3.2rem; border-radius: 14px; background: #fff; border: 1px solid var(--color-line); }
+  .nye-stay-points li::before { content: '✦'; position: absolute; left: 1.1rem; top: 1rem; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 999px; font-size: .7rem; color: var(--gold); background: var(--color-forest); }
+  .nye-stay-points strong { color: var(--color-forest); }
+  .nye-stay-points span { font-size: .88rem; color: var(--color-ink-muted); }
+
+  /* ================= VENUE ================= */
+  .nye-venue { padding-block: 3rem; background: var(--color-canvas-alt); border-top: 1px solid var(--color-line); }
+
+  /* ================= FINAL ================= */
+  .nye-final { position: relative; overflow: hidden; padding-block: 4.5rem 5rem; color: #f7f2e7; background: radial-gradient(60% 80% at 50% 0%, rgba(241, 214, 10, .18), transparent 65%), linear-gradient(180deg, var(--color-forest-deep), var(--ink-dark)); }
+  .nye-final h2 { color: #fff; }
+  .nye-final-phones { display: grid; gap: .75rem; max-width: 56rem; margin: 2rem auto 0; padding: 0; list-style: none; }
+  @media (min-width: 768px) { .nye-final-phones { grid-template-columns: repeat(3, 1fr); } }
+  .nye-final-phone { display: flex; align-items: center; gap: .9rem; padding: 1rem 1.15rem; border-radius: 18px; text-align: left; text-decoration: none; color: #fff; background: rgba(255, 255, 255, .05); border: 1px solid rgba(205, 174, 0, .5); backdrop-filter: blur(6px); transition: background .15s ease, transform .15s ease, border-color .15s ease; }
+  .nye-final-phone:hover { background: rgba(241, 214, 10, .12); border-color: var(--gold); transform: translateY(-2px); }
+  .nye-final-ico { display: grid; place-items: center; flex: 0 0 auto; width: 46px; height: 46px; border-radius: 999px; color: var(--color-forest-deep); background: linear-gradient(180deg, var(--gold), var(--color-gold)); }
+  .nye-final-k { display: block; font-size: .64rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+  .nye-final-v { display: block; margin-top: .15rem; font-size: 1.25rem; font-weight: 700; letter-spacing: .02em; }
+
+  /* ================= LIGHTBOX ================= */
+  .nye-lb { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(4, 6, 3, .96); }
+  .nye-lb::backdrop { background: rgba(4, 6, 3, .9); }
+  .nye-lb-inner { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 56px 12px 12px; }
+  .nye-lb-fig { display: flex; flex-direction: column; align-items: center; max-height: 100%; margin: 0; }
+  .nye-lb-fig img { width: auto; height: auto; max-width: min(100%, 94vw); max-height: calc(100dvh - 120px); border-radius: 10px; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
+  .nye-lb-fig figcaption { display: flex; align-items: center; gap: 1rem; margin-top: .75rem; color: #fff; font-size: .9rem; font-weight: 600; }
+  .nye-lb-count { color: rgba(255, 255, 255, .55); font-weight: 500; }
+  .nye-lb-btn { position: absolute; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; cursor: pointer; color: #fff; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .25); transition: background .15s ease; }
+  .nye-lb-btn:hover { background: rgba(255, 255, 255, .22); }
+  .nye-lb-close { top: 10px; right: 12px; }
+  .nye-lb-prev { left: 12px; top: 50%; margin-top: -22px; }
+  .nye-lb-next { right: 12px; top: 50%; margin-top: -22px; }
+  @media (max-width: 640px) {
+    .nye-lb-prev, .nye-lb-next { top: auto; bottom: 14px; margin-top: 0; }
+    .nye-lb-inner { padding-bottom: 70px; }
+    .nye-lb-fig img { max-height: calc(100dvh - 170px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nye-sparks, .nye-brand, .nye-live-dot::after, .nye-ticker-track { animation: none; }
+    .nye-ticker { overflow-x: auto; }
+    .nye-vid, .nye-tile, .nye-phone, .nye-final-phone, .nye-media, .nye-media img { transition: none; }
+  }
+</style>

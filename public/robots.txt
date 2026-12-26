@@ -1,0 +1,26 @@
+User-agent: *
+Allow: /
+Disallow: /design-system/
+Disallow: /*?s=
+
+# AI crawlers — explicitly allowed. This is a deliberate visibility decision:
+# ChatGPT sources ~64% of its hotel citations from the property's own website.
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://www.goldcoinsresort.in/sitemap-index.xml

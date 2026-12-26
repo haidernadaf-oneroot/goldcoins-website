@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import RelatedLinks from '@components/RelatedLinks.astro';
+import CtaBand from '@components/CtaBand.astro';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf(),
+);
+const categories = [...new Set(posts.map((p) => p.data.category))];
+const fmt = (x: Date) => x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+<Base
+  title="Journal | Gold Coins Club & Resort, Electronic City"
+  description="Practical guides to planning a day outing, corporate offsite or celebration near Electronic City, Bangalore, from the team at Gold Coins Club & Resort."
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Journal', href: '/blog/' }]}
+>
+  <Hero video="/videos/water-court-dining-corridor-gold-coins.mp4" h1="Journal" height="full"
+    sub="Practical guides to planning a day out, an offsite or a celebration near Electronic City. Written by the people who run the place."
+    poster="/images/heroes/resort-lawns-morning-gold-coins-blog.jpg" posterAlt="Wide view across the resort lawns in morning light" />
+
+  <section class="section">
+    <div class="wrap">
+      {posts.length === 0 ? (
+        <p class="prose-col text-lg text-[color:var(--color-ink-muted)]">
+          The first articles are being written. In the meantime, the
+          <a href="/faq/" class="underline"> frequently asked questions</a> page answers most
+          of what people want to know.
+        </p>
+      ) : (
+        <>
+          <SectionHeader eyebrow={`${posts.length} article${posts.length === 1 ? '' : 's'}`}
+            title="Planning guides" intro={`Covering ${categories.join(', ').toLowerCase()}.`} />
+          <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {posts.map((p) => (
+              <li class="card reveal">
+                <a href={`/blog/${p.id}/`} class="flex h-full flex-col p-7 no-underline">
+                  <p class="eyebrow">{p.data.category}</p>
+                  <h2 class="mt-2 text-[length:var(--text-h3)]">{p.data.title}</h2>
+                  <p class="mt-3 flex-1 text-sm text-[color:var(--color-ink-muted)]">{p.data.excerpt}</p>
+                  <p class="mt-5 text-xs uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">
+                    {fmt(p.data.publishDate)} · {p.data.readingMinutes} min read
+                  </p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  </section>
+
+  <RelatedLinks links={[
+    { href: '/day-outing/', label: 'Day outing packages', blurb: 'Prices and inclusions' },
+    { href: '/near/electronic-city/', label: 'Near Electronic City', blurb: 'Drive times and routes' },
+    { href: '/corporate-team-outing/', label: 'Corporate offsites', blurb: 'For HR and admin teams' },
+    { href: '/faq/', label: 'Frequently asked questions', blurb: '45 answers' },
+    { href: '/gallery/', label: 'Gallery' },
+  ]} />
+
+  <CtaBand />
+</Base>

@@ -1,0 +1,230 @@
+---
+/**
+ * PRIVACY — the one legal page whose substance IS knowable, because it describes
+ * this website's own behaviour. Everything below was written by reading the code:
+ *   - src/components/EnquiryForm.astro  (fields, Web3Forms POST, WhatsApp fallback)
+ *   - src/layouts/Base.astro            (GA4 loader, dataLayer events)
+ *   - src/pages/contact/index.astro     (Google Maps iframe)
+ * If any of those files change, change this page too.
+ * ⚠️ Still pending: the retention period and the named person responsible for
+ * data requests. Those are business decisions, left as visible gaps.
+ */
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, CONTACT, ADDRESS, ANALYTICS, FORMS, isPending } from '@config/site';
+import RelatedLinks from '@components/RelatedLinks.astro';
+
+const analyticsOn = !isPending(ANALYTICS.ga4Id);
+const formsOn = !isPending(FORMS.xnQsjsdp) && !isPending(FORMS.xmIwtLD) && !isPending(FORMS.actionUrl);
+---
+<Base
+  title="Privacy Notice | Gold Coins Club & Resort, Bengaluru"
+  description="Exactly what this website collects: the enquiry form fields, where they are sent, what the WhatsApp links do, and whether analytics is running here."
+  noindex={false}
+  waContext="general"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Privacy', href: '/privacy/' }]}
+>
+  <Hero video="/videos/film-reception-interior-gold-coins.mp4"
+    h1="Privacy notice"
+    height="full"
+    sub="What this website collects, where it goes, and what we do with it. Short, because there is not much of it."
+    poster="/images/heroes/pool-top-down-aerial-gold-coins-resort.jpg" posterAlt="Overhead view of the swimming pool and turf field at Gold Coins Club & Resort"
+   />
+
+  <section class="section-sm">
+    <div class="wrap">
+      <div class="legal-notice">
+        <h2 class="text-lg">The formal wording is being finalised</h2>
+        <p class="mt-2">
+          The description of what this website does, below, is accurate and was written from the site's
+          own code. What is still being settled is the formal legal wording, how long enquiry details
+          are kept, and who inside the resort you should address a data request to.
+          <strong>If you are booking, please confirm anything that matters to you with our team at the
+          time of booking.</strong>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="wrap prose-col legal-body space-y-10">
+      <div>
+        <h2>Who we are</h2>
+        <p>
+          {SITE.legalName}, {ADDRESS.full}. If you want to ask about anything on this page, write to
+          <a href={`mailto:${CONTACT.emailBookings}`}>{CONTACT.emailBookings}</a> or call
+          <a href={`tel:${CONTACT.phonePrimary}`} data-phone>{CONTACT.phonePrimaryDisplay}</a>.
+          The named person responsible for data requests is
+          <span class="legal-gap">to be confirmed</span>.
+        </p>
+      </div>
+
+      <div>
+        <h2>The enquiry form</h2>
+        <p>
+          This is the only place on the website where you type anything. The form asks for:
+        </p>
+        <ul>
+          <li>Your name — required</li>
+          <li>Your mobile number — required</li>
+          <li>Your email address — optional</li>
+          <li>The occasion you are planning, and the date or dates</li>
+          <li>How many adults and children, and the children's ages, which decide the child rate</li>
+          <li>Anything else you choose to write in the message box</li>
+        </ul>
+        <p>
+          There is nothing hidden in it beyond three technical fields: a subject line, an empty
+          honeypot checkbox and a timestamp, all of which exist only to catch spam bots.
+        </p>
+        <p>
+          When you submit the form it is sent directly to <strong>Bigin by Zoho CRM</strong>, the customer
+          relationship system the resort uses to receive and answer enquiries. We do not run a
+          database of enquiries on this website itself — there is no login, no account and no stored
+          profile here.
+          {!formsOn && (
+            <>
+              {' '}Right now the Zoho connection has not been configured yet, so the form does not send
+              anything to that service at all: it opens WhatsApp with your details typed into a message
+              you can review and send yourself.
+            </>
+          )}
+        </p>
+        <p>
+          We use what you send to answer your enquiry — to quote, to check availability and to follow
+          up about that booking. We do not sell it, and we do not add you to a marketing list from a
+          form submission. How long the resort keeps enquiry emails:
+          <span class="legal-gap">to be confirmed</span>.
+        </p>
+      </div>
+
+      <div>
+        <h2>WhatsApp buttons</h2>
+        <p>
+          Every WhatsApp button on this site is an ordinary link to <code>wa.me</code> with a message
+          already written out for the page you were on. It opens WhatsApp on your device. Nothing is
+          sent until you press send, and we receive only what WhatsApp shows any business you message:
+          your number, your profile name and the messages themselves. WhatsApp is operated by Meta and
+          your conversation is governed by their terms as well as this notice.
+        </p>
+      </div>
+
+      <div>
+        <h2>Phone calls and email</h2>
+        <p>
+          Calling the numbers on this site connects you to the resort directly. Emails to
+          <a href={`mailto:${CONTACT.emailBookings}`}>{CONTACT.emailBookings}</a> arrive in the
+          resort's mailbox and are handled by the booking team.
+        </p>
+      </div>
+
+      <div>
+        <h2>Analytics</h2>
+        {analyticsOn ? (
+          <p>
+            This site loads <strong>Google Analytics 4</strong>. It records the pages you visit,
+            roughly where you are, what device and browser you are using, and how you arrived — and it
+            sets cookies to do so. We also record when someone taps a WhatsApp button, taps a phone
+            number, starts the enquiry form or submits it, so we know which pages are useful. None of
+            that is tied to your name; we use it to improve the site.
+          </p>
+        ) : (
+          <p>
+            <strong>No analytics is currently running on this website.</strong> No Google Analytics tag
+            is loaded and no analytics cookies are set. The site does prepare a list of events —
+            WhatsApp taps, phone taps, form starts and form submissions — in your browser's memory, but
+            with no analytics configured that list goes nowhere and is discarded when you close the
+            tab. If analytics is switched on later, this page will be updated to say so before it is.
+          </p>
+        )}
+      </div>
+
+      <div>
+        <h2>Cookies</h2>
+        <p>
+          This website sets no cookies of its own. It has no login, no basket and no preferences to
+          remember.{analyticsOn ? ' Google Analytics sets its own cookies, as described above.' : ' With analytics switched off, nothing on the site stores a cookie in your browser.'}
+        </p>
+      </div>
+
+      <div>
+        <h2>The map on the contact page</h2>
+        <p>
+          Our <a href="/contact/">contact page</a> embeds a Google Maps frame so you can see where we
+          are. Loading it means your browser contacts Google, which can see your IP address and may set
+          cookies under Google's own policies. The map loads lazily, so it only happens if you scroll
+          to it.
+        </p>
+      </div>
+
+      <div>
+        <h2>Other things this site does not do</h2>
+        <ul>
+          <li>No account creation, and no passwords.</li>
+          <li>No payments are taken on this website. Advances are arranged directly with the resort.</li>
+          <li>No advertising pixels, retargeting tags or social media trackers.</li>
+          <li>No newsletter sign-up, so there is no mailing list to be added to.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Your choices</h2>
+        <p>
+          You can ask us what enquiry details we hold about you, ask for them to be corrected, or ask us
+          to delete them, by writing to
+          <a href={`mailto:${CONTACT.emailBookings}`}>{CONTACT.emailBookings}</a> from the address you
+          contacted us on, or by messaging the number you enquired from. If you would rather not leave
+          anything in writing at all, simply call us instead — the phone works perfectly well.
+        </p>
+      </div>
+
+      <div>
+        <h2>Children</h2>
+        <p>
+          This website is meant for adults making a booking. We ask for children's ages only because the
+          child rate depends on them, and we do not knowingly collect anything else about a child.
+        </p>
+      </div>
+
+      <div>
+        <h2>Changes to this notice</h2>
+        <p>
+          If we add a service that collects something new — analytics, an online payment, a booking
+          engine — this page gets updated before it goes live, not afterwards. Last reviewed:
+          <span class="legal-gap">draft, pending legal review</span>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <RelatedLinks links={[
+    { href: '/terms/', label: 'Terms' },
+    { href: '/cancellation-policy/', label: 'Cancellation policy' },
+    { href: '/faq/', label: 'Frequently asked questions' },
+    { href: '/contact/', label: 'Contact' },
+  ]} />
+
+  <CtaBand title="Rather just call?" text="No form, no data, no fuss. Reception picks up 24 hours, every day." />
+</Base>
+
+<style is:global>
+  .legal-body h2{ font-size:1.4rem; line-height:1.25; margin-bottom:.6rem; }
+  .legal-body p + p{ margin-top:.85rem; }
+  .legal-body ul, .legal-body ol{ margin-block:.85rem; padding-left:1.4rem; }
+  .legal-body ul{ list-style:disc; }
+  .legal-body ol{ list-style:decimal; }
+  .legal-body li{ margin-block:.35rem; }
+  .legal-body li::marker{ color: var(--color-gold); }
+  .legal-body a{ text-decoration:underline; }
+  .legal-notice{
+    border:1px solid var(--color-gold);
+    background: color-mix(in srgb, var(--color-gold-soft) 45%, #fff);
+    padding:1.5rem 1.75rem;
+  }
+  .legal-notice p{ font-size:.9375rem; line-height:1.65; }
+  .legal-gap{
+    display:inline-block; padding:.05rem .45rem;
+    border:1px dashed var(--color-gold); background: var(--color-gold-soft);
+    font-size:.8125rem; text-transform:uppercase; letter-spacing:.06em;
+  }
+</style>

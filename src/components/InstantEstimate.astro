@@ -1,0 +1,151 @@
+---
+/**
+ * Instant Estimate — the tool no competitor in this market has.
+ *
+ * A guest picks a package and a headcount and gets a real rupee total in
+ * seconds, with GST shown, then sends the whole thing to WhatsApp in one tap,
+ * already typed out. Nobody has to phone anyone to learn what a Sunday costs.
+ *
+ * Prices come from the same data files as the rest of the site, so a price
+ * change in packages.ts updates this automatically. Runs entirely in the
+ * browser — no server, no API. The figure is labelled indicative and the
+ * coordinator confirms; it never pretends to be a booking.
+ */
+import { PACKAGES } from '../data/packages';
+import { BRUNCH, CONTACT, isPending } from '@config/site';
+
+const options = [
+  ...PACKAGES.filter((p) => !isPending(p.pricePerAdultINR)).map((p) => ({
+    id: p.slug,
+    label: `${p.name} — day outing`,
+    adult: p.pricePerAdultINR as number,
+    child: isPending(p.pricePerChildINR) ? null : (p.pricePerChildINR as number),
+    unit: 'per person, for the day',
+  })),
+  {
+    id: 'sunday-brunch',
+    label: 'Sunday Brunch',
+    adult: BRUNCH.pricePerAdultINR,
+    // Confirmed: children 6–10 pay ₹999 at brunch; under 5 free.
+    child: BRUNCH.pricePerChildINR,
+    unit: 'per person, 11:30 AM – 3:30 PM',
+  },
+];
+const GST = 5;
+---
+<div class="estimate" data-estimate data-gst={GST}>
+  <div class="estimate__head">
+    <p class="eyebrow">Instant estimate</p>
+    <h3>Know your number before you call anyone</h3>
+    <p class="estimate__sub">Pick a package and your headcount. Children below 5 are complimentary; from 5 up a child rate applies, confirmed on enquiry.</p>
+  </div>
+
+  <form class="estimate__form" aria-label="Estimate calculator">
+    <p class="estimate__field">
+      <label for="est-pkg">What are you planning?</label>
+      <select id="est-pkg">
+        {options.map((o) => (
+          <option value={o.id} data-adult={o.adult} data-child={o.child ?? ''} data-label={o.label} data-unit={o.unit}>{o.label}</option>
+        ))}
+      </select>
+    </p>
+    <p class="estimate__field">
+      <label for="est-date">Date <span class="estimate__opt">(optional)</span></label>
+      <input id="est-date" type="date" />
+    </p>
+    <div class="estimate__counts">
+      <p class="estimate__field">
+        <label for="est-adults">Adults</label>
+        <input id="est-adults" type="number" min="1" max="2000" value="2" inputmode="numeric" />
+      </p>
+      <p class="estimate__field">
+        <label for="est-kids">Children 5 and above</label>
+        <input id="est-kids" type="number" min="0" max="500" value="0" inputmode="numeric" />
+      </p>
+      <p class="estimate__field">
+        <label for="est-tots">Under 5 <span class="estimate__opt">(complimentary)</span></label>
+        <input id="est-tots" type="number" min="0" max="500" value="0" inputmode="numeric" />
+      </p>
+    </div>
+  </form>
+
+  <div class="estimate__result" role="status" aria-live="polite">
+    <div class="estimate__rows" id="est-rows"></div>
+    <div class="estimate__total">
+      <span>Estimated total, including {GST}% GST</span>
+      <strong id="est-total">—</strong>
+    </div>
+    <p class="estimate__note">Indicative, based on published rates. Your coordinator confirms the final figure with availability — no payment is taken online.</p>
+    <div class="estimate__actions">
+      <a id="est-wa" class="btn btn-whatsapp" data-wa="true" data-placement="estimate" target="_blank" rel="noopener noreferrer" href="#">Send this estimate on WhatsApp</a>
+      <a class="btn btn-secondary" href="/enquire/">Or send an enquiry</a>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ WA: CONTACT.whatsapp, GST }}>
+  (() => {
+    const root = document.querySelector('[data-estimate]');
+    if (!root) return;
+    const $ = (id) => root.querySelector(id);
+    const pkg = $('#est-pkg'), date = $('#est-date'),
+          adults = $('#est-adults'), kids = $('#est-kids'), tots = $('#est-tots'),
+          rows = $('#est-rows'), total = $('#est-total'), wa = $('#est-wa');
+    const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+    function calc() {
+      const o = pkg.selectedOptions[0];
+      const a = Math.max(1, +adults.value || 1);
+      const k = Math.max(0, +kids.value || 0);
+      const t = Math.max(0, +tots.value || 0);
+      const pa = +o.dataset.adult;
+      const pc = o.dataset.child ? +o.dataset.child : pa; // brunch: child price pending — adult rate shown, coordinator confirms
+      const childKnown = !!o.dataset.child;
+      const sub = a * pa + k * pc;
+      const gst = sub * GST / 100;
+      const grand = sub + gst;
+
+      rows.innerHTML = `
+        <div class="est-row"><span>${a} adult${a>1?'s':''} × ${inr(pa)}</span><span>${inr(a*pa)}</span></div>
+        ${k ? `<div class="est-row"><span>${k} child${k>1?'ren':''} (5+) × ${inr(pc)}${childKnown?'':' *'}</span><span>${inr(k*pc)}</span></div>` : ''}
+        ${t ? `<div class="est-row"><span>${t} under 5</span><span>Complimentary</span></div>` : ''}
+        <div class="est-row"><span>GST at ${GST}%</span><span>${inr(gst)}</span></div>
+        ${k && !childKnown ? `<div class="est-row est-row--note"><span>* child rate for this option is confirmed on enquiry; adult rate shown</span><span></span></div>` : ''}`;
+      total.textContent = inr(grand);
+
+      const when = date.value ? new Date(date.value).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : 'to be decided';
+      const msg = `Hi Gold Coins, I used the estimate tool on your website.\n` +
+        `${o.dataset.label}\nDate: ${when}\nAdults: ${a}  Children 5+: ${k}  Under 5: ${t}\n` +
+        `Estimated total: ${inr(grand)} including GST\n` +
+        `Please confirm availability and the final price.`;
+      wa.href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+      window.dataLayer?.push({ event: 'estimate_calculated', package: o.value, adults: a, children: k, total: Math.round(grand), page_path: location.pathname });
+    }
+
+    [pkg, date, adults, kids, tots].forEach((el) => { el.addEventListener('input', calc); el.addEventListener('change', calc); });
+    calc();
+  })();
+</script>
+
+<style is:global>
+  .estimate{ background:#fff; border:1px solid var(--color-line); border-top:3px solid var(--color-gold); padding:1.75rem; }
+  @media (min-width:768px){ .estimate{ padding:2.25rem; } }
+  .estimate__head h3{ margin:.35rem 0 .4rem; }
+  .estimate__sub{ font-size:.9375rem; color:var(--color-ink-muted); margin:0; }
+  .estimate__form{ margin-top:1.4rem; display:grid; gap:1rem; }
+  @media (min-width:640px){ .estimate__form{ grid-template-columns:1.4fr 1fr; } .estimate__counts{ grid-column:1/-1; } }
+  .estimate__field{ display:grid; gap:.35rem; margin:0; }
+  .estimate__field label{ font-size:.8125rem; font-weight:600; }
+  .estimate__opt{ font-weight:400; color:var(--color-ink-muted); }
+  .estimate__field select, .estimate__field input{
+    border:1px solid var(--color-line); background:#fff; padding:.7rem .8rem; font:inherit; font-size:.9375rem; width:100%; min-height:46px; }
+  .estimate__counts{ display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+  .estimate__result{ margin-top:1.5rem; border-top:1px dashed var(--color-line); padding-top:1.25rem; }
+  .est-row{ display:flex; justify-content:space-between; gap:1rem; font-size:.9rem; color:var(--color-ink-muted); padding:.3rem 0; }
+  .est-row--note{ font-size:.75rem; }
+  .estimate__total{ display:flex; justify-content:space-between; align-items:baseline; gap:1rem; border-top:1px solid var(--color-line); margin-top:.5rem; padding-top:.8rem; }
+  .estimate__total span{ font-size:.8125rem; text-transform:uppercase; letter-spacing:.08em; color:var(--color-ink-muted); }
+  .estimate__total strong{ font-family:var(--font-display); font-size:1.9rem; color:var(--color-forest); }
+  .estimate__note{ font-size:.78rem; color:var(--color-ink-muted); margin:.7rem 0 0; }
+  .estimate__actions{ display:flex; flex-wrap:wrap; gap:.7rem; margin-top:1.1rem; }
+</style>

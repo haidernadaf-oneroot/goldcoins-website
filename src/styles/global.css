@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* BRAND TOKENS — from the Gold Coins Club & Resort Brand Media Kit.   */
+/* Do not introduce colours outside this palette.                      */
+/* ------------------------------------------------------------------ */
+@theme {
+  /* Brand colours, exactly as specified in the media kit */
+  --color-forest:      #0D3802;   /* primary brand field, nature, trust      */
+  --color-forest-deep: #092A01;   /* secondary dark, premium backgrounds     */
+  --color-gold:        #CDAE00;   /* primary gold, highlights, premium accent*/
+  --color-gold-bright: #F1D60A;   /* bright accent, calls to action          */
+  --color-olive:       #CCB93C;   /* secondary gold, supporting graphics     */
+  --color-burgundy:    #710000;   /* controlled accent, hospitality, warmth  */
+  --color-cream:       #F7F2E7;   /* light background, editorial layouts     */
+  --color-charcoal:    #20231E;   /* body copy, neutral contrast             */
+
+  /* Working aliases */
+  --color-canvas:      #F7F2E7;
+  --color-canvas-alt:  #EFE8D8;   /* a deeper cream for section alternation  */
+  --color-ink:         #20231E;
+  --color-ink-muted:   #5A5A50;   /* 7.0:1 on cream                          */
+  --color-line:        #DED4BE;
+  --color-whatsapp:    #1FA855;
+
+  /* CONTRAST NOTE: Heritage Gold #CDAE00 on cream is only 1.96:1 — it must
+     NEVER be used for text on a light background. It is for rules, eyebrows
+     on dark fields, and button fills with dark text (5.98:1). Burgundy is
+     the accent colour for text on light (11.0:1). */
+  --color-accent-text: #710000;
+
+  --font-display: "Cinzel", ui-serif, Georgia, serif;
+  --font-body: "Montserrat", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-accent: "Playfair Display", Georgia, serif;
+
+  --text-display-xl: clamp(2.1rem, 5vw, 4rem);
+  --text-display-l:  clamp(1.7rem, 3.6vw, 2.9rem);
+  --text-h2:         clamp(1.45rem, 2.8vw, 2.2rem);
+  --text-h3:         clamp(1.1rem, 1.8vw, 1.4rem);
+
+  --radius-card: 3px;
+}
+
+/* Self-hosted brand fonts */
+@font-face{font-family:"Cinzel";font-style:normal;font-weight:400;font-display:swap;
+  src:url("/fonts/cinzel-400.woff2") format("woff2");unicode-range:U+0000-00FF,U+20B9,U+2000-206F;}
+@font-face{font-family:"Cinzel";font-style:normal;font-weight:600 700;font-display:swap;
+  src:url("/fonts/cinzel-600.woff2") format("woff2");unicode-range:U+0000-00FF,U+20B9,U+2000-206F;}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:300 800;font-display:swap;
+  src:url("/fonts/montserrat-variable.woff2") format("woff2");unicode-range:U+0000-00FF,U+20B9,U+2000-206F;}
+@font-face{font-family:"Playfair Display";font-style:italic;font-weight:400;font-display:swap;
+  src:url("/fonts/playfair-italic.woff2") format("woff2");unicode-range:U+0000-00FF,U+20B9,U+2000-206F;}
+
+/* ------------------------------------------------------------------ */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-charcoal);
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  /* Cinzel is an all-caps display face — it needs looser tracking and
+     shorter line lengths than a normal serif. */
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    line-height: 1.15;
+    text-wrap: balance;
+    color: var(--color-forest);
+  }
+  h1 { font-size: var(--text-display-xl); line-height: 1.1; }
+  h2 { font-size: var(--text-h2); }
+  h3 { font-size: var(--text-h3); }
+
+  p { text-wrap: pretty; }
+
+  a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
+      text-underline-offset: 0.2em; }
+
+  :focus-visible { outline: 3px solid var(--color-burgundy); outline-offset: 3px; border-radius: 2px; }
+
+  img, video { max-width: 100%; height: auto; display: block; }
+
+  ::selection { background: var(--color-olive); color: var(--color-forest-deep); }
+}
+
+/* ------------------------------------------------------------------ */
+@layer components {
+  .wrap      { width:100%; margin-inline:auto; padding-inline:1.25rem; max-width:80rem; }
+  .wrap-wide { width:100%; margin-inline:auto; padding-inline:1.25rem; max-width:96rem; }
+  .prose-col { max-width: 68ch; }
+  @media (min-width:768px){ .wrap,.wrap-wide{ padding-inline:2.5rem; } }
+
+  .section    { padding-block:5rem; }
+  @media (min-width:768px){ .section{ padding-block:8rem; } }
+  .section-sm { padding-block:3.5rem; }
+  @media (min-width:768px){ .section-sm{ padding-block:5rem; } }
+
+  /* Eyebrow: burgundy on light, gold on dark (see .on-dark) */
+  .eyebrow {
+    font-family: var(--font-body); font-size:0.7rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:0.16em; color:var(--color-burgundy);
+  }
+  .on-dark .eyebrow, .on-dark .eyebrow * { color: var(--color-gold); }
+
+  /* Playfair italic, for short emotional lines only — per the brand guide */
+  .accent-line { font-family: var(--font-accent); font-style:italic; color:var(--color-burgundy); }
+
+  .btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:0.5rem;
+    font-family:var(--font-body); font-weight:600; font-size:0.875rem;
+    letter-spacing:0.04em; text-transform:uppercase;
+    padding:0.9rem 1.75rem; border-radius:2px; border:1px solid transparent;
+    cursor:pointer; transition:all 200ms ease-out; text-decoration:none;
+    min-height:48px; text-align:center;
+  }
+  /* Gold fill with forest text — 5.98:1, passes AA */
+  .btn-primary{ background:var(--color-gold); color:var(--color-forest-deep); }
+  .btn-primary:hover{ background:var(--color-gold-bright); }
+  .btn-secondary{ background:transparent; color:var(--color-forest); border-color:var(--color-forest); }
+  .btn-secondary:hover{ background:var(--color-forest); color:var(--color-cream); }
+  .btn-light{ background:transparent; color:#fff; border-color:rgba(255,255,255,.75); }
+  .btn-light:hover{ background:#fff; color:var(--color-forest); }
+  .btn-whatsapp{ background:var(--color-whatsapp); color:#fff; }
+  .btn-whatsapp:hover{ background:#178643; }
+  .btn-sm{ padding:0.6rem 1.15rem; font-size:0.75rem; min-height:40px; }
+
+  .card{
+    background:#fff; border:1px solid var(--color-line);
+    border-radius:var(--radius-card); overflow:hidden;
+    transition:box-shadow 250ms ease-out, border-color 250ms ease-out;
+  }
+  .card:hover{ box-shadow:0 14px 34px -14px rgba(13,56,2,.30); border-color:var(--color-olive); }
+
+  .rule{ height:1px; background:var(--color-line); border:0; }
+
+  .reveal{ opacity:0; transform:translateY(16px); }
+  .reveal-in{ opacity:1; transform:none;
+    transition:opacity 500ms cubic-bezier(.16,1,.3,1), transform 500ms cubic-bezier(.16,1,.3,1); }
+
+  .skip-link{ position:absolute; left:-9999px; top:0; z-index:999;
+    background:var(--color-forest); color:#fff; padding:1rem 1.5rem; }
+  .skip-link:focus{ left:0; }
+
+  /* Dark sections: headings, eyebrows and body all invert */
+  .on-dark, .on-dark h1, .on-dark h2, .on-dark h3, .on-dark h4,
+  .on-dark p, .on-dark li, .on-dark td, .on-dark th { color:#fff; }
+  .on-dark .accent-line { color: var(--color-olive); }
+  .on-dark a:not(.btn) { color:#fff; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html{ scroll-behavior:auto; }
+  *,*::before,*::after{
+    animation-duration:.01ms !important; animation-iteration-count:1 !important;
+    transition-duration:.01ms !important; scroll-behavior:auto !important;
+  }
+  .reveal{ opacity:1; transform:none; }
+}
+
+/* Wide tables inside prose (blog posts) scroll on their own instead of dragging
+   the whole page sideways on a phone. The wrapper is added by the
+   rehype-scrollable-tables plugin; the focus ring keeps the keyboard-reachable
+   scroll region visible when it is tabbed to. */
+.table-scroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.table-scroll:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+.post table, .prose-col table { min-width: 32rem; }
+
+/* ------------------------------------------------------------------ */
+/* Not-yet-supplied photographs                                        */
+/* A missing photo renders as <span hidden data-photo-slot> only.      */
+/* Collapse any container that holds nothing but those markers, and    */
+/* let a split band whose whole photo column collapsed run full width. */
+/* When the photograph arrives these rules stop matching by themselves.*/
+/* ------------------------------------------------------------------ */
+:is(li, div, figure, aside):has(> span[data-photo-slot]):not(:has(> *:not(span[data-photo-slot]))) {
+  display: none !important;
+}
+
+/* A slot the page script chose to show (it sits beside real card content):
+   a quiet branded panel with the resort mark, in place of the photograph. */
+span.photo-tbd:not([hidden]) {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%;
+  background: linear-gradient(150deg, var(--color-canvas-alt, #EFE8D8) 0%, #E9DfC8 55%, #E4D6BB 100%);
+}
+span.photo-tbd:not([hidden])::after {
+  content: ''; width: 64px; height: 64px; opacity: .3;
+  background: url('/favicon.svg') center / contain no-repeat;
+}

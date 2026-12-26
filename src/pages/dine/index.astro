@@ -1,0 +1,304 @@
+---
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import StatStrip from '@components/StatStrip.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import MenuList from '@components/MenuList.astro';
+import { RESTAURANT_MENU, BAR_MENU } from '../../data/menus';
+import Figure from '@components/Figure.astro';
+import Accordion from '@components/Accordion.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, CONTACT, ADDRESS, PROPERTY, VENUES, CATERING, waLink, formatINR, isPending } from '@config/site';
+import { FAQS } from '../../data/faqs';
+import RelatedLinks from '@components/RelatedLinks.astro';
+
+
+const outlets = [
+  {
+    t: 'Gazebo Multicuisine Restaurant',
+    d: 'The main dining room, open to visitors as well as to guests staying with us. A multicuisine kitchen serving pure vegetarian and non-vegetarian, with a substantial vegetarian selection on the regular card. Seating works for a couple at one table and a family of fourteen at the next.',
+    fig: 'The garden dining pavilion with laid tables beside the lawn',
+  },
+  {
+    t: 'Satellite Bar and Restaurant',
+    d: 'The resort’s bar and restaurant, serving Indian and international brands subject to stock, with food alongside. Service is to adults only at the bar and follows the licensing hours applicable in Karnataka. Drinks are billed on consumption, separately from any food package.',
+    fig: 'The bar counter with bottles on the back shelf and stools in the foreground',
+  },
+  {
+    t: 'Khingpar Pan Asian Kitchen and Bar',
+    d: 'A Pan-Asian restaurant and bar on the property. Full details, timings and the menu are being finalised with the resort team and will be published here shortly — until then, ask the team about Khingpar when you visit or enquire.',
+    fig: 'Pan asian dishes being served at the khingpar kitchen with the bar counter behind',
+  },
+  {
+    t: 'Banquet, poolside and lawn dining',
+    d: 'For functions, food moves out of the restaurants and onto the lawns, the poolside or into the air-conditioned banquet hall, served as a buffet planned to your headcount. This is how weddings, birthdays and corporate groups eat here.',
+    fig: 'Buffet counters set up on the lawn for an evening function with warm lighting',
+  },
+];
+
+const cateringRows = [
+  { label: 'Vegetarian, per plate', value: CATERING.vegPerPlate },
+  { label: 'Non-vegetarian, per plate', value: CATERING.nonVegPerPlate },
+];
+const anyCateringRate = cateringRows.some((r) => !isPending(r.value));
+
+const service = [
+  {
+    t: 'Can non-residents eat here?',
+    d: 'Yes. The restaurant and bar are open to visitors, not only to guests staying with us. Walk-ins are welcome, though it is worth calling ahead on weekends or when a large function is on.',
+  },
+  {
+    t: 'What a restaurant visit does not include',
+    d: 'A meal at the restaurant does not include the swimming pool, the rain dance or the games. Those are part of the day outing packages, which are priced per person for the whole day.',
+  },
+  {
+    t: 'Timings',
+    d: `Meal service runs through the day and into the evening, and bar service follows Karnataka licensing hours. Timings shift for private events and dry days, so please confirm them for your date — the quickest way is a message on WhatsApp or a call to ${CONTACT.phonePrimaryDisplay}.`,
+  },
+  {
+    t: 'Large tables and groups',
+    d: 'For a group of more than a few tables, tell us in advance. We will agree the menu beforehand so the kitchen is ready and your party is seated together rather than split across the room.',
+  },
+];
+
+const dietary = [
+  { t: 'Vegetarian and non-vegetarian', d: 'Both are served, with a good vegetarian selection on the regular menu.' },
+  { t: 'Jain and no-onion-no-garlic', d: 'Arranged for group meals and functions when we are told in advance.' },
+  { t: 'South Indian preferences', d: 'Can be built into a group menu on request.' },
+  { t: 'Allergies', d: 'Tell the steward when you order. For events, put serious allergies in writing before the day, as buffet service means shared serving areas.' },
+];
+
+const gallery = [
+  { alt: 'Restaurant dining room laid for service, shot from the entrance', ratio: '3/2' },
+  { alt: 'The bar counter in the evening with the back-bar lit', ratio: '3/2' },
+  { alt: 'A large family group eating together at a joined table', ratio: '3/2' },
+  { alt: 'The dining pavilion beside the pool deck', ratio: '3/2' },
+  { alt: 'Banquet hall laid out for a seated dinner with round tables', ratio: '3/2' },
+  { alt: 'Kitchen team plating food at a live counter during a function', ratio: '3/2' },
+];
+
+const faqItems = FAQS
+  .filter((f) => f.category === 'Dining & Brunch')
+  .map((f) => ({ q: f.q, a: f.a.replace('[[CONFIRM]]', '').trim() }));
+
+const faqSchema = faqItems.length
+  ? [{
+      '@type': 'FAQPage',
+      mainEntity: faqItems.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    }]
+  : [];
+const cateringSchema = cateringRows.filter((r) => !isPending(r.value)).map((r) => ({
+  '@type': 'Offer',
+  name: `Event catering — ${r.label.replace(', per plate', '')}`,
+  price: r.value,
+  priceCurrency: 'INR',
+  category: 'Event catering',
+  seller: { '@id': `${SITE.url}/#resort` },
+  url: `${SITE.url}/dine/`,
+}));
+---
+<!--
+  MAINTENANCE NOTE — DO NOT REMOVE.
+  This page replaces /the-restaurant/, /menu-page/ and /eat/ on the old
+  goldcoinsresort.in site. Those pages were left over from a purchased theme
+  demo: they published a menu priced in US dollars and listed a Swiss phone
+  number, neither of which had anything to do with this resort in Bengaluru.
+  All three old URLs should 301 to /dine/. Never reinstate demo content, and
+  never publish a price or a phone number that does not come from @config/site.
+-->
+<Base
+  title="Restaurant and Bar in Electronic City | Gold Coins"
+  description="The restaurant and bar at Gold Coins Club & Resort, Electronic City Phase II, Bengaluru. Open to visitors as well as resident guests, plus event catering."
+  waContext="general"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Restaurant & Bar', href: '/dine/' }]}
+  schema={[...cateringSchema, ...faqSchema]}
+>
+  <Hero
+    height="full"
+    h1="Restaurant and Bar at Gold Coins Club & Resort"
+    sub="A dining room and a bar on a resort campus in Electronic City Phase II, open to visitors as well as to guests staying with us."
+    poster="/images/heroes/water-court-dining-corridor-gold-coins-resort.jpg" posterAlt="The water court dining corridor with tables set alongside the koi channel"
+    video="/videos/water-court-dining-corridor-gold-coins.mp4">
+    <Fragment slot="cta">
+      <Btn href={waLink('general')} variant="primary" external dataContext="general" dataPlacement="hero">WhatsApp us</Btn>
+      <Btn href="/sunday-brunch/" variant="light">Sunday brunch</Btn>
+    </Fragment>
+    <Fragment slot="stats">
+      <StatStrip light stats={[
+        { value: 'Open to all', label: 'Residents and visitors' },
+        { value: 'Veg & non-veg', label: 'Both served' },
+        { value: 'Free', label: 'Parking' },
+      ]} />
+    </Fragment>
+  </Hero>
+
+  <!-- Honest intro -->
+  <section class="section-sm">
+    <div class="wrap">
+      <p class="prose-col text-xl leading-relaxed md:text-[1.35rem] md:leading-[1.6]">
+        We are a resort with three dining venues — the Gazebo Multicuisine Restaurant, the Satellite Bar and Restaurant, and the Khingpar Pan Asian Kitchen and Bar — not a restaurant with a lawn attached. Most people eat here either side of something else — a day outing, a wedding, a Sunday in the pool — and the kitchens are built for that: buffets for two hundred as readily as a table for four.
+      </p>
+      <p class="prose-col mt-5 text-[color:var(--color-ink-muted)]">
+        {ADDRESS.full}. {PROPERTY.parking}, inside the campus.
+      </p>
+    </div>
+  </section>
+
+  <!-- Outlets -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="Where you eat" title="Three places to be fed"
+        intro="Gazebo Multicuisine Restaurant, Satellite Bar and Restaurant, and Khingpar Pan Asian Kitchen and Bar — plus the lawns and banquet hall when the occasion needs them. Which one you end up in depends on whether you are here for a meal or for an occasion." />
+      <ul class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        {outlets.map((o) => (
+          <li class="card reveal">
+            <Figure alt={o.fig} ratio="4/3" />
+            <div class="p-6">
+              <h3>{o.t}</h3>
+              <p class="mt-2 text-[0.95rem] text-[color:var(--color-ink-muted)]">{o.d}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-8 max-w-2xl text-[0.95rem] text-[color:var(--color-ink-muted)]">
+        We are not publishing a menu on this page until the current one is confirmed, because an out-of-date menu is worse than none. The current restaurant menu, the bar list and event menus are shared on request — ask on WhatsApp and we will send them across.
+      </p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <Btn href={waLink('general')} variant="whatsapp" external dataContext="general" dataPlacement="menus">Ask for the menus</Btn>
+        <Btn href={`tel:${CONTACT.phonePrimary}`} variant="secondary">Call {CONTACT.phonePrimaryDisplay}</Btn>
+      </div>
+    </div>
+  </section>
+
+  <!-- Service, timings, non-residents -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:items-start">
+      <div>
+        <SectionHeader eyebrow="Practicalities" title="Who can eat here, and when" />
+        <dl class="space-y-6 border-t border-[color:var(--color-line)] pt-6">
+          {service.map((s) => (
+            <div>
+              <dt class="font-medium">{s.t}</dt>
+              <dd class="mt-1.5 text-[color:var(--color-ink-muted)]">{s.d}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div>
+        <h3 class="mb-4">Dietary requirements</h3>
+        <ul class="space-y-4 border-t border-[color:var(--color-line)] pt-5">
+          {dietary.map((d) => (
+            <li>
+              <p class="font-medium">{d.t}</p>
+              <p class="mt-1 text-[0.95rem] text-[color:var(--color-ink-muted)]">{d.d}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Event catering -->
+  <section class="on-dark section" style="background: var(--color-forest); color: #fff">
+    <div class="wrap grid gap-12 lg:grid-cols-2 lg:items-start">
+      <div>
+        <p class="eyebrow mb-3" style="color: var(--color-gold-soft)">Event catering</p>
+        <h2>Feeding a function</h2>
+        <p class="mt-4 max-w-xl text-white/75">
+          For weddings, birthdays and corporate events we cater in-house from our own kitchen, with the menu agreed with you beforehand. Outside caterers are also permitted if your family has a preferred cook or a specific community cuisine — a kitchen usage charge may apply.
+        </p>
+
+        {anyCateringRate ? (
+          <>
+            <table class="mt-8 w-full text-left text-[0.9375rem]">
+              <caption class="sr-only">Indicative in-house catering rates per plate</caption>
+              <tbody class="divide-y divide-white/15 border-y border-white/15">
+                {cateringRows.map((r) => (
+                  !isPending(r.value) && (
+                    <tr>
+                      <th scope="row" class="py-4 pr-4 font-medium">{r.label}</th>
+                      <td class="py-4 text-right tabular-nums">
+                        {formatINR(r.value as number)}
+                        <span class="ml-1 text-sm text-white/60">{CATERING.gstIncluded ? 'incl. GST' : '+ GST'}</span>
+                      </td>
+                    </tr>
+                  )
+                ))}
+              </tbody>
+            </table>
+            <p class="mt-4 text-sm text-white/60">
+              Indicative per-plate rates. The final figure depends on the menu, the headcount and the service style, and is confirmed on your proposal before anything is paid.
+            </p>
+          </>
+        ) : (
+          <p class="mt-8 text-white/75">Per-plate catering rates are quoted against your menu and headcount. Send us both and we will come back with a firm figure.</p>
+        )}
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Btn href="/enquire/" variant="primary">Send an enquiry</Btn>
+          <Btn href={waLink('wedding')} variant="light" external dataContext="wedding" dataPlacement="catering">WhatsApp us</Btn>
+        </div>
+      </div>
+      <div>
+        <Figure alt="Long buffet line at a wedding reception with servers behind the counters" ratio="4/3" class="reveal" />
+        <ul class="mt-6 grid gap-2 text-sm text-white/70 sm:grid-cols-2">
+          {VENUES.map((v) => (
+            <li class="border-t border-white/15 pt-2">{v.name} — {v.seated.toLocaleString('en-IN')} seated</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="section" id="menus">
+    <div class="wrap">
+      <SectionHeader eyebrow="The menus" title="What is on the menu"
+        intro="The full restaurant and bar lists, so you know what is on before you arrive. Prices are not published here — they change, and a wrong price is worse than none. The card at the table is always current, and we will send you today's rates on WhatsApp if you are planning a group. The Khingpar Pan Asian menu is shared on request until its details are confirmed." />
+      <div class="grid gap-20">
+        <MenuList menu={RESTAURANT_MENU} id="restaurant" />
+        <MenuList menu={BAR_MENU} id="bar" />
+      </div>
+      <p class="mt-10 text-sm text-[color:var(--color-ink-muted)]">
+        Kindly allow 20 to 25 minutes for your order to be prepared. Menus change from time to time;
+        please confirm availability when you order.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="The rooms and the food" title="Where it happens"
+        intro="Photographs of the dining room, the bar and the way food is served for a function." />
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {gallery.map((g) => (<li class="reveal"><Figure alt={g.alt} ratio={g.ratio} /></li>))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <SectionHeader eyebrow="Before you come" title="Dining questions, answered"
+        intro="If yours is not here, message us on WhatsApp and we will answer it properly." />
+      <div>
+        <Accordion items={faqItems} />
+        <p class="mt-6"><a href="/sunday-brunch/" class="text-sm font-medium text-[color:var(--color-gold)] underline">Sunday brunch →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <RelatedLinks links={[
+    { href: '/sunday-brunch/', label: 'Sunday brunch', blurb: 'Every Sunday, pool included' },
+    { href: '/day-outing/', label: 'Day outing packages', blurb: 'All meals included' },
+    { href: '/weddings/', label: 'Wedding catering', blurb: 'Per-plate rates and outside catering' },
+    { href: '/corporate-team-outing/', label: 'Corporate catering', blurb: 'Buffets and tea breaks' },
+    { href: '/faq/', label: 'Dining questions', blurb: 'Timings, Jain options, outside food' },
+  ]} />
+
+  <CtaBand
+    title="Booking a table, or feeding a function?"
+    text="Tell us the date and the number of people. We will send the menus, confirm timings and hold the space."
+  />
+</Base>

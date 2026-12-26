@@ -1,0 +1,21 @@
+---
+/** Internal linking block. Every page should point to at least three others —
+ *  it spreads authority and gives visitors somewhere to go. */
+interface Props { title?: string; links: { href: string; label: string; blurb?: string }[] }
+const { title = 'Also worth a look', links } = Astro.props;
+---
+<section class="section-sm" style="background: var(--color-canvas-alt)">
+  <div class="wrap">
+    <h2 class="mb-8 text-[length:var(--text-h3)]">{title}</h2>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {links.map((l) => (
+        <li>
+          <a href={l.href} class="card block h-full p-5 no-underline">
+            <span class="block font-medium">{l.label}</span>
+            {l.blurb && <span class="mt-1 block text-sm text-[color:var(--color-ink-muted)]">{l.blurb}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

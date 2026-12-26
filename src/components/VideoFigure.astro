@@ -1,0 +1,72 @@
+---
+/**
+ * Click-to-play video. Nothing downloads until the visitor presses play —
+ * the poster image is all that loads, so a page of these costs no more than
+ * a page of photographs.
+ */
+import { SITE } from '@config/site';
+interface Props {
+  src: string;
+  poster: string;
+  label: string;
+  caption?: string;
+  ratio?: string;
+}
+const { src, poster, label, caption, ratio = '16/9' } = Astro.props;
+
+/* Each clip declares itself so the gallery is indexable as video, not just as
+   a page that happens to contain some. */
+const abs = (u: string) => new URL(u, SITE.url).href;
+const videoLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: label,
+  description: caption || label,
+  thumbnailUrl: [abs(poster)],
+  contentUrl: abs(src),
+  uploadDate: '2026-08-20',
+  isFamilyFriendly: true,
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+---
+<figure class="vf">
+  <div class="vf__frame" style={`aspect-ratio:${ratio}`}>
+    <video class="vf__video" preload="none" playsinline poster={poster} aria-label={label}>
+      <source src={src} type="video/mp4" />
+      Your browser cannot play this video.
+    </video>
+    <button class="vf__play" type="button" aria-label={`Play video: ${label}`}>
+      <svg viewBox="0 0 68 48" width="58" height="41" aria-hidden="true">
+        <path d="M66.5 7.7a8.6 8.6 0 0 0-6-6C55.2 0 34 0 34 0S12.8 0 7.5 1.6a8.6 8.6 0 0 0-6 6.1A90 90 0 0 0 0 24a90 90 0 0 0 1.5 16.3 8.6 8.6 0 0 0 6 6C12.8 48 34 48 34 48s21.2 0 26.5-1.6a8.6 8.6 0 0 0 6-6.1A90 90 0 0 0 68 24a90 90 0 0 0-1.5-16.3z" fill="rgba(15,12,9,.72)"/>
+        <path d="M27 34V14l18 10-18 10z" fill="#fff"/>
+      </svg>
+    </button>
+  </div>
+  {caption && <figcaption class="vf__cap">{caption}</figcaption>}
+  <script type="application/ld+json" set:html={JSON.stringify(videoLd)} />
+</figure>
+
+<style>
+  .vf{margin:0}
+  .vf__frame{position:relative;overflow:hidden;border-radius:2px;background:#0f0c09}
+  .vf__video{width:100%;height:100%;object-fit:cover;display:block}
+  .vf__play{
+    position:absolute;inset:0;display:grid;place-items:center;
+    width:100%;height:100%;border:0;background:transparent;cursor:pointer;
+    transition:opacity .25s ease;
+  }
+  .vf__play:hover svg path:first-child{fill:rgba(138,109,31,.85)}
+  .vf__play[hidden]{display:none}
+  .vf__cap{margin-top:.6rem;font-size:.8125rem;line-height:1.5;color:var(--color-ink-soft, #6B5B3E)}
+</style>
+
+<script>
+  document.querySelectorAll('.vf').forEach((fig) => {
+    const v = fig.querySelector('video') as HTMLVideoElement | null;
+    const b = fig.querySelector('.vf__play') as HTMLButtonElement | null;
+    if (!v || !b) return;
+    b.addEventListener('click', () => { v.controls = true; v.play().then(() => { b.hidden = true; }).catch(() => { v.controls = true; }); });
+    v.addEventListener('play', () => { b.hidden = true; });
+    v.addEventListener('pause', () => { if (v.currentTime === 0 || v.ended) b.hidden = false; });
+  });
+</script>

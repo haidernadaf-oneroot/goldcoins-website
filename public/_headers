@@ -1,0 +1,19 @@
+# Security and caching headers. Netlify reads these from netlify.toml as well;
+# this file makes the same headers work on any host (e.g. Cloudflare Pages).
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/dashboard
+  X-Robots-Tag: noindex, nofollow
+
+/whatsapp
+  X-Robots-Tag: noindex, nofollow

@@ -1,0 +1,175 @@
+---
+/**
+ * Poster-first hero. The POSTER is the LCP element; video is deferred and
+ * cross-faded in. Poster-only on small screens, on save-data, and under
+ * prefers-reduced-motion.
+ */
+import Btn from './Btn.astro';
+import { HERO_AVAILABLE } from '../data/heroIndex';
+import { SITE } from '@config/site';
+interface Props {
+  h1: string; sub?: string; poster?: string; video?: string;
+  height?: 'full'|'tall'|'mid'; posterAlt?: string;
+  /** Video playback speed, e.g. 0.5 for half-speed slow motion. */
+  videoRate?: number;
+}
+const { h1, sub, poster, video, height='full', posterAlt='', videoRate=1 } = Astro.props;
+/* Optional "aside" slot: a small card shown to the right of the heading on
+   large screens and beneath it on phones (used by the homepage for the
+   current event). */
+const hasAside = Astro.slots.has('aside');
+/* 'full' fills exactly one screen on every device (svh = the visible height
+   with the mobile browser bars showing, so nothing hides under them). It is a
+   minimum, so on a short landscape phone the text can still push it taller
+   rather than being clipped. */
+const h = height==='full' ? 'hero-full' : height==='tall' ? 'min-h-[70svh]' : 'min-h-[52svh]';
+
+/* The poster is the LCP element on every page, so it gets the same responsive
+   treatment as every other photograph rather than being shipped as one large
+   JPEG. scripts/heroes.mjs generates the widths; if a poster has not been
+   processed yet the component falls back to the original file untouched. */
+const stem = poster?.replace(/^.*\/([^/]+)\.jpe?g$/i, '$1') ?? '';
+const heroEntry = (poster && HERO_AVAILABLE[stem]) || null;
+const jpgWidths: number[] = heroEntry?.jpg ?? [];
+const webpWidths: number[] = heroEntry?.webp ?? [];
+const heroBase = `/images/heroes/${stem}`;
+const setOf = (widths: number[], ext: string) =>
+  widths.map((w) => `${heroBase}-${w}.${ext} ${w}w`).join(', ');
+const heroFallback = jpgWidths.length
+  ? `${heroBase}-${jpgWidths[jpgWidths.length - 1]}.jpg`
+  : poster;
+
+/* Google cannot watch a background film, so without VideoObject it has no idea
+   the page carries video at all. Declaring it makes the page eligible for video
+   rich results and lets the footage show up in Google Video search. uploadDate
+   is the date the file was published to this site, not a guess at the shoot. */
+const abs = (u?: string) => (u ? new URL(u, SITE.url).href : undefined);
+const videoLd = video ? {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: h1,
+  description: sub || posterAlt || h1,
+  thumbnailUrl: [abs(poster)].filter(Boolean),
+  contentUrl: abs(video),
+  uploadDate: '2026-08-20',
+  isFamilyFriendly: true,
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+} : null;
+---
+<section class={`on-dark relative isolate flex items-end overflow-hidden ${h}`} style="background: var(--color-forest)">
+  <div class="absolute inset-0 -z-10">
+    {poster ? (
+      jpgWidths.length ? (
+        <picture>
+          {webpWidths.length > 0 && (
+            <source type="image/webp" srcset={setOf(webpWidths, 'webp')} sizes="100vw" />
+          )}
+          <img src={heroFallback} srcset={setOf(jpgWidths, 'jpg')} sizes="100vw"
+               alt={posterAlt} fetchpriority="high" decoding="sync"
+               class="h-full w-full object-cover" width="1920" height="1080" />
+        </picture>
+      ) : (
+        <img src={poster} alt={posterAlt} fetchpriority="high" decoding="sync"
+             class="h-full w-full object-cover" width="1920" height="1080" />
+      )
+    ) : (
+      <div class="hero-fallback" aria-hidden="true"></div>
+    )}
+    {video && (
+      <video id="hero-video" muted loop playsinline preload="none" poster={poster} data-rate={videoRate}
+             class="absolute inset-0 h-full w-full object-cover object-center opacity-0 transition-opacity duration-500"
+             aria-hidden="true" tabindex="-1">
+        <source src={video} type="video/mp4" />
+      </video>
+    )}
+    <div class="absolute inset-0" style="background:linear-gradient(to top, rgba(15,12,9,.78) 0%, rgba(15,12,9,.32) 45%, rgba(15,12,9,.30) 100%)"></div>
+  </div>
+
+  <!-- pb-24 on phones clears the fixed Enquire / WhatsApp bar (StickyMobileBar, md:hidden). -->
+  <div class="wrap-wide relative w-full pb-24 pt-32 md:pb-20 text-white">
+    {hasAside ? (
+      /* With an aside: the card sits to the right of the whole left column
+         (heading, intro, buttons, stats) on large screens; on phones it
+         comes after the buttons. */
+      <div class="hero-head">
+        <h1 class="hero-h1 max-w-4xl">{h1}</h1>
+        {sub && <p class="hero-sub mt-5 max-w-2xl text-lg text-white/85">{sub}</p>}
+        <div class="hero-cta mt-8 flex flex-wrap gap-3"><slot name="cta" /></div>
+        <div class="hero-aside"><slot name="aside" /></div>
+        <div class="hero-stats mt-10"><slot name="stats" /></div>
+      </div>
+    ) : (
+      <>
+        <h1 class="max-w-4xl">{h1}</h1>
+        {sub && <p class="mt-5 max-w-2xl text-lg text-white/85">{sub}</p>}
+        <div class="mt-8 flex flex-wrap gap-3"><slot name="cta" /></div>
+        <div class="mt-10"><slot name="stats" /></div>
+      </>
+    )}
+  </div>
+  {videoLd && <script type="application/ld+json" set:html={JSON.stringify(videoLd)} />}
+</section>
+
+<script>
+  const v = document.getElementById('hero-video') as HTMLVideoElement | null;
+  if (v) {
+    const conn = (navigator as any).connection;
+    const cheap = conn?.saveData || /2g|3g/.test(conn?.effectiveType ?? '');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Plays on every screen size (the hero films are ~2 MB). Only data-saver,
+    // slow connections and reduced-motion stay on the still poster.
+    if (!cheap && !reduce) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          // iOS Safari only autoplays when muted is set as a property, and it
+          // often never fires canplaythrough before play(), so fade in on
+          // 'playing' instead.
+          v.muted = true;
+          v.preload = 'auto';
+          v.addEventListener('playing', () => { v.style.opacity = '1'; }, { once: true });
+          // Belt and braces for the loop: if a browser ever ends instead of
+          // looping, jump straight back to the start with no fade.
+          v.addEventListener('ended', () => { v.currentTime = 0; v.play().catch(() => {}); });
+          v.load();
+          // load() resets playbackRate, so set the speed after it; the default
+          // rate also carries through each loop.
+          const rate = Number(v.dataset.rate) || 1;
+          v.defaultPlaybackRate = rate;
+          v.playbackRate = rate;
+          v.play().catch(() => {});
+          io.disconnect();
+        });
+      }, { rootMargin: '200px' });
+      io.observe(v);
+    }
+  }
+</script>
+
+<style>
+  .hero-full{ min-height:100vh; min-height:100svh; }
+  .hero-head{ display:grid; grid-template-columns:minmax(0,1fr); }
+  .hero-aside{ margin-top:2rem; }
+  @media (min-width:1024px){
+    /* The top row is a spacer that soaks up any extra height when the card
+       is taller than the left column, so the text stays bottom-aligned. */
+    .hero-head{
+      grid-template-columns:minmax(0,1fr) auto; grid-template-rows:1fr auto auto auto auto;
+      grid-template-areas:"space aside" "h1 aside" "sub aside" "cta aside" "stats aside";
+      column-gap:3rem;
+    }
+    .hero-h1{ grid-area:h1; }
+    .hero-sub{ grid-area:sub; }
+    .hero-cta{ grid-area:cta; }
+    .hero-stats{ grid-area:stats; }
+    /* Bottom-anchored, but lifted a little so the card sits higher than the stats line. */
+    .hero-aside{ grid-area:aside; margin-top:0; margin-bottom:clamp(.75rem, calc(10vh - 3rem), 4.5rem); align-self:end; }
+  }
+  .hero-fallback{
+    height:100%;width:100%;
+    background:
+      radial-gradient(120% 90% at 70% 15%, #3B5145 0%, transparent 60%),
+      radial-gradient(100% 80% at 15% 85%, #4A3E2A 0%, transparent 55%),
+      linear-gradient(160deg, #2C4034 0%, #24352C 45%, #1A2620 100%);
+  }
+</style>

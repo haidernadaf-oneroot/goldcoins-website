@@ -1,0 +1,212 @@
+---
+/**
+ * REVIEWS — aggregated honestly, weakest score included.
+ *
+ * ⚠️ SOURCE PENDING — "WHAT WE HAVE IMPROVED".
+ * The TripAdvisor score (2.9) is the lowest of the four and it is shown here in
+ * full, because hiding it is both dishonest and obvious. What is missing is a
+ * genuine note from management describing what has actually changed since those
+ * reviews were written — refurbishments, staffing, kitchen, pool maintenance,
+ * with dates. We will NOT write that on management's behalf, because we cannot
+ * verify a single claim in it.
+ * ACTION FOR MANAGEMENT: supply a short, specific, dated list of improvements.
+ * Until it arrives, the paragraph below invites guests to judge for themselves
+ * and claims nothing.
+ *
+ * NOTE ON SCHEMA: no aggregateRating markup is emitted. These ratings belong to
+ * third-party platforms, not to us, and marking them up as our own would be a
+ * misrepresentation.
+ */
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, CONTACT, PROFILES, waLink, isPending } from '@config/site';
+import { TESTIMONIALS } from '../../data/testimonials';
+import RelatedLinks from '@components/RelatedLinks.astro';
+
+const ratings = [
+  {
+    platform: 'Thrillophilia',
+    scope: 'Day outing package',
+    score: '4.6 / 5',
+    count: 414,
+    url: 'https://www.thrillophilia.com/tours/day-outing-at-gold-coin-resort',
+    note: 'Our largest body of reviews by far, and the highest rated. Almost all of it is about the day outing — the pool, the rain dance and the food.',
+  },
+  {
+    platform: 'ixigo',
+    scope: 'Hotel and stay',
+    score: '7.7 / 10',
+    count: 625,
+    url: 'https://www.ixigo.com/hotels/gold-coins-club-resort-in-bengaluru-1125164-d',
+    note: 'The biggest review count anywhere, aggregated from travellers who booked a room.',
+  },
+  {
+    platform: 'WedMeGood',
+    scope: 'Weddings and functions',
+    score: '4.9 / 5',
+    count: 7,
+    url: PROFILES.wedmegood,
+    note: 'A small number of reviews, but all from couples who actually held their wedding here.',
+  },
+  {
+    platform: 'TripAdvisor',
+    scope: 'Hotel and stay',
+    score: '2.9 / 5',
+    count: 18,
+    url: PROFILES.tripadvisor,
+    note: 'Our weakest score, and we are not going to pretend otherwise. Read it alongside the others and make your own judgement.',
+  },
+].filter((r) => !isPending(r.url));
+---
+<Base
+  title="Guest Reviews and Ratings | Gold Coins Club Resort"
+  description="Every public rating for Gold Coins Club & Resort in one place — Thrillophilia 4.6, ixigo 7.7, WedMeGood 4.9 and TripAdvisor 2.9 — with links to read them."
+  waContext="general"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Reviews', href: '/reviews/' }]}
+>
+  <Hero video="/videos/swimming-pool-aerial-day-outing-gold-coins.mp4"
+    h1="What guests say, all of it"
+    height="full"
+    sub="Four public platforms, more than a thousand reviews between them, and one score we are not proud of. Here is the lot, with links so you can read them yourself."
+    poster="/images/heroes/poolside-loungers-morning-gold-coins-resort.jpg" posterAlt="A family collecting their things by the pool at the end of a day outing, relaxed and sunburnt"
+  >
+    <Fragment slot="cta">
+      <Btn href="/enquire/" variant="primary">Plan your visit</Btn>
+      <Btn href={waLink('general')} variant="light" external dataContext="general" dataPlacement="hero">WhatsApp us</Btn>
+    </Fragment>
+  </Hero>
+
+  <section class="section-sm">
+    <div class="wrap">
+      <p class="prose-col text-xl leading-relaxed md:text-[1.3rem] md:leading-[1.6]">
+        We have not cherry-picked. Below is every public rating we know of for
+        {' '}{SITE.name}, in one table, ordered by how much weight we think each deserves —
+        which mostly means how many people wrote it.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-sm" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader level={2} title="Ratings across the four platforms"
+        intro="Different platforms measure different visits. Thrillophilia is almost entirely day outings; ixigo and TripAdvisor are people who stayed the night; WedMeGood is weddings." />
+      <div class="overflow-x-auto border border-[color:var(--color-line)] bg-white">
+        <table class="w-full min-w-[640px] text-left text-[0.9375rem]">
+          <caption class="sr-only">Public ratings for Gold Coins Club &amp; Resort by platform</caption>
+          <thead class="bg-[color:var(--color-canvas-alt)] text-xs uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">
+            <tr>
+              <th scope="col" class="px-4 py-3 font-semibold">Platform</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Mostly about</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Rating</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Reviews</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Read them</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[color:var(--color-line)]">
+            {ratings.map((r) => (
+              <tr>
+                <th scope="row" class="px-4 py-4 align-top font-medium">
+                  {r.platform}
+                  <span class="mt-1 block max-w-xs text-xs font-normal text-[color:var(--color-ink-muted)]">{r.note}</span>
+                </th>
+                <td class="px-4 py-4 align-top text-[color:var(--color-ink-muted)]">{r.scope}</td>
+                <td class="px-4 py-4 align-top font-[family-name:var(--font-display)] text-lg tabular-nums">{r.score}</td>
+                <td class="px-4 py-4 align-top tabular-nums">{r.count.toLocaleString('en-IN')}</td>
+                <td class="px-4 py-4 align-top">
+                  <a href={r.url as string} target="_blank" rel="noopener noreferrer nofollow" class="underline hover:text-[color:var(--color-gold)]">On {r.platform} →</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-xs text-[color:var(--color-ink-muted)]">
+        Scores and counts read from each platform at the time this page was built. They move. Follow the links for the live figure.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-2 lg:items-start">
+      <div>
+        <SectionHeader level={2} title="About that TripAdvisor score" />
+        <div class="prose-col space-y-4 text-[color:var(--color-ink-muted)]">
+          <p>
+            2.9 from 18 reviews is our lowest rating anywhere, and leaving it off this page would only
+            mean you found it somewhere else. It sits alongside 4.6 from 414 day-outing guests on
+            Thrillophilia and 7.7 from 625 travellers on ixigo. All three are real. They describe
+            different visits, and in some cases different years.
+          </p>
+          <p>
+            We are not going to argue with anyone who had a bad time, and we are not going to publish a
+            list of improvements we cannot show you. What we would rather do is invite you to come and
+            judge the place as it is now: walk the grounds, look at the rooms you would actually be
+            given, see the kitchen's food at a Sunday brunch before you book a wedding here. Site
+            visits take twenty minutes and cost nothing.
+          </p>
+          <p>
+            If you do visit or stay, please write about it honestly afterwards — good or bad. A resort
+            with 18 reviews on one platform is easy to misjudge in either direction.
+          </p>
+        </div>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Btn href="/enquire/" variant="secondary">Arrange a site visit</Btn>
+          <Btn href={`tel:${CONTACT.phonePrimary}`} variant="secondary">Call {CONTACT.phonePrimaryDisplay}</Btn>
+        </div>
+      </div>
+      <div class="card p-8">
+        <h3 class="text-xl">Leave a review</h3>
+        <p class="mt-2 text-sm text-[color:var(--color-ink-muted)]">
+          If you have been here, a few honest lines help the next family decide. Pick wherever you
+          booked — it takes a minute.
+        </p>
+        <ul class="mt-5 space-y-3 text-sm">
+          {ratings.map((r) => (
+            <li>
+              <a href={r.url as string} target="_blank" rel="noopener noreferrer nofollow" class="font-medium underline decoration-[color:var(--color-line)] hover:text-[color:var(--color-gold)]">Review us on {r.platform}</a>
+              <span class="block text-xs text-[color:var(--color-ink-muted)]">{r.scope}</span>
+            </li>
+          ))}
+        </ul>
+        <!-- ⚠️ SOURCE PENDING: PROFILES.googleBusiness is still PENDING in src/config/site.ts.
+             Google is where most guests would naturally leave a review — add the link there and it
+             will need adding to this list too. -->
+        <p class="mt-6 text-sm text-[color:var(--color-ink-muted)]">
+          Would rather tell us directly, including the parts that went wrong?
+          <a href={waLink('general')} target="_blank" rel="noopener noreferrer" data-wa="true" data-context="general" data-placement="reviews" class="underline">Message us on WhatsApp</a> — it reaches the management team.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Renders nothing while TESTIMONIALS is empty. That is deliberate: see src/data/testimonials.ts -->
+  {TESTIMONIALS.length > 0 && (
+    <section class="section" style="background: var(--color-canvas-alt)">
+      <div class="wrap">
+        <SectionHeader level={2} eyebrow="In their words" title="Reviews guests have let us reproduce" />
+        <ul class="grid gap-6 md:grid-cols-3">
+          {TESTIMONIALS.map((t) => (
+            <li class="card p-7 reveal">
+              <p class="text-[color:var(--color-gold)]" aria-label={`${t.rating} out of 5`}>{'★'.repeat(Math.round(t.rating))}</p>
+              <blockquote class="mt-3 text-[0.95rem]">{t.quote}</blockquote>
+              <p class="mt-4 text-xs text-[color:var(--color-ink-muted)]">{t.authorName} · {t.occasion} · {t.date} · {t.sourcePlatform}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <RelatedLinks links={[
+    { href: '/day-outing/', label: 'Day outing packages', blurb: 'Our strongest-reviewed product' },
+    { href: '/weddings/', label: 'Weddings', blurb: 'Lawn, banquet hall and poolside' },
+    { href: '/stay/', label: 'Rooms and cottages', blurb: 'Judge for yourself' },
+    { href: '/faq/', label: 'Frequently asked questions', blurb: '45 answers' },
+    { href: '/contact/', label: 'Contact', blurb: 'Come and see it' },
+  ]} />
+
+  <CtaBand title="Judge it for yourself." text="Come and see the property before you book anything. Site visits during reception hours, any day." />
+</Base>

@@ -1,0 +1,442 @@
+---
+import Base from '@layouts/Base.astro';
+import InstantEstimate from '@components/InstantEstimate.astro';
+import AnswerBar from '@components/AnswerBar.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import StatStrip from '@components/StatStrip.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import Figure from '@components/Figure.astro';
+import Accordion from '@components/Accordion.astro';
+import DriveTimeTable from '@components/DriveTimeTable.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, ADDRESS, PROPERTY, waLink, waPackageLink, formatINR, isPending } from '@config/site';
+import { PACKAGES } from '../../data/packages';
+import { ACTIVITIES } from '../../data/activities';
+import { FAQS } from '../../data/faqs';
+import { DRIVE_TIMES } from '../../data/driveTimes';
+
+const shared = PACKAGES.find((p) => p.tier === 1)?.inclusions ?? [];
+const includedActivities = ACTIVITIES.filter((a) => a.included);
+const extraActivities = ACTIVITIES.filter((a) => !a.included);
+
+const adultPrices = PACKAGES.map((p) => p.pricePerAdultINR).filter((v) => !isPending(v)) as number[];
+const fromPrice = adultPrices.length ? Math.min(...adultPrices) : null;
+const allExGst = PACKAGES.every((p) => !p.gstIncluded);
+
+const openGroups = PACKAGES.filter((p) => p.minGroupSize <= 1).map((p) => p.name);
+const bigGroups = PACKAGES.filter((p) => p.minGroupSize > 1);
+
+const ecRow = DRIVE_TIMES.find((d) => d.from === 'Electronic City Phase 2');
+
+const dayFaqs = FAQS.filter((f) => f.category === 'Day Outings');
+const routeFaqs = FAQS.filter((f) => f.category === 'Getting Here');
+const faqItems = [...dayFaqs, ...routeFaqs].map((f) => ({ q: f.q, a: f.a.replace('[[CONFIRM]]', '').trim() }));
+
+const glance = [
+  {
+    k: 'Timings',
+    v: isPending(PROPERTY.dayOutTimings)
+      ? 'A full daytime slot, morning through to evening hi-tea. Confirmed when you book.'
+      : `A full daytime slot, typically ${PROPERTY.dayOutTimings}. Exact reporting and departure times are confirmed for your date when you book.`,
+  },
+  {
+    k: 'Price from',
+    v: fromPrice === null
+      ? 'Price on enquiry. Send us your date and headcount for a firm quote.'
+      : `${formatINR(fromPrice)} per adult${allExGst ? ' plus GST' : ''}, for the full day including meals.`,
+  },
+  {
+    k: 'Children',
+    v: 'Children below 5 years are complimentary. From 5 years and above a child rate applies — it is confirmed on enquiry, so tell us the ages of the children in your group.',
+  },
+  {
+    k: 'Group minimum',
+    v: bigGroups.length
+      ? `No minimum for ${openGroups.join(' and ')}. ${bigGroups.map((p) => `${p.name} starts at ${p.minGroupSize} guests`).join('; ')}.`
+      : 'No minimum group size. Families and couples are welcome.',
+  },
+  {
+    k: 'Distance from Electronic City',
+    v: ecRow && !isPending(ecRow.km) && !isPending(ecRow.minutes)
+      ? `${ecRow.km} km from Electronic City Phase II — about ${ecRow.minutes} minutes on a clear run, ${ecRow.peakMinutes} minutes in peak traffic.`
+      : 'A short drive from Electronic City Phase II, off Huskur Road.',
+  },
+  {
+    k: "What's included",
+    v: `${shared.join(', ')}.`,
+  },
+  { k: 'Parking', v: `${PROPERTY.parking}, inside the campus. Buses and tempo travellers can be accommodated.` },
+];
+
+const itinerary = [
+  { when: '9:00 AM', what: 'Reporting and welcome drink', detail: 'The day runs 9:00 AM to 6:00 PM, weekends included. Register at the desk, collect the welcome drink, and the changing rooms are pointed out at this stage.' },
+  { when: 'Morning', what: 'Breakfast (add-on)', detail: 'Buffet breakfast can be added to either package at ₹349 + GST per person, served in the dining area on arrival.' },
+  { when: 'Late morning', what: 'Pool and games', detail: 'The busiest part of the day. The pool, the lawns, and the indoor games hall all open up.' },
+  { when: 'Midday', what: 'Buffet lunch', detail: 'Vegetarian and non-vegetarian buffet, cooked to your confirmed headcount.' },
+  { when: 'Afternoon', what: 'Pool, lawns and indoor games', detail: 'Cricket, volleyball and throwball on the lawn, carrom, chess, table tennis and snooker indoors when the sun is high.' },
+  { when: '3:30 – 4:00 PM', what: 'Rain dance session', detail: 'The scheduled rain dance session, with music. The part of the day most groups remember.' },
+  { when: 'Late afternoon', what: 'Evening hi-tea', detail: 'Tea, coffee and snacks before the drive home.' },
+  { when: 'By 6:00 PM', what: 'Departure', detail: 'Collect belongings from the changing rooms and settle any extras billed separately, such as the bar.' },
+];
+
+const policies = [
+  { t: 'Book ahead, do not walk in', d: 'Meals are cooked to a confirmed headcount, and weekends, school holidays and long weekends fill up. Send your date and group size to check availability.' },
+  { t: 'Outside food', d: 'Meals are included and cooked in our own kitchen, so outside food is normally not needed. A birthday cake, baby food or medically required food is usually fine — check with the team before you arrive.' },
+  { t: 'Alcohol', d: 'There is a bar on the property and alcohol is permitted. Service is to adults only and staff may stop service to anyone intoxicated, particularly around the pool. Drinks are billed separately.' },
+  { t: 'If it rains', d: 'The visit goes ahead. The banquet hall and indoor games are covered, and the pool and rain dance usually reopen once the weather clears. Open lawn activities may pause during heavy rain or lightning.' },
+  { t: 'Pool rules', d: 'Pool timings are fixed for lifeguard cover. Carry your own swimwear, towel and toiletries. Changing rooms and washrooms are next to the pool. Children must be supervised at all times.' },
+  { t: 'Valuables', d: 'Lockers cannot be guaranteed, so leave expensive items at home. Adventure activities carry height, weight and age limits, which the activity desk will explain on the day.' },
+  { t: 'GST invoice', d: 'We raise a proper GST invoice. For company bookings, share the registered name, address and GSTIN before the invoice is generated.' },
+  { t: 'Cancellations', d: 'What is retained depends on how close to the date you cancel and what you booked. The exact windows are stated on your booking confirmation — read them before you pay.' },
+];
+
+const gallery = [
+  { alt: 'Guests swimming in the main pool on a busy Sunday, shot from the deck', ratio: '3/2' },
+  { alt: 'Rain dance in action with the sprinklers on and a crowd dancing to music', ratio: '3/2' },
+  { alt: 'Buffet lunch counters laid out with vegetarian and non-vegetarian dishes and a server plating', ratio: '3/2' },
+  { alt: 'A corporate group playing volleyball on the main lawn in the afternoon', ratio: '3/2' },
+  { alt: 'Children on the swings and slides in the kids play area with parents watching', ratio: '3/2' },
+  { alt: 'Table tennis in the games pavilion, mid-rally', ratio: '3/2' },
+  { alt: 'Evening hi-tea being served on the patio lawn with snacks and tea urns', ratio: '3/2' },
+  { alt: 'Cars, a bus and a tempo traveller parked inside the resort gate', ratio: '3/2' },
+];
+
+const offerSchema = PACKAGES.filter((p) => !isPending(p.pricePerAdultINR)).map((p) => ({
+  '@type': 'Offer',
+  name: `${p.name} — day outing package`,
+  description: p.headline,
+  price: p.pricePerAdultINR,
+  priceCurrency: 'INR',
+  category: 'Day outing',
+  availability: 'https://schema.org/InStock',
+  seller: { '@id': `${SITE.url}/#resort` },
+  url: `${SITE.url}/day-outing/`,
+}));
+
+const faqSchema = faqItems.length
+  ? [{
+      '@type': 'FAQPage',
+      mainEntity: faqItems.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    }]
+  : [];
+---
+<Base
+  title="Day Outing Resorts Near Bangalore | Gold Coins Club"
+  description="Day outing resort in Electronic City, Bangalore. Buffet lunch to evening hi-tea, swimming pool, rain dance, lawns and games in one per-person price. Book on WhatsApp."
+  waContext="day-outing"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Day Outing', href: '/day-outing/' }]}
+  schema={[...offerSchema, ...faqSchema]}
+>
+  <Hero
+    height="full"
+    h1="Day Outing Resort in Bangalore, Near Electronic City"
+    sub="One price per person covers the welcome drink, buffet lunch and evening hi-tea, plus the swimming pool, rain dance, lawns and the indoor and outdoor games. Twenty minutes from Electronic City, not two hours down Hosur Road."
+    poster="/images/heroes/swimming-pool-aerial-day-outing-gold-coins-resort.jpg" posterAlt="The swimming pool and clubhouse from the air with guests in the water on a day outing"
+    video="/videos/swimming-pool-aerial-day-outing-gold-coins.mp4">
+    <Fragment slot="cta">
+      <Btn href="/enquire/" variant="primary">Enquire about a day outing</Btn>
+      <Btn href={waLink('day-outing')} variant="light" external dataContext="day-outing" dataPlacement="hero">WhatsApp us</Btn>
+    </Fragment>
+    <Fragment slot="stats">
+      <StatStrip light stats={[
+        { value: fromPrice === null ? undefined : `${formatINR(fromPrice)}${allExGst ? ' + GST' : ''}`, label: 'From, per adult' },
+        { value: ecRow && !isPending(ecRow.minutes) ? `${ecRow.minutes} min` : undefined, label: 'From Electronic City' },
+        { value: '2,000', label: 'Guest capacity' },
+        { value: `${PACKAGES.length}`, label: 'Packages' },
+        { value: PROPERTY.parking ? 'Free' : undefined, label: 'Parking' },
+      ]} />
+    </Fragment>
+  </Hero>
+
+  <!-- AT A GLANCE — the most machine-extractable block on the site. Keep it plain. -->
+  <section class="section-sm">
+    <div class="wrap">
+      <SectionHeader eyebrow="At a glance" title="The day outing, in seven lines"
+        intro="Everything most people ring up to ask, answered before you ask it." />
+      <dl class="grid gap-x-10 border-t border-[color:var(--color-line)] sm:grid-cols-[minmax(11rem,16rem)_1fr]">
+        {glance.map((g) => (
+          <div class="contents">
+            <dt class="border-b border-[color:var(--color-line)] pt-5 pb-2 text-sm font-semibold uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)] sm:border-b-0 sm:py-5">{g.k}</dt>
+            <dd class="border-b border-[color:var(--color-line)] pb-5 sm:py-5">{g.v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <Btn href="/day-outing/packages-and-prices/" variant="primary">Compare packages and prices</Btn>
+        <Btn href={waLink('day-outing')} variant="whatsapp" external dataContext="day-outing" dataPlacement="at_a_glance">WhatsApp us</Btn>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shared inclusions, stated ONCE, above the tier cards -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+      <div>
+        <SectionHeader eyebrow="Every package" title="What every package includes"
+          intro="These are in the base price for every tier. The tiers differ in what they add on top, not in what they take away." />
+        <ul class="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
+          {shared.map((i) => (
+            <li class="flex gap-2.5 text-[0.975rem]">
+              <span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>{i}
+            </li>
+          ))}
+        </ul>
+        <p class="mt-6 max-w-xl text-sm text-[color:var(--color-ink-muted)]">
+          Adventure activities such as zorbing, archery, ATV and paintball are charged separately where available. The full list is further down this page.
+        </p>
+      </div>
+      <Figure alt="Guests in the water of the main pool on a Sunday afternoon" ratio="4/3" class="reveal" />
+    </div>
+  </section>
+
+  <!-- Package tiers -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="Packages" title="Two packages, one price per person"
+        intro="Pick the tier that matches your group. Nothing is priced by the hour and nothing is charged at the gate." />
+      <ul class="grid gap-6 md:grid-cols-2">
+        {PACKAGES.map((p) => (
+          <li class="card flex flex-col p-7 reveal">
+            <p class="eyebrow">Tier {p.tier}</p>
+            <h3 class="mt-2">{p.name}</h3>
+            <p class="mt-2 text-sm text-[color:var(--color-ink-muted)]">{p.headline}</p>
+
+            <p class="mt-5 font-[family-name:var(--font-display)] text-3xl">
+              {isPending(p.pricePerAdultINR)
+                ? <span class="text-base font-[family-name:var(--font-body)] text-[color:var(--color-ink-muted)]">Price on enquiry</span>
+                : <>{formatINR(p.pricePerAdultINR as number)}<span class="text-sm font-[family-name:var(--font-body)] text-[color:var(--color-ink-muted)]"> per adult</span></>}
+            </p>
+            <p class="mt-1.5 text-sm text-[color:var(--color-ink-muted)]">
+              {isPending(p.pricePerChildINR)
+                ? 'Child rate on enquiry'
+                : <>{formatINR(p.pricePerChildINR as number)} per child</>}
+              {!isPending(p.childAgeBand) && <> ({p.childAgeBand})</>}
+            </p>
+            <p class="mt-1 text-xs uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">
+              {p.gstIncluded ? 'GST included' : 'GST extra'}
+              {p.minGroupSize > 1 && <> · Minimum {p.minGroupSize} guests</>}
+            </p>
+
+            <ul class="mt-5 flex-1 space-y-1.5 text-sm text-[color:var(--color-ink-muted)]">
+              {p.inclusions.map((i) => (
+                <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>{i}</li>
+              ))}
+            </ul>
+            {p.extras.length > 0 && (
+              <p class="mt-4 text-xs text-[color:var(--color-ink-muted)]">
+                Add on request: {p.extras.join(', ')}.
+              </p>
+            )}
+
+            <div class="mt-6 flex flex-col gap-2">
+              <Btn href="/enquire/" variant="secondary" size="sm">Enquire</Btn>
+              <Btn href={waPackageLink(p.name)} variant="whatsapp" size="sm" external dataContext="day-outing" dataPlacement={`package_${p.slug}`}>WhatsApp us</Btn>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-8 text-sm text-[color:var(--color-ink-muted)]">
+        Prices are per person for the full day and are confirmed on your quote before you pay anything.
+        <a href="/day-outing/packages-and-prices/" class="ml-1 font-medium text-[color:var(--color-gold)] underline">See the full comparison →</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Activities -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="Activities" title="What there is to do, and what it costs"
+        intro="Two lists, kept honest. The first costs you nothing beyond the package. The second is billed separately on the day." />
+
+      <h3 class="mb-5">Included in your package</h3>
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {includedActivities.map((a) => (
+          <li class="card p-5">
+            <p class="font-medium">{a.name}</p>
+            <p class="mt-0.5 text-xs uppercase tracking-[0.1em] text-[color:var(--color-gold)]">Included</p>
+            {a.note && <p class="mt-2 text-sm text-[color:var(--color-ink-muted)]">{a.note}</p>}
+          </li>
+        ))}
+      </ul>
+
+      <div class="my-10 grid gap-6 sm:grid-cols-2">
+        <Figure alt="Water zorbing in the pool with a guest inside the floating ball" ratio="16/9" class="reveal" />
+        <Figure alt="Archery range set up on the lawn with a coach helping a guest aim" ratio="16/9" class="reveal" />
+      </div>
+
+      <h3 class="mb-2">Available at extra cost</h3>
+      <p class="mb-5 max-w-2xl text-sm text-[color:var(--color-ink-muted)]">
+        These are charged on top of the package and are billed separately. Availability varies by date, so confirm the ones you want when you book.
+      </p>
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {extraActivities.map((a) => (
+          <li class="card p-5">
+            <p class="font-medium">{a.name}</p>
+            <p class="mt-0.5 text-xs uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">
+              {isPending(a.extraCostINR) ? 'Price on request' : formatINR(a.extraCostINR as number)}
+            </p>
+            {a.note && <p class="mt-2 text-sm text-[color:var(--color-ink-muted)]">{a.note}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Itinerary — timings confirmed by management: 9 AM – 6 PM, rain dance 3:30–4:00 PM. -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="The shape of the day" title="Your day, hour by hour"
+        intro="This is how a day outing usually runs. Typical day. Exact timings are confirmed when you book." />
+      <div class="overflow-x-auto border border-[color:var(--color-line)] bg-white">
+        <table class="w-full min-w-[560px] text-left text-[0.9375rem]">
+          <caption class="sr-only">A typical day outing schedule at Gold Coins Club &amp; Resort</caption>
+          <thead class="bg-[color:var(--color-canvas-alt)] text-xs uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">
+            <tr>
+              <th scope="col" class="px-4 py-3 font-semibold">When</th>
+              <th scope="col" class="px-4 py-3 font-semibold">What</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Detail</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[color:var(--color-line)]">
+            {itinerary.map((r) => (
+              <tr>
+                <th scope="row" class="px-4 py-4 align-top font-medium whitespace-nowrap">{r.when}</th>
+                <td class="px-4 py-4 align-top">{r.what}</td>
+                <td class="px-4 py-4 align-top text-[color:var(--color-ink-muted)]">{r.detail}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-sm text-[color:var(--color-ink-muted)]">
+        Typical day. Exact timings are confirmed when you book, and rain dance runs in scheduled sessions rather than continuously.
+      </p>
+    </div>
+  </section>
+
+  <!-- Food -->
+  <section class="on-dark section" style="background: var(--color-forest); color: #fff">
+    <div class="wrap grid gap-12 lg:grid-cols-2 lg:items-start">
+      <div>
+        <p class="eyebrow mb-3" style="color: var(--color-gold-soft)">Food</p>
+        <h2>Three meal services, cooked to your headcount</h2>
+        <p class="mt-4 max-w-xl text-white/75">
+          Everything is cooked in our own kitchen for the number of people you confirm, which is the reason we ask you to book ahead rather than walk in.
+        </p>
+        <dl class="mt-8 space-y-5 border-t border-white/15 pt-6">
+          <div>
+            <dt class="font-medium">Welcome drink</dt>
+            <dd class="mt-1 text-white/70 text-[0.95rem]">A drink on arrival, in every package, while the group registers and settles in.</dd>
+          </div>
+          <div>
+            <dt class="font-medium">Buffet breakfast</dt>
+            <dd class="mt-1 text-white/70 text-[0.95rem]">An add-on to either package at ₹349 + GST per person, served in the dining area before the pool opens up for the day.</dd>
+          </div>
+          <div>
+            <dt class="font-medium">Buffet lunch</dt>
+            <dd class="mt-1 text-white/70 text-[0.95rem]">A vegetarian and non-vegetarian buffet, served as a spread rather than a la carte so a large group eats together.</dd>
+          </div>
+          <div>
+            <dt class="font-medium">Evening hi-tea</dt>
+            <dd class="mt-1 text-white/70 text-[0.95rem]">Tea, coffee and snacks in the late afternoon, before you head back.</dd>
+          </div>
+          <div>
+            <dt class="font-medium">Vegetarian, non-vegetarian and Jain</dt>
+            <dd class="mt-1 text-white/70 text-[0.95rem]">Pure vegetarian and non-vegetarian are both served. Jain, no-onion-no-garlic and South Indian preferences can be arranged for group meals when told in advance. Tell us about serious allergies in writing before the day, as buffet service means shared serving areas.</dd>
+          </div>
+          <div>
+            <dt class="font-medium">Outside food</dt>
+            <dd class="mt-1 text-white/70 text-[0.95rem]">Meals are included, so outside food is normally not needed. A birthday cake, baby food or medically required food is usually fine — check with the team before you arrive.</dd>
+          </div>
+        </dl>
+        <p class="mt-7 text-sm text-white/60">
+          We do not publish a fixed day-outing menu, because it is planned around your group size and the season. The menu for your date is shared with your quote when you enquire.
+        </p>
+      </div>
+      <Figure alt="Buffet counters being laid out before lunch service, with chafing dishes and a live counter" ratio="4/3" class="reveal" />
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="The day itself" title="What it actually looks like"
+        intro="Photographs from real day outings — the pool at full tilt, the buffet, the lawn games and the drive-in gate." />
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {gallery.map((g) => (
+          <li class="reveal"><Figure alt={g.alt} ratio={g.ratio} /></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Policies -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="Good to know" title="Policies, stated plainly"
+        intro="No surprises at the gate. If something here matters to your group, ask us before you pay." />
+      <ul class="grid gap-6 sm:grid-cols-2">
+        {policies.map((p) => (
+          <li class="card p-6">
+            <h3 class="text-[1.0625rem]">{p.t}</h3>
+            <p class="mt-2 text-[0.95rem] text-[color:var(--color-ink-muted)]">{p.d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- How to reach -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-2 lg:items-start">
+      <div>
+        <SectionHeader eyebrow="How to reach" title="Three kilometres, not three hours"
+          intro="Most day outing resorts near Bangalore cost you half the day in the car. We are inside Electronic City Phase II, off Huskur Road." />
+        <p class="prose-col text-[color:var(--color-ink-muted)]">{ADDRESS.full}</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <Btn href={ADDRESS.directionsUrl} variant="secondary" external>Get directions</Btn>
+          <Btn href={waLink('day-outing')} variant="whatsapp" external dataContext="day-outing" dataPlacement="how_to_reach">Ask for the map pin</Btn>
+        </div>
+        <p class="mt-6 text-sm text-[color:var(--color-ink-muted)]">
+          {PROPERTY.parking} inside the campus. Buses and tempo travellers can be parked — tell us in advance if you are bringing several large vehicles.
+        </p>
+      </div>
+      <div class="min-w-0"><DriveTimeTable /></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <SectionHeader eyebrow="Before you book" title="Day outing questions, answered"
+        intro="The ones we are asked on WhatsApp every week. If yours is not here, message us and we will answer it properly." />
+      <div>
+        <Accordion items={faqItems} />
+        <p class="mt-6"><a href="/faq/" class="text-sm font-medium text-[color:var(--color-gold)] underline">All frequently asked questions →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <AnswerBar heading="Still have a question?" />
+    </div>
+  </section>
+
+  <section class="section-sm" id="estimate">
+    <div class="wrap max-w-3xl">
+      <InstantEstimate />
+    </div>
+  </section>
+
+  <CtaBand
+    context="day-outing"
+    title="Tell us the date and how many are coming."
+    text="Send the date, the number of adults and the number of children. We will come back with the package that fits and a firm price."
+  />
+</Base>

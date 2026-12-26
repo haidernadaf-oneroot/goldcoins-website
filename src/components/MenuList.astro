@@ -1,0 +1,55 @@
+---
+import type { Menu } from '../data/menus';
+interface Props { menu: Menu; id?: string }
+const { menu, id } = Astro.props;
+---
+<div id={id} class="scroll-mt-28">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[color:var(--color-line)] pb-4">
+    <h3 class="text-[length:var(--text-h2)]">{menu.name}</h3>
+    {menu.note && <p class="text-sm text-[color:var(--color-ink-muted)]">{menu.note}</p>}
+  </div>
+
+  <nav aria-label={`${menu.name} sections`} class="mb-10">
+    <ul class="flex flex-wrap gap-x-4 gap-y-2 text-xs uppercase tracking-[0.1em]">
+      {menu.sections.map((s) => (
+        <li><a href={`#${id}-${s.title.toLowerCase().replace(/[^a-z0-9]+/g,'-')}`}
+               class="text-[color:var(--color-burgundy)] underline decoration-[color:var(--color-line)]">{s.title}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  {/* Columns, not grid: sections are wildly different lengths, and a grid leaves
+      a ragged hole wherever one column runs short. Multi-column flows them like
+      a printed menu, which is what break-inside-avoid below was always for. */}
+  <div class="md:columns-2 md:gap-12">
+    {menu.sections.map((s) => (
+      <section id={`${id}-${s.title.toLowerCase().replace(/[^a-z0-9]+/g,'-')}`} class="scroll-mt-28 break-inside-avoid mb-12">
+        <h4 class="eyebrow mb-1">{s.title}</h4>
+        {s.note && <p class="mb-4 max-w-[46ch] text-sm italic leading-relaxed text-[color:var(--color-ink-muted)]">{s.note}</p>}
+        <ul class="divide-y divide-[color:var(--color-line)]">
+          {s.items.map((it) => (
+            <li class="flex items-baseline justify-between gap-4 py-2.5">
+              <span class="min-w-0">
+                <span class="flex items-center gap-2">
+                  {it.veg === true && <span aria-label="Vegetarian" title="Vegetarian" class="inline-block h-2.5 w-2.5 shrink-0 border border-green-700 p-[1px]"><span class="block h-full w-full rounded-full bg-green-700"></span></span>}
+                  {it.veg === false && <span aria-label="Non-vegetarian" title="Non-vegetarian" class="inline-block h-2.5 w-2.5 shrink-0 border border-[color:var(--color-burgundy)] p-[1px]"><span class="block h-full w-full rounded-full bg-[color:var(--color-burgundy)]"></span></span>}
+                  <span class="font-medium">{it.name}</span>
+                </span>
+                {it.description && <span class="mt-0.5 block text-sm text-[color:var(--color-ink-muted)]">{it.description}</span>}
+              </span>
+              {/* Prices are deliberately not published. A menu on a website goes
+                  stale the moment the kitchen reprices, and a wrong price is worse
+                  than no price. The measures stay, because knowing a pour is 30 ml
+                  or a bottle is something a guest actually needs. */}
+              {it.variants?.length ? (
+                <span class="shrink-0 text-xs uppercase tracking-[0.08em] text-[color:var(--color-ink-muted)]">
+                  {[...new Set(it.variants.map((v) => v.label))].join(' · ')}
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</div>

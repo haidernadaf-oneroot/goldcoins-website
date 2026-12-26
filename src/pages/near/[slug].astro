@@ -1,0 +1,301 @@
+---
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import StatStrip from '@components/StatStrip.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import Figure from '@components/Figure.astro';
+import Accordion from '@components/Accordion.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import DriveTimeTable from '@components/DriveTimeTable.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, ADDRESS, PROPERTY, waLink, waAreaLink, formatINR, isPending } from '@config/site';
+import { LOCATIONS } from '../../data/locations';
+import { PACKAGES } from '../../data/packages';
+
+export function getStaticPaths() {
+  return LOCATIONS.map((location) => ({ params: { slug: location.slug }, props: { location } }));
+}
+
+const { location } = Astro.props;
+
+const hasKm = !isPending(location.distanceKm);
+const hasDrive = !isPending(location.driveTimeMinutes);
+const hasPeak = !isPending(location.driveTimePeakMinutes);
+
+const faqItems = location.faqs.map((f) => ({ q: f.q, a: f.a.replace('[[CONFIRM]]', '').trim() }));
+
+/* The heading over whySuits changes with who the area is actually full of. */
+const suitsHeading =
+  location.audience === 'corporate'
+    ? `Why teams from ${location.displayName} book it for offsites`
+    : location.audience === 'family'
+      ? `Why families from ${location.displayName} book it for a day out`
+      : `Why it works for both families and teams from ${location.displayName}`;
+
+const suitsEyebrow =
+  location.audience === 'corporate' ? 'Corporate offsites'
+  : location.audience === 'family' ? 'Family day outings'
+  : 'Families and teams';
+
+const crossLinks =
+  location.audience === 'corporate'
+    ? [
+        { href: '/corporate-team-outing/', title: 'Corporate team outings', hook: 'Annual days, offsites and family days, from twenty people to five hundred.' },
+        { href: '/day-outing/', title: 'Day outings', hook: 'Breakfast to hi-tea, pool, rain dance and games in one per-person price.' },
+        { href: '/weddings/', title: 'Weddings and receptions', hook: 'Lawn for 2,000 floating, an air-conditioned banquet hall for 800.' },
+        { href: '/stay/', title: 'Rooms and cottages', hook: `${PROPERTY.rooms} rooms on site for visiting management or a late finish.` },
+      ]
+    : [
+        { href: '/day-outing/', title: 'Day outings', hook: 'Breakfast to hi-tea, pool, rain dance and games in one per-person price.' },
+        { href: '/weddings/', title: 'Weddings and receptions', hook: 'Lawn for 2,000 floating, an air-conditioned banquet hall for 800.' },
+        { href: '/corporate-team-outing/', title: 'Corporate team outings', hook: 'Annual days, offsites and family days, from twenty people to five hundred.' },
+        { href: '/stay/', title: 'Rooms and cottages', hook: `${PROPERTY.rooms} rooms, cottages and camping if you want to stay the night.` },
+      ];
+
+/* ---------------------------- Schema ---------------------------- */
+const placeSchema: Record<string, unknown> = {
+  '@type': 'Place',
+  '@id': `${SITE.url}/near/${location.slug}/#area`,
+  name: `${location.displayName}, Bengaluru`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: location.displayName,
+    addressRegion: ADDRESS.region,
+    addressCountry: ADDRESS.country,
+  },
+  containsPlace: { '@id': `${SITE.url}/#resort` },
+};
+
+const faqSchema = faqItems.length
+  ? [{
+      '@type': 'FAQPage',
+      mainEntity: faqItems.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    }]
+  : [];
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: `Resort near ${location.displayName}`, href: `/near/${location.slug}/` },
+];
+---
+<Base
+  title={location.metaTitle}
+  description={location.metaDescription}
+  waContext="general"
+  breadcrumbs={crumbs}
+  schema={[placeSchema, ...faqSchema]}
+>
+  <!-- 1. Hero -->
+  <Hero video="/videos/resort-campus-aerial-corporate-gold-coins.mp4"
+    height="full"
+    h1={`Resort Near ${location.displayName}, Bangalore`}
+    sub={`Day outings, overnight stays and events at Andapura, off Huskur Road${hasKm ? `, about ${location.distanceKm} km from ${location.displayName}` : ''}. Swimming pool, rain dance, lawns and a banquet hall, without the drive out of the city.`}
+    poster="/images/heroes/entrance-gate-driveway-gold-coins-club-andapura.jpg" posterAlt={`The resort gate and driveway at Andapura, the arrival point for guests coming from ${location.displayName}`}
+  >
+    <Fragment slot="cta">
+      <Btn href="/day-outing/" variant="primary">Plan a day outing</Btn>
+      <Btn href={waAreaLink(location.displayName)} variant="light" external dataContext="general" dataPlacement="hero">WhatsApp us</Btn>
+    </Fragment>
+    <Fragment slot="stats">
+      <StatStrip light stats={[
+        { value: hasKm ? `${location.distanceKm} km` : undefined, label: `From ${location.displayName}` },
+        { value: hasDrive ? `${location.driveTimeMinutes} min` : undefined, label: 'Typical drive' },
+        { value: hasPeak ? `${location.driveTimePeakMinutes} min` : undefined, label: 'Peak traffic' },
+        { value: PROPERTY.rooms, label: 'Rooms on site' },
+      ]} />
+    </Fragment>
+  </Hero>
+
+  <!-- 2. The area itself -->
+  <section class="section-sm">
+    <div class="wrap">
+      <Breadcrumbs items={crumbs} />
+      <div class="mt-8 grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+        <div>
+          <SectionHeader eyebrow={location.areaName} title={`Coming from ${location.displayName}`} />
+          <div class="prose-col"><p>{location.intro}</p></div>
+        </div>
+        <Figure alt={`Wide shot of the resort grounds, pool and lawns, the view guests from ${location.displayName} arrive to`} ratio="4/3" class="reveal" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Route and drive time -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-start">
+      <div>
+        <SectionHeader eyebrow="Getting here" title={`The drive from ${location.displayName}`}
+          intro="The distance, the realistic time on a bad day, and the turns that matter." />
+        <dl class="grid gap-x-10 border-t border-[color:var(--color-line)] sm:grid-cols-[minmax(9rem,12rem)_1fr]">
+          {hasKm && (
+            <div class="contents">
+              <dt class="border-b border-[color:var(--color-line)] pt-5 pb-2 text-sm font-semibold uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)] sm:border-b-0 sm:py-5">Distance</dt>
+              <dd class="border-b border-[color:var(--color-line)] pb-5 sm:py-5 tabular-nums">{location.distanceKm} km</dd>
+            </div>
+          )}
+          {hasDrive && (
+            <div class="contents">
+              <dt class="border-b border-[color:var(--color-line)] pt-5 pb-2 text-sm font-semibold uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)] sm:border-b-0 sm:py-5">Typical drive</dt>
+              <dd class="border-b border-[color:var(--color-line)] pb-5 sm:py-5 tabular-nums">{location.driveTimeMinutes} minutes</dd>
+            </div>
+          )}
+          {hasPeak && (
+            <div class="contents">
+              <dt class="border-b border-[color:var(--color-line)] pt-5 pb-2 text-sm font-semibold uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)] sm:border-b-0 sm:py-5">In peak traffic</dt>
+              <dd class="border-b border-[color:var(--color-line)] pb-5 sm:py-5 tabular-nums">{location.driveTimePeakMinutes} minutes</dd>
+            </div>
+          )}
+          <div class="contents">
+            <dt class="border-b border-[color:var(--color-line)] pt-5 pb-2 text-sm font-semibold uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)] sm:border-b-0 sm:py-5">Address</dt>
+            <dd class="border-b border-[color:var(--color-line)] pb-5 sm:py-5">{ADDRESS.full}</dd>
+          </div>
+        </dl>
+
+        <h3 class="mt-10">The route</h3>
+        <p class="prose-col mt-3 text-[color:var(--color-ink-muted)]">{location.route}</p>
+
+        <h3 class="mt-10">Landmarks along the way</h3>
+        <ul class="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2">
+          {location.landmarks.map((l) => (
+            <li class="flex gap-2.5 text-[0.9375rem]">
+              <span aria-hidden="true" class="text-[color:var(--color-gold)]">›</span>{l}
+            </li>
+          ))}
+        </ul>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Btn href={ADDRESS.directionsUrl} variant="secondary" external>Get directions</Btn>
+          <Btn href={waAreaLink(location.displayName)} variant="whatsapp" external dataContext="general" dataPlacement="route">Ask for the map pin</Btn>
+        </div>
+        <p class="mt-6 text-sm text-[color:var(--color-ink-muted)]">
+          {PROPERTY.parking} inside the campus. Buses and tempo travellers can be parked — tell us in
+          advance if you are bringing several large vehicles.
+        </p>
+      </div>
+      <Figure alt="The Gold Coins Club entrance gate off Huskur Road at Andapura" ratio="4/3" class="reveal" />
+    </div>
+  </section>
+
+  <!-- 4. Why it suits this area -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:items-center">
+      <Figure
+        alt={location.audience === 'corporate'
+          ? `A corporate group from ${location.displayName} in a team session on the main lawn`
+          : location.audience === 'family'
+            ? `A family from ${location.displayName} at the poolside on a Sunday afternoon`
+            : `A mixed weekend crowd at the pool and on the lawns, families and colleagues together`}
+        ratio="4/3" class="reveal" />
+      <div>
+        <SectionHeader eyebrow={suitsEyebrow} title={suitsHeading} />
+        <div class="prose-col"><p>{location.whySuits}</p></div>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Btn href={location.audience === 'corporate' ? '/corporate-team-outing/' : '/day-outing/'} variant="primary">
+            {location.audience === 'corporate' ? 'Corporate team outings' : 'See day outing packages'}
+          </Btn>
+          <Btn href="/enquire/" variant="secondary">Send an enquiry</Btn>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Day outing packages -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="Day outing packages" title="Two packages, one price per person"
+        intro="The same packages whichever direction you drive in from. Everything is per person for the full day, and nothing is charged at the gate." />
+      <ul class="grid gap-6 md:grid-cols-2">
+        {PACKAGES.map((p) => (
+          <li class="card flex flex-col p-7 reveal">
+            <p class="eyebrow">Tier {p.tier}</p>
+            <h3 class="mt-2">{p.name}</h3>
+            <p class="mt-2 text-sm text-[color:var(--color-ink-muted)]">{p.headline}</p>
+            <p class="mt-5 font-[family-name:var(--font-display)] text-3xl">
+              {isPending(p.pricePerAdultINR)
+                ? <span class="text-base font-[family-name:var(--font-body)] text-[color:var(--color-ink-muted)]">Price on enquiry</span>
+                : <>{formatINR(p.pricePerAdultINR as number)}<span class="text-sm font-[family-name:var(--font-body)] text-[color:var(--color-ink-muted)]"> per adult</span></>}
+            </p>
+            <p class="mt-1 text-xs uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">
+              {p.gstIncluded ? 'GST included' : 'GST extra'}
+              {p.minGroupSize > 1 && <> · Minimum {p.minGroupSize} guests</>}
+            </p>
+            <ul class="mt-5 flex-1 space-y-1.5 text-sm text-[color:var(--color-ink-muted)]">
+              {p.inclusions.map((i) => (
+                <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>{i}</li>
+              ))}
+            </ul>
+            <div class="mt-6"><Btn href="/day-outing/" variant="secondary" size="sm">Package details</Btn></div>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-8 text-sm text-[color:var(--color-ink-muted)]">
+        Child rates and age bands are confirmed on enquiry — tell us the ages of the children in your group.
+        <a href="/day-outing/" class="ml-1 font-medium text-[color:var(--color-gold)] underline">Everything about the day outing →</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 6. Cross-links -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="What else happens here" title="Other reasons people make this drive"
+        intro="The same grounds carry a Sunday with the children, an annual day for four hundred, and a wedding on the main lawn." />
+      <div class="mb-10 grid gap-4 sm:grid-cols-3">
+        <Figure alt={`The main lawn set for an evening reception, the space groups from ${location.displayName} book for weddings`} ratio="4/3" class="reveal" />
+        <Figure alt="The rain dance area running a scheduled session with a crowd under the sprinklers" ratio="4/3" class="reveal" />
+        <Figure alt="The air-conditioned banquet hall laid out for a company annual day programme" ratio="4/3" class="reveal" />
+      </div>
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {crossLinks.map((c) => (
+          <li class="card reveal">
+            <a href={c.href} class="block h-full p-6 no-underline">
+              <h3 class="text-[1.0625rem]">{c.title}</h3>
+              <p class="mt-2 text-sm text-[color:var(--color-ink-muted)]">{c.hook}</p>
+              <span class="mt-4 inline-block text-sm font-medium text-[color:var(--color-gold)]">Read more →</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7. Drive times from everywhere -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:items-start">
+      <SectionHeader eyebrow="Drive times" title="How far it is from the rest of south Bangalore"
+        intro="Useful when your group is arriving from more than one direction, which most groups are." />
+      <div class="min-w-0"><DriveTimeTable /></div>
+    </div>
+  </section>
+
+  <!-- 8. FAQ, with the area-specific WhatsApp link -->
+  <section class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <div>
+        <SectionHeader eyebrow="Before you book" title={`${location.displayName} questions, answered`}
+          intro="The things people from this side of the city actually ring up to ask." />
+        <div class="flex flex-wrap gap-3">
+          <Btn href={waAreaLink(location.displayName)} variant="whatsapp" external dataContext="general" dataPlacement={`faq_${location.slug}`}>
+            WhatsApp us from {location.displayName}
+          </Btn>
+          <Btn href={waLink('general')} variant="secondary" external dataContext="general" dataPlacement={`faq_general_${location.slug}`}>General enquiry</Btn>
+        </div>
+      </div>
+      <div>
+        <Accordion items={faqItems} />
+        <p class="mt-6"><a href="/faq/" class="text-sm font-medium text-[color:var(--color-gold)] underline">All frequently asked questions →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Closing band -->
+  <CtaBand
+    title={`Coming from ${location.displayName}? Tell us the date.`}
+    text="Send the date, the number of adults and the number of children. We will come back with the package that fits and a firm price."
+  />
+</Base>

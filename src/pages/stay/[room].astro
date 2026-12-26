@@ -1,0 +1,451 @@
+---
+import Base from '@layouts/Base.astro';
+import RoomRateTable from '@components/RoomRateTable.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import StatStrip from '@components/StatStrip.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import Figure from '@components/Figure.astro';
+import Accordion from '@components/Accordion.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, PROPERTY, waLink, waRoomLink, formatINR, isPending } from '@config/site';
+import { ROOMS } from '../../data/rooms';
+
+export function getStaticPaths() {
+  return ROOMS.map((room) => ({ params: { room: room.slug }, props: { room } }));
+}
+
+const { room } = Astro.props;
+
+const sqm = (sqft: number) => Math.round(sqft * 0.0929);
+const hasSize = !isPending(room.sizeSqft);
+const hasPrice = !isPending(room.fromPriceINR);
+
+const amenityNames = room.amenities.flatMap((g) => g.items);
+const hasPrivatePool = amenityNames.some((a) => /private plunge pool/i.test(a));
+const hasSharedWashroom = amenityNames.some((a) => /shared washroom/i.test(a));
+const extraBedOnRequest = /extra bed on request/i.test(room.bedConfiguration);
+
+const faqItems = room.faqs.map((f) => ({ q: f.q, a: f.a.replace('[[CONFIRM]]', '').trim() }));
+
+/* Room-specific photography brief. Six shots each, written for THIS room. */
+const galleries: Record<string, { alt: string; ratio: string }[]> = {
+  'sky-room': [
+    { alt: 'The Sky Room king bed made up, morning light falling across it from the upper-floor window', ratio: '3/2' },
+    { alt: 'Sky Room bathroom, shower running hot, towels and toiletries laid out on the counter', ratio: '3/2' },
+    { alt: 'The long view over the resort grounds and lawns from inside the Sky Room window', ratio: '3/2' },
+    { alt: 'The sitting and dining corner of the Sky Room with sofa, table and the bed beyond', ratio: '3/2' },
+    { alt: 'Looking down from the Sky Room onto an event being set up on the lawn below', ratio: '3/2' },
+    { alt: 'Wide shot of the whole Sky Room from the door, bed, seating and window in one frame', ratio: '16/9' },
+  ],
+  'suite-room-with-private-pool': [
+    { alt: 'The suite king bed with the doors to the private pool open behind it', ratio: '3/2' },
+    { alt: 'The larger suite bathroom with a full shower, counter and folded towels', ratio: '3/2' },
+    { alt: 'The Suite Room with Private Pool block from outside, stairs leading up', ratio: '3/2' },
+    { alt: 'The private plunge pool with a lounger on the sit-out beside it', ratio: '3/2' },
+    { alt: 'The separate sitting area of the suite, sofa and low table, bed visible through the opening', ratio: '3/2' },
+    { alt: 'Wide shot of the whole suite and its private pool from the garden side', ratio: '16/9' },
+  ],
+  'suite-room': [
+    { alt: 'The Suite Room king bed with the sitting area visible in the same frame', ratio: '3/2' },
+    { alt: 'Suite Room bathroom with shower, hot water fittings and towels on the rail', ratio: '3/2' },
+    { alt: 'The Suite Room block seen from the garden, greenery all around', ratio: '3/2' },
+    { alt: 'The balcony walkway immediately outside the Suite Rooms, facing the garden', ratio: '3/2' },
+    { alt: 'The separate sitting area of the Suite Room laid out for a two-night stay, bags and coffee on the table', ratio: '3/2' },
+    { alt: 'The Suite Room building photographed from the lawn', ratio: '16/9' },
+  ],
+  'heritage-cottage': [
+    { alt: 'The queen bed inside the Heritage Cottage, compact room with the wardrobe alongside', ratio: '3/2' },
+    { alt: 'The cottage bathroom, small and plain, hot water and toiletries on the shelf', ratio: '3/2' },
+    { alt: 'The view of the grounds from the cottage window, trees and lawn immediately outside', ratio: '3/2' },
+    { alt: 'A second view inside the Heritage Cottage room, window seating alongside', ratio: '3/2' },
+    { alt: 'The Heritage Cottage photographed from outside, standalone among the trees', ratio: '3/2' },
+    { alt: 'Wide shot of the cottage in its setting, showing its distance from the main blocks', ratio: '16/9' },
+  ],
+  'aqua-room': [
+    { alt: 'The Aqua Room king bed with the water visible through the window behind', ratio: '3/2' },
+    { alt: 'Aqua Room bathroom with shower, hot water and towels ready for a day at the pool', ratio: '3/2' },
+    { alt: 'The long water channel running beside the Aqua Rooms', ratio: '3/2' },
+    { alt: 'The few steps from the Aqua Room door to the edge of the swimming pool', ratio: '3/2' },
+    { alt: 'The Aqua Room water court, greenery along the water', ratio: '3/2' },
+    { alt: 'Wide shot of the Aqua Room and the pool it faces, taken from the water side', ratio: '16/9' },
+  ],
+  'camping-room': [
+    { alt: 'Inside the Camping Room, beds made up under the glass roof canopy', ratio: '3/2' },
+    { alt: 'The shared washroom block that camping guests use, clean and lit at night', ratio: '3/2' },
+    { alt: 'Inside the Camping Room looking towards the door and the greenery outside', ratio: '3/2' },
+    { alt: 'The bonfire lit beside the Camping Rooms with chairs set around it', ratio: '3/2' },
+    { alt: 'A row of tents pitched on the lawn for a college group, bags and shoes outside', ratio: '3/2' },
+    { alt: 'Wide shot of the camping area on the grounds with the resort buildings behind', ratio: '16/9' },
+  ],
+};
+const gallery = galleries[room.slug] ?? [];
+
+/* Hero poster per room — files live in /public/images/heroes/. */
+const heroPosters: Record<string, string> = {
+  'sky-room': '/images/heroes/sky-room-interior-gold-coins-resort-hero.jpg',
+  'suite-room-with-private-pool': '/images/heroes/suite-private-pool-aerial-gold-coins-resort-hero.jpg',
+  'suite-room': '/images/heroes/suite-room-building-gold-coins-resort-hero.jpg',
+  'heritage-cottage': '/images/heroes/heritage-cottage-path-gold-coins-resort-hero.jpg',
+  'aqua-room': '/images/heroes/aqua-rooms-water-court-dusk-gold-coins-resort-hero.jpg',
+  'camping-room': '/images/heroes/camping-rooms-walkway-gold-coins-resort-hero.jpg',
+};
+const heroPoster = heroPosters[room.slug];
+
+/* Two siblings — never a dead end. */
+const idx = ROOMS.findIndex((r) => r.slug === room.slug);
+const siblings = [ROOMS[(idx + 1) % ROOMS.length], ROOMS[(idx + 2) % ROOMS.length]];
+
+/* ---------------------------- Schema ---------------------------- */
+const hotelRoom: Record<string, unknown> = {
+  '@type': 'HotelRoom',
+  '@id': `${SITE.url}/stay/${room.slug}/#room`,
+  name: room.name,
+  url: `${SITE.url}/stay/${room.slug}/`,
+  description: room.shortDescription,
+  occupancy: {
+    '@type': 'QuantitativeValue',
+    maxValue: room.maxOccupancy,
+    unitText: 'guests',
+  },
+  bed: room.bedConfiguration,
+  amenityFeature: amenityNames.map((n) => ({
+    '@type': 'LocationFeatureSpecification',
+    name: n,
+    value: true,
+  })),
+  containedInPlace: { '@id': `${SITE.url}/#resort` },
+};
+if (hasSize) {
+  hotelRoom.floorSize = {
+    '@type': 'QuantitativeValue',
+    value: room.sizeSqft,
+    unitCode: 'FTK',
+    unitText: 'square feet',
+  };
+}
+if (hasPrice) {
+  hotelRoom.offers = {
+    '@type': 'Offer',
+    price: room.fromPriceINR,
+    priceCurrency: 'INR',
+    availability: 'https://schema.org/InStock',
+    seller: { '@id': `${SITE.url}/#resort` },
+    url: `${SITE.url}/stay/${room.slug}/`,
+  };
+}
+
+const faqSchema = faqItems.length
+  ? [{
+      '@type': 'FAQPage',
+      mainEntity: faqItems.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    }]
+  : [];
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Stay', href: '/stay/' },
+  { name: room.name, href: `/stay/${room.slug}/` },
+];
+---
+<Base
+  title={room.metaTitle}
+  description={room.metaDescription}
+  waContext="stay"
+  breadcrumbs={crumbs}
+  schema={[hotelRoom, ...faqSchema]}
+>
+  <!-- 1. Hero -->
+  <Hero video="/videos/cottages-canopy-aerial-gold-coins.mp4"
+    height="full"
+    h1={room.name}
+    sub={room.shortDescription}
+    poster={heroPoster}
+    posterAlt={`Wide shot of the ${room.name} at ${SITE.name}`}
+  >
+    <Fragment slot="cta">
+      <Btn href="/enquire/" variant="primary">Check availability</Btn>
+      <Btn href={waRoomLink(room.name)} variant="light" external dataContext="stay" dataPlacement="hero">WhatsApp about this room</Btn>
+    </Fragment>
+    <Fragment slot="stats">
+      <StatStrip light stats={[
+        { value: hasSize ? `${room.sizeSqft} sq ft` : undefined, label: 'Room size' },
+        { value: room.maxOccupancy, label: 'Sleeps up to' },
+        { value: room.category, label: 'Category' },
+      ]} />
+    </Fragment>
+  </Hero>
+
+  <!-- 2. Hard specs -->
+  <section class="section-sm">
+    <div class="wrap">
+      <Breadcrumbs items={crumbs} />
+      <dl class="mt-8 grid gap-x-10 border-t border-[color:var(--color-line)] sm:grid-cols-[minmax(11rem,16rem)_1fr]">
+        {hasSize && (
+          <div class="contents">
+            <dt class="border-b border-[color:var(--color-line)] pt-5 pb-2 text-sm font-semibold uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)] sm:border-b-0 sm:py-5">Size</dt>
+            <dd class="border-b border-[color:var(--color-line)] pb-5 sm:py-5 tabular-nums">{room.sizeSqft} sq ft ({sqm(room.sizeSqft as number)} sq m)</dd>
+          </div>
+        )}
+        <div class="contents">
+          <dt class="border-b border-[color:var(--color-line)] pt-5 pb-2 text-sm font-semibold uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)] sm:border-b-0 sm:py-5">Maximum occupancy</dt>
+          <dd class="border-b border-[color:var(--color-line)] pb-5 sm:py-5">{room.maxOccupancy} guests</dd>
+        </div>
+        <div class="contents">
+          <dt class="border-b border-[color:var(--color-line)] pt-5 pb-2 text-sm font-semibold uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)] sm:border-b-0 sm:py-5">Bed configuration</dt>
+          <dd class="border-b border-[color:var(--color-line)] pb-5 sm:py-5">{room.bedConfiguration}</dd>
+        </div>
+        <div class="contents">
+          <dt class="border-b border-[color:var(--color-line)] pt-5 pb-2 text-sm font-semibold uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)] sm:border-b-0 sm:py-5">View</dt>
+          <dd class="border-b border-[color:var(--color-line)] pb-5 sm:py-5">{room.view}</dd>
+        </div>
+      </dl>
+      {!hasSize && (
+        <p class="mt-4 text-sm text-[color:var(--color-ink-muted)]">
+          We have not published a floor area for this one because we do not have a measurement we trust.
+          Ask us and we will describe the space honestly rather than quote a number we cannot stand behind.
+        </p>
+      )}
+    </div>
+  </section>
+
+  <!-- 3. Narrative -->
+  <section class="section-sm">
+    <div class="wrap grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+      <div>
+        <SectionHeader eyebrow="The room" title={`Inside the ${room.name}`} />
+        <div class="prose-col">
+          <p>{room.longDescription}</p>
+        </div>
+      </div>
+      <Figure alt={gallery[0]?.alt ?? `The ${room.name} photographed from the doorway`} ratio="4/3" class="reveal" />
+    </div>
+  </section>
+
+  <!-- 4. What's included -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="Included" title="What is in the rate"
+        intro="These come with the room. Anything else — extra meals, adventure activities, the bar — is billed separately." />
+      <ul class="grid gap-x-8 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        {room.inclusions.map((i) => (
+          <li class="flex gap-2.5 text-[0.975rem]">
+            <span aria-hidden="true" class="text-[color:var(--color-gold)]">✓</span>{i}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. Amenities -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="Amenities" title="Everything in the room, grouped"
+        intro="A plain list rather than a sales pitch. If something you need is not on it, ask before you book." />
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {room.amenities.map((g) => (
+          <li class="card p-6">
+            <h3 class="text-[1.0625rem]">{g.group}</h3>
+            <ul class="mt-3 space-y-1.5 text-[0.9375rem] text-[color:var(--color-ink-muted)]">
+              {g.items.map((it) => (
+                <li class="flex gap-2"><span aria-hidden="true" class="text-[color:var(--color-gold)]">·</span>{it}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6. Gallery -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <SectionHeader eyebrow="Photographs" title={`The ${room.name}, shot by shot`}
+        intro="More photographs of this room are being shot and will appear here as they are ready." />
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {gallery.map((g) => (
+          <li class="reveal"><Figure alt={g.alt} ratio={g.ratio} /></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7. Price -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="Rate" title={hasPrice ? 'What it costs per night' : 'Rates on enquiry'} />
+      <div class="card max-w-2xl p-8">
+        {hasPrice ? (
+          <>
+            <p class="font-[family-name:var(--font-display)] text-4xl">
+              from {formatINR(room.fromPriceINR as number)}
+              <span class="text-base font-[family-name:var(--font-body)] text-[color:var(--color-ink-muted)]"> per night</span>
+            </p>
+            <p class="mt-3 text-[0.95rem] text-[color:var(--color-ink-muted)]">
+              A starting rate for two guests. Taxes are charged as applicable and are shown separately on
+              your confirmation. Rates move with the date and with the meal plan you choose, so the figure
+              on your quote is the one that counts.
+            </p>
+          </>
+        ) : (
+          <>
+            <p class="text-[0.95rem] text-[color:var(--color-ink-muted)]">
+              We are not publishing a nightly rate for the {room.name} because the one we could put here
+              would be out of date the week after. Rates move with the date, the season and whether you
+              take breakfast only or a fuller meal plan, and taxes are charged as applicable on top. Send
+              your dates and we will quote a firm figure with the tax stated.
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. CTA pair -->
+  <section class="on-dark section-sm" style="background: var(--color-forest); color: #fff">
+    <div class="wrap grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+      <div>
+        <h2>Ask about the {room.name}</h2>
+        <p class="mt-4 max-w-xl text-white/75">
+          Send the check-in date, the number of nights and how many are coming. Reservations will tell you
+          whether this room is free before anything else is discussed.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Btn href="/enquire/" variant="light">Enquire about this room</Btn>
+          <Btn href={waRoomLink(room.name)} variant="whatsapp" external dataContext="stay" dataPlacement={`room_${room.slug}`}>WhatsApp us</Btn>
+        </div>
+      </div>
+      <Figure alt={gallery[3]?.alt ?? `Detail shot outside the ${room.name}`} ratio="4/3" class="reveal" />
+    </div>
+  </section>
+
+  <!-- 9. Policies -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="Good to know" title="Policies for this room"
+        intro="The rules that apply to every stay, plus anything specific to this room." />
+      <ul class="grid gap-6 sm:grid-cols-2">
+        <li class="card p-6">
+          <h3 class="text-[1.0625rem]">Check-in and check-out</h3>
+          <p class="mt-2 text-[0.95rem] text-[color:var(--color-ink-muted)]">
+            Check-in from {PROPERTY.checkInDisplay}, check-out by {PROPERTY.checkOutDisplay}. Early check-in
+            and late check-out are released on the day based on occupancy and may carry a charge.
+          </p>
+        </li>
+        <li class="card p-6">
+          <h3 class="text-[1.0625rem]">Minimum age at check-in</h3>
+          <p class="mt-2 text-[0.95rem] text-[color:var(--color-ink-muted)]">
+            {PROPERTY.minCheckInAge} years. The lead guest must be {PROPERTY.minCheckInAge} or over and carry photo ID.
+          </p>
+        </li>
+        {extraBedOnRequest && (
+          <li class="card p-6">
+            <h3 class="text-[1.0625rem]">Extra bed</h3>
+            <p class="mt-2 text-[0.95rem] text-[color:var(--color-ink-muted)]">
+              An extra bed can be arranged on request, subject to availability, and carries an additional
+              charge. Mention it when you enquire so it is confirmed before you arrive, not on the night.
+            </p>
+          </li>
+        )}
+        {hasPrivatePool && (
+          <li class="card p-6">
+            <h3 class="text-[1.0625rem]">The private pool</h3>
+            <p class="mt-2 text-[0.95rem] text-[color:var(--color-ink-muted)]">
+              The plunge pool is for guests of this suite only. It is directly outside the room, so children
+              must be supervised at all times. Heating availability varies by season — confirm it when you enquire.
+            </p>
+          </li>
+        )}
+        {hasSharedWashroom && (
+          <li class="card p-6">
+            <h3 class="text-[1.0625rem]">Washrooms</h3>
+            <p class="mt-2 text-[0.95rem] text-[color:var(--color-ink-muted)]">
+              Camping guests use shared washroom facilities on the property rather than an attached bathroom.
+              Confirm the exact arrangement for your dates when you enquire.
+            </p>
+          </li>
+        )}
+        <li class="card p-6">
+          <h3 class="text-[1.0625rem]">Pool and grounds</h3>
+          <p class="mt-2 text-[0.95rem] text-[color:var(--color-ink-muted)]">
+            Resident guests can use the swimming pool, the lawns and the indoor and outdoor games. Pool
+            timings are fixed for lifeguard cover, and rain dance runs in scheduled sessions.
+          </p>
+        </li>
+        <li class="card p-6">
+          <h3 class="text-[1.0625rem]">Parking</h3>
+          <p class="mt-2 text-[0.95rem] text-[color:var(--color-ink-muted)]">
+            {PROPERTY.parking} inside the campus, included with the room.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 10. FAQ -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <SectionHeader eyebrow="Before you book" title={`${room.name} questions`}
+        intro="Asked often enough about this room specifically that they are worth answering here." />
+      <div>
+        <Accordion items={faqItems} />
+        <p class="mt-6"><a href="/faq/" class="text-sm font-medium text-[color:var(--color-gold)] underline">All frequently asked questions →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. You may also like -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="Other rooms" title="If this one is taken"
+        intro="Two other options on the property. All accommodation is within a few minutes' walk of the pool and the restaurant." />
+      <ul class="grid gap-6 sm:grid-cols-2">
+        {siblings.map((s) => (
+          <li class="card flex flex-col p-7 reveal">
+            <p class="eyebrow">{s.category}</p>
+            <h3 class="mt-2">{s.name}</h3>
+            <p class="mt-2 text-sm text-[color:var(--color-ink-muted)]">{s.shortDescription}</p>
+            <dl class="mt-4 space-y-1.5 text-sm">
+              {!isPending(s.sizeSqft) && (
+                <div class="flex justify-between gap-4">
+                  <dt class="text-[color:var(--color-ink-muted)]">Size</dt>
+                  <dd class="tabular-nums">{s.sizeSqft} sq ft ({sqm(s.sizeSqft as number)} sq m)</dd>
+                </div>
+              )}
+              <div class="flex justify-between gap-4">
+                <dt class="text-[color:var(--color-ink-muted)]">Sleeps</dt>
+                <dd>Up to {s.maxOccupancy} guests</dd>
+              </div>
+            </dl>
+            <p class="mt-4 text-sm text-[color:var(--color-ink-muted)]">
+              {isPending(s.fromPriceINR) ? 'Rates on enquiry' : `from ${formatINR(s.fromPriceINR as number)} per night`}
+            </p>
+            <div class="mt-6"><Btn href={`/stay/${s.slug}/`} variant="secondary" size="sm">View room</Btn></div>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <Btn href="/stay/" variant="secondary">All rooms and cottages</Btn>
+        <Btn href={waLink('stay')} variant="whatsapp" external dataContext="stay" dataPlacement="also_like">WhatsApp us</Btn>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Closing band -->
+  <section class="section-sm" id="tariff">
+    <div class="wrap max-w-4xl">
+      <RoomRateTable roomSlug={room.slug} />
+    </div>
+  </section>
+
+  <CtaBand
+    context="stay"
+    title={`Check whether the ${room.name} is free on your dates.`}
+    text="Send the check-in date, the number of nights and how many are coming. We reply with availability and a firm rate."
+  />
+</Base>

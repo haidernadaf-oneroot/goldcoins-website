@@ -1,0 +1,273 @@
+---
+import Base from '@layouts/Base.astro';
+import InstantEstimate from '@components/InstantEstimate.astro';
+import Hero from '@components/Hero.astro';
+import Btn from '@components/Btn.astro';
+import StatStrip from '@components/StatStrip.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import Figure from '@components/Figure.astro';
+import Accordion from '@components/Accordion.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE, waLink, waPackageLink, formatINR, isPending } from '@config/site';
+import { PACKAGES } from '../../../data/packages';
+import { ACTIVITIES } from '../../../data/activities';
+import { FAQS } from '../../../data/faqs';
+
+/* Tiers are cumulative — tiers 2 and 3 literally say "Everything in ..." in the
+   data. So the comparison matrix expands those references rather than printing
+   them as a line item. Nothing here is invented; it is the same list, unrolled. */
+const tiers = [...PACKAGES].sort((a, b) => a.tier - b.tier);
+const ownLines = (p: (typeof PACKAGES)[number]) => p.inclusions.filter((i) => !/^everything in/i.test(i));
+
+const rows: string[] = [];
+const effective = new Map<string, string[]>();
+for (const p of tiers) {
+  for (const line of ownLines(p)) if (!rows.includes(line)) rows.push(line);
+  effective.set(p.slug, [...rows]);
+}
+
+const adultPrices = tiers.map((p) => p.pricePerAdultINR).filter((v) => !isPending(v)) as number[];
+const fromPrice = adultPrices.length ? Math.min(...adultPrices) : null;
+const allExGst = tiers.every((p) => !p.gstIncluded);
+const anyChildPrice = tiers.some((p) => !isPending(p.pricePerChildINR));
+const extraCount = ACTIVITIES.filter((a) => !a.included).length;
+
+const priceOf = (p: (typeof PACKAGES)[number]) =>
+  isPending(p.pricePerAdultINR) ? 'Price on enquiry' : `${formatINR(p.pricePerAdultINR as number)} per adult`;
+const childOf = (p: (typeof PACKAGES)[number]) =>
+  isPending(p.pricePerChildINR) ? 'Child rate on enquiry' : `${formatINR(p.pricePerChildINR as number)} per child`;
+
+const drivers = [
+  { t: 'Which tier you pick', d: 'The base tier covers lunch, hi-tea, the pool, rain dance and games. The Adventure Retreat adds the adventure zone. Buffet breakfast is an add-on to either, at ₹349 + GST per person.' },
+  { t: 'Adults and children', d: `Children below 5 years are complimentary; from 5 years and above a child rate applies. ${anyChildPrice ? 'Child rates are shown below.' : 'The child rate is confirmed on enquiry, so send us the ages with your headcount.'}` },
+  { t: 'Group size', d: 'Larger groups change how meals and activity rotations are planned, so a very large booking is quoted on headcount even though the per-person rates stay the anchor.' },
+  { t: 'Day of the week and season', d: 'Weekends, school holidays and long weekends are the busiest slots and fill first. Availability, not just price, is the reason to book early.' },
+  { t: 'Add-on activities', d: `${extraCount} activities are charged separately, per ride or per player. None of them are compulsory and none are billed unless your group uses them.` },
+  { t: 'Bar and extras', d: 'Alcohol is billed on consumption, separately from the package, unless you agree a specific arrangement in advance.' },
+];
+
+const faqItems = FAQS
+  .filter((f) => f.category === 'Day Outings' || /GST invoice|cancellation policy/i.test(f.q))
+  .map((f) => ({ q: f.q, a: f.a.replace('[[CONFIRM]]', '').trim() }));
+
+const offerSchema = tiers.filter((p) => !isPending(p.pricePerAdultINR)).map((p) => ({
+  '@type': 'Offer',
+  name: `${p.name} — day outing package`,
+  description: p.headline,
+  price: p.pricePerAdultINR,
+  priceCurrency: 'INR',
+  category: 'Day outing',
+  availability: 'https://schema.org/InStock',
+  seller: { '@id': `${SITE.url}/#resort` },
+  url: `${SITE.url}/day-outing/packages-and-prices/`,
+}));
+const faqSchema = faqItems.length
+  ? [{
+      '@type': 'FAQPage',
+      mainEntity: faqItems.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    }]
+  : [];
+---
+<Base
+  title="Day Out Packages in Bangalore With Prices | Gold Coins"
+  description="Compare our two day out packages near Electronic City, Bangalore: what each one includes, adult and child rates, GST treatment and group minimums."
+  waContext="day-outing"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Day Outing', href: '/day-outing/' },
+    { name: 'Packages and Prices', href: '/day-outing/packages-and-prices/' },
+  ]}
+  schema={[...offerSchema, ...faqSchema]}
+>
+  <Hero video="/videos/swimming-pool-aerial-day-outing-gold-coins.mp4"
+    height="full"
+    h1="Day Out Packages in Bangalore, With Prices"
+    sub="Two packages, one price per person, everything in one table. No hourly billing, no gate charges, and nothing on this page that we will not put on your quote."
+    poster="/images/heroes/resort-overhead-pool-lawns-dining-gold-coins.jpg" posterAlt="Overhead shot of the resort showing the pool, lawns and dining area together"
+  >
+    <Fragment slot="cta">
+      <Btn href="/enquire/" variant="primary">Get a quote</Btn>
+      <Btn href={waLink('day-outing')} variant="light" external dataContext="day-outing" dataPlacement="hero">WhatsApp us</Btn>
+    </Fragment>
+    <Fragment slot="stats">
+      <StatStrip light stats={[
+        { value: fromPrice === null ? undefined : `${formatINR(fromPrice)}${allExGst ? ' + GST' : ''}`, label: 'From, per adult' },
+        { value: `${tiers.length}`, label: 'Packages' },
+        { value: `${rows.length}`, label: 'Inclusions compared' },
+      ]} />
+    </Fragment>
+  </Hero>
+
+  <!-- Comparison: table on desktop, cards on mobile. Same data, twice. -->
+  <section class="section-sm">
+    <div class="wrap">
+      <SectionHeader eyebrow="Side by side" title="Every inclusion, every package"
+        intro="Tiers build on each other, so anything ticked in a lower tier is ticked in the ones above it." />
+
+      <!-- Desktop table -->
+      <div class="hidden overflow-x-auto border border-[color:var(--color-line)] bg-white md:block">
+        <table class="w-full min-w-[720px] text-left text-[0.9375rem]">
+          <caption class="sr-only">Day outing package comparison — inclusions, adult and child rates, GST and group minimums</caption>
+          <thead>
+            <tr class="bg-[color:var(--color-canvas-alt)] align-bottom">
+              <th scope="col" class="px-4 py-4 text-xs font-semibold uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">Inclusion</th>
+              {tiers.map((p) => (
+                <th scope="col" class="px-4 py-4">
+                  <span class="block text-xs uppercase tracking-[0.1em] text-[color:var(--color-ink-muted)]">Tier {p.tier}</span>
+                  <span class="mt-1 block font-[family-name:var(--font-display)] text-lg leading-tight">{p.name}</span>
+                  <span class="mt-1.5 block text-sm font-normal text-[color:var(--color-ink-muted)]">{priceOf(p)}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[color:var(--color-line)]">
+            {rows.map((r) => (
+              <tr>
+                <th scope="row" class="px-4 py-3 font-normal">{r}</th>
+                {tiers.map((p) => (
+                  <td class="px-4 py-3 text-center text-lg">
+                    {effective.get(p.slug)?.includes(r)
+                      ? <span class="text-[color:var(--color-gold)]" aria-label="Included">✓</span>
+                      : <span class="text-[color:var(--color-ink-muted)]" aria-label="Not included">—</span>}
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <tr class="border-t-2 border-[color:var(--color-line)]">
+              <th scope="row" class="px-4 py-3 font-normal">Child rate</th>
+              {tiers.map((p) => (<td class="px-4 py-3 text-center text-sm text-[color:var(--color-ink-muted)]">{childOf(p)}</td>))}
+            </tr>
+            <tr>
+              <th scope="row" class="px-4 py-3 font-normal">GST</th>
+              {tiers.map((p) => (<td class="px-4 py-3 text-center text-sm text-[color:var(--color-ink-muted)]">{p.gstIncluded ? 'Included' : 'Extra'}</td>))}
+            </tr>
+            <tr>
+              <th scope="row" class="px-4 py-3 font-normal">Group minimum</th>
+              {tiers.map((p) => (<td class="px-4 py-3 text-center text-sm text-[color:var(--color-ink-muted)]">{p.minGroupSize > 1 ? `${p.minGroupSize} guests` : 'None'}</td>))}
+            </tr>
+            <tr>
+              <th scope="row" class="px-4 py-3 font-normal">Book it</th>
+              {tiers.map((p) => (
+                <td class="px-4 py-4 text-center">
+                  <Btn href={waPackageLink(p.name)} variant="whatsapp" size="sm" external dataContext="day-outing" dataPlacement={`compare_${p.slug}`}>WhatsApp us</Btn>
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile cards -->
+      <ul class="grid gap-6 md:hidden">
+        {tiers.map((p) => (
+          <li class="card p-6">
+            <p class="eyebrow">Tier {p.tier}</p>
+            <h3 class="mt-2">{p.name}</h3>
+            <p class="mt-2 font-[family-name:var(--font-display)] text-2xl">{priceOf(p)}</p>
+            <p class="mt-1 text-sm text-[color:var(--color-ink-muted)]">
+              {childOf(p)} · {p.gstIncluded ? 'GST included' : 'GST extra'} · {p.minGroupSize > 1 ? `Minimum ${p.minGroupSize} guests` : 'No group minimum'}
+            </p>
+            <ul class="mt-5 space-y-1.5 text-sm">
+              {rows.map((r) => (
+                <li class={effective.get(p.slug)?.includes(r) ? 'flex gap-2' : 'flex gap-2 text-[color:var(--color-ink-muted)]'}>
+                  <span aria-hidden="true" class={effective.get(p.slug)?.includes(r) ? 'text-[color:var(--color-gold)]' : ''}>
+                    {effective.get(p.slug)?.includes(r) ? '✓' : '—'}
+                  </span>{r}
+                </li>
+              ))}
+            </ul>
+            <div class="mt-6">
+              <Btn href={waPackageLink(p.name)} variant="whatsapp" size="sm" external dataContext="day-outing" dataPlacement={`compare_card_${p.slug}`}>WhatsApp us</Btn>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Children, GST, minimums -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+      <div>
+        <SectionHeader eyebrow="The fine print, up front" title="Children, GST and group minimums" />
+        <dl class="space-y-6 border-t border-[color:var(--color-line)] pt-6">
+          <div>
+            <dt class="font-medium">Child pricing</dt>
+            <dd class="mt-1.5 text-[color:var(--color-ink-muted)]">
+              {anyChildPrice
+                ? <>Child rates are shown in the table above. Children below 5 years are complimentary.</>
+                : <>Children below 5 years are complimentary on every package. From 5 years and above a child rate applies, confirmed when you enquire — send the ages of the children with your headcount and the quote will be accurate.</>}
+            </dd>
+          </div>
+          <div>
+            <dt class="font-medium">GST treatment</dt>
+            <dd class="mt-1.5 text-[color:var(--color-ink-muted)]">
+              {allExGst
+                ? <>Package rates are quoted before GST, and GST is added on the invoice. We raise a proper GST invoice for every booking, so share your company name, registered address and GSTIN before the invoice is generated if you need input credit.</>
+                : <>GST treatment differs by package and is shown in the table above. We raise a proper GST invoice for every booking.</>}
+            </dd>
+          </div>
+          <div>
+            <dt class="font-medium">Group minimums</dt>
+            <dd class="mt-1.5 text-[color:var(--color-ink-muted)]">
+              {tiers.map((p) => (
+                <span class="block">{p.name}: {p.minGroupSize > 1 ? `from ${p.minGroupSize} guests` : 'no minimum, families and small groups welcome'}.</span>
+              ))}
+            </dd>
+          </div>
+          <div>
+            <dt class="font-medium">Payment and confirmation</dt>
+            <dd class="mt-1.5 text-[color:var(--color-ink-muted)]">
+              A date is held against an advance, not a verbal confirmation. Corporate bookings can be confirmed against a purchase order. Final headcount is locked a few days before the visit, since meals are cooked to that number.
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <Figure alt="The reception at Gold Coins Club & Resort, warm wood and stone" ratio="4/3" class="reveal" />
+    </div>
+  </section>
+
+  <!-- What affects the price -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow="Why quotes differ" title="What actually moves the price"
+        intro="Two groups on the same Sunday can pay different amounts. These are the only six reasons why." />
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {drivers.map((d) => (
+          <li class="card p-6">
+            <h3 class="text-[1.0625rem]">{d.t}</h3>
+            <p class="mt-2 text-[0.95rem] text-[color:var(--color-ink-muted)]">{d.d}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <Btn href="/day-outing/" variant="secondary">See the full day outing page</Btn>
+        <Btn href={waLink('day-outing')} variant="whatsapp" external dataContext="day-outing" dataPlacement="price_drivers">Ask for a quote</Btn>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" style="background: var(--color-canvas-alt)">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <SectionHeader eyebrow="Before you book" title="Questions about price and packages"
+        intro="If your question is not here, message us on WhatsApp with your date and headcount." />
+      <div>
+        <Accordion items={faqItems} />
+        <p class="mt-6"><a href="/faq/" class="text-sm font-medium text-[color:var(--color-gold)] underline">All frequently asked questions →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm" id="estimate">
+    <div class="wrap max-w-3xl">
+      <InstantEstimate />
+    </div>
+  </section>
+
+  <CtaBand
+    context="day-outing"
+    title="Send the headcount, get a firm price."
+    text="Tell us the date, the number of adults and the ages of the children. We will confirm the package, the rate and what is billed separately."
+  />
+</Base>

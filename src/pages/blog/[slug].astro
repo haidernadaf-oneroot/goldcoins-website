@@ -1,0 +1,97 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '@layouts/Base.astro';
+import Hero from '@components/Hero.astro';
+import Accordion from '@components/Accordion.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import RelatedLinks from '@components/RelatedLinks.astro';
+import CtaBand from '@components/CtaBand.astro';
+import { SITE } from '@config/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const all = await getCollection('blog');
+const related = all.filter((p) => p.id !== post.id).slice(0, 3);
+
+const fmt = (x: Date) => x.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const schema = [
+  {
+    '@type': 'Article',
+    headline: d.title,
+    description: d.metaDescription,
+    datePublished: d.publishDate.toISOString(),
+    dateModified: (d.updatedDate ?? d.publishDate).toISOString(),
+    author: { '@type': 'Organization', name: d.author, '@id': `${SITE.url}/#resort` },
+    publisher: { '@id': `${SITE.url}/#resort` },
+    mainEntityOfPage: `${SITE.url}/blog/${post.id}/`,
+    keywords: d.targetKeyword,
+    articleSection: d.category,
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: d.faqs.map((f) => ({
+      '@type': 'Question', name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title={d.metaTitle}
+  description={d.metaDescription}
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Journal', href: '/blog/' }, { name: d.title, href: `/blog/${post.id}/` }]}
+  schema={schema}
+>
+  <Hero video="/videos/resort-pool-lawn-aerial-gold-coins.mp4" h1={d.title} sub={d.excerpt} height="full" posterAlt={d.heroAlt} poster="/images/heroes/pool-clubhouse-lawn-aerial-gold-coins-resort.jpg">
+    <Fragment slot="stats">
+      <p class="text-sm text-white/70">
+        {d.category} · {d.readingMinutes} min read · Published {fmt(d.publishDate)}
+        {d.updatedDate && <> · Updated {fmt(d.updatedDate)}</>}
+      </p>
+    </Fragment>
+  </Hero>
+
+  <div class="wrap section-sm">
+    <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Journal', href: '/blog/' }, { name: d.title, href: `/blog/${post.id}/` }]} />
+  </div>
+
+  <article class="wrap pb-16">
+    <div class="post prose-col">
+      <Content />
+    </div>
+  </article>
+
+  <section class="section-sm" style="background: var(--color-canvas-alt)">
+    <div class="wrap">
+      <h2 class="mb-8">Questions people ask</h2>
+      <div class="max-w-3xl"><Accordion items={d.faqs} /></div>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <RelatedLinks title="Read next" links={related.map((p) => ({ href: `/blog/${p.id}/`, label: p.data.title, blurb: p.data.excerpt.slice(0, 90) }))} />
+  )}
+
+  <CtaBand />
+</Base>
+
+<style is:global>
+  .post h2{ margin-top:2.75rem; margin-bottom:.85rem; }
+  .post h3{ margin-top:2rem; margin-bottom:.6rem; }
+  .post p{ margin-bottom:1.1rem; color:var(--color-ink-muted); }
+  .post ul,.post ol{ margin:0 0 1.4rem 1.15rem; color:var(--color-ink-muted); }
+  .post ul{ list-style:disc } .post ol{ list-style:decimal }
+  .post li{ margin-bottom:.45rem; padding-left:.25rem; }
+  .post a{ color:var(--color-gold); text-decoration:underline; }
+  .post strong{ color:var(--color-ink); font-weight:600; }
+  .post table{ width:100%; margin:1.75rem 0; font-size:.9375rem; border:1px solid var(--color-line); background:#fff; }
+  .post th,.post td{ padding:.65rem .85rem; text-align:left; border-bottom:1px solid var(--color-line); }
+  .post th{ background:var(--color-canvas-alt); font-weight:600; font-size:.8125rem; text-transform:uppercase; letter-spacing:.06em; }
+  .post blockquote{ border-left:3px solid var(--color-gold); padding-left:1.1rem; margin:1.75rem 0; font-style:italic; }
+</style>
